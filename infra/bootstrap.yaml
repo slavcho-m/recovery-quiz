@@ -273,11 +273,14 @@ Resources:
             Action: sts:AssumeRoleWithWebIdentity
             Condition:
               # StringEquals, not StringLike: exactly this repository and exactly
-              # the main branch. A pull request, a fork or another branch gets a
-              # different "sub" and is refused.
+              # the "production" environment. A job that declares an environment
+              # gets the sub "repo:<owner>/<repo>:environment:<name>" (not the
+              # branch ref), and the environment itself only accepts deployments
+              # from main (its deployment branch policy). A pull request, a fork
+              # or any other job gets a different "sub" and is refused.
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepository}:ref:refs/heads/main
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepository}:environment:production
       Policies:
         - PolicyName: deploy-only
           PolicyDocument:

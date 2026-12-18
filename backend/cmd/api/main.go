@@ -2,8 +2,16 @@
 //
 //	ADDR=:8080 go run ./cmd/api
 //
-// For now sessions live in memory and are lost on restart; this is the local
-// development server. ADDR is the listen address (default ":8080").
+// The same binary runs locally as an HTTP server and, when the AWS Lambda
+// runtime starts it (AWS_LAMBDA_RUNTIME_API is set), as a Lambda function
+// behind an API Gateway HTTP API.
+//
+//	ADDR               listen address when local (default ":8080")
+//	STORE              memory (local default) or dynamodb (Lambda default)
+//	TABLE_NAME         DynamoDB table, required with STORE=dynamodb
+//	DYNAMODB_ENDPOINT  optional, to use DynamoDB Local
+//
+// With STORE=memory sessions are lost on restart.
 package main
 
 import (
@@ -18,10 +26,12 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/aws/aws-lambda-go/lambda"
+	"github.com/awslabs/aws-lambda-go-api-proxy/httpadapter"
+
 	"github.com/slavcho-m/recovery-quiz/backend/content"
 	"github.com/slavcho-m/recovery-quiz/backend/internal/httpapi"
 	"github.com/slavcho-m/recovery-quiz/backend/internal/session"
-	"github.com/slavcho-m/recovery-quiz/backend/internal/store/memory"
 )
 
 func main() {
@@ -43,8 +53,28 @@ func run(ctx context.Context, getenv func(string) string, stdout, stderr io.Writ
 		return 1
 	}
 
+	settings, err := loadSettings(getenv)
+	if err != nil {
+		fmt.Fprintln(stderr, "api:", err)
+		return 1
+	}
 	clock := session.SystemClock{}
-	svc := session.NewService(q, s, memory.New(clock), clock, session.CryptoIDs{})
+	repo, err := newRepository(ctx, settings, clock)
+	if err != nil {
+		fmt.Fprintln(stderr, "api:", err)
+		return 1
+	}
+	svc := session.NewService(q, s, repo, clock, session.CryptoIDs{})
+
+	// One handler for both modes: the Lambda adapter only translates API
+	// Gateway events to and from it. That keeps one code path, so local
+	// behaviour is the deployed behaviour.
+	handler := httpapi.New(svc, logger)
+	if settings.lambda {
+		logger.Info("starting on lambda", "store", settings.store, "questionnaire", q.Version, "scoring", s.Version)
+		lambda.StartWithOptions(httpadapter.NewV2(handler).ProxyWithContext, lambda.WithContext(ctx))
+		return 0
+	}
 
 	addr := getenv("ADDR")
 	if addr == "" {
@@ -52,7 +82,7 @@ func run(ctx context.Context, getenv func(string) string, stdout, stderr io.Writ
 	}
 	server := &http.Server{
 		Addr:    addr,
-		Handler: httpapi.New(svc, logger),
+		Handler: handler,
 		// Timeouts so a slow or stalled client cannot hold a connection forever.
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
@@ -62,7 +92,7 @@ func run(ctx context.Context, getenv func(string) string, stdout, stderr io.Writ
 
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- server.ListenAndServe() }()
-	logger.Info("listening", "addr", addr, "questionnaire", q.Version, "scoring", s.Version)
+	logger.Info("listening", "addr", addr, "store", settings.store, "questionnaire", q.Version, "scoring", s.Version)
 
 	select {
 	case err := <-serveErr:

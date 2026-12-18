@@ -1,4 +1,4 @@
-.PHONY: test lint fuzz validate validate-fixtures
+.PHONY: test lint fuzz validate validate-fixtures dev up down test-integration
 
 # All targets run from backend/, where the Go module lives.
 BACKEND := backend
@@ -25,3 +25,22 @@ validate-fixtures:
 	cd $(BACKEND) && go run ./cmd/validate \
 		-questionnaire internal/questionnaire/testdata/fixture.questionnaire.json \
 		-scoring internal/scoring/testdata/fixture.scoring.json
+
+# dev runs the API locally with sessions in memory (lost on restart).
+dev:
+	cd $(BACKEND) && STORE=memory go run ./cmd/api
+
+# up starts the API on DynamoDB Local with Docker; down stops it.
+up:
+	docker compose up --build
+
+down:
+	docker compose down
+
+# test-integration runs the DynamoDB adapter tests against DynamoDB Local.
+# Each test creates and deletes its own table.
+test-integration:
+	docker compose up -d dynamodb
+	docker compose run --rm dynamodb-init
+	cd $(BACKEND) && DYNAMODB_ENDPOINT=http://localhost:8000 AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local \
+		go test -count=1 -tags integration ./internal/store/dynamo/...

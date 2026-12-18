@@ -48,13 +48,17 @@ type Questionnaire struct {
 	Items      []Item         `json:"item"`
 }
 
-// FollowUpPolicy limits how many follow-up questions a single user is asked.
+// FollowUpPolicy says how many follow-up questions each domain asks. The
+// allocation is per domain, never global: every domain gets the same depth,
+// so every domain score rests on the same number of answers and a user's path
+// has the same length as everyone else's.
 type FollowUpPolicy struct {
-	Max int `json:"max"`
+	PerDomain int `json:"perDomain"`
 }
 
 // PathBounds is the allowed number of questions on any single path through
-// the questionnaire (base questions plus the follow-ups that were asked).
+// the questionnaire (base questions plus the follow-ups that were asked). A
+// questionnaire whose depth is guaranteed has Min == Max.
 type PathBounds struct {
 	Min int `json:"min"`
 	Max int `json:"max"`
@@ -68,7 +72,8 @@ type Item struct {
 	Type   string `json:"type"`
 	Domain string `json:"domain"`
 	// Role is RoleBase (asked to everyone) or RoleFollowUp (asked only when
-	// its enableWhen conditions hold and a follow-up slot is free).
+	// its enableWhen conditions hold and its domain has a follow-up slot
+	// free).
 	Role string `json:"role"`
 	// Required is kept for FHIR compatibility. The flow treats every planned
 	// question as required, because scoring needs a complete path.

@@ -24,6 +24,8 @@ const (
 	CodeOperatorNotSupported = "operator_not_supported"
 	CodeAnswerMismatch       = "answer_mismatch"
 	CodePathBounds           = "path_bounds"
+	CodeCrossDomainCondition = "cross_domain_condition"
+	CodeDeadEnd              = "dead_end"
 	CodeDomainUncovered      = "domain_uncovered"
 	CodeVersionMismatch      = "version_mismatch"
 )
@@ -82,8 +84,8 @@ func Validate(q Questionnaire) []Issue {
 	var c Collector
 	validateHeader(&c, q)
 	validateItems(&c, q)
-	validatePathBounds(&c, q)
 	validateCoverage(&c, q)
+	validatePathBounds(&c, q)
 	return c.Issues
 }
 
@@ -125,8 +127,8 @@ func validateHeader(c *Collector, q Questionnaire) {
 		seen[d] = true
 	}
 
-	if q.FollowUps.Max < 0 {
-		c.Add("followUps.max", CodeOutOfRange, "must not be negative, got %d", q.FollowUps.Max)
+	if q.FollowUps.PerDomain < 0 {
+		c.Add("followUps.perDomain", CodeOutOfRange, "must not be negative, got %d", q.FollowUps.PerDomain)
 	}
 	if q.PathBounds.Min < 1 {
 		c.Add("pathBounds.min", CodeOutOfRange, "must be at least 1, got %d", q.PathBounds.Min)
@@ -266,7 +268,23 @@ func validateItemEnableWhen(c *Collector, q Questionnaire, item Item, position i
 	// order). Dependencies therefore always point backwards, so a cycle
 	// (A needs B needs A) cannot be written down: no graph search is needed.
 	for j, cond := range item.EnableWhen {
-		validateCondition(c, q, cond, fmt.Sprintf("%s.enableWhen[%d]", path, j), index, position)
+		condPath := fmt.Sprintf("%s.enableWhen[%d]", path, j)
+		validateCondition(c, q, cond, condPath, index, position)
+
+		// Check 4b: a follow-up may only read items of its own domain. This
+		// is what makes the domains independent of each other: what a
+		// domain asks never depends on another domain's answers. That
+		// independence is what lets validateDepth prove the path length
+		// one domain at a time instead of over every combination of
+		// domains. Suggestion rules are not bound by this: they only read
+		// finished answers.
+		if item.Role != RoleFollowUp {
+			continue
+		}
+		if pos, found := index[cond.Question]; found && pos < position && q.Items[pos].Domain != item.Domain {
+			c.Add(condPath+".question", CodeCrossDomainCondition,
+				"%q is in domain %q but this follow-up is in %q; a follow-up may only read its own domain", cond.Question, q.Items[pos].Domain, item.Domain)
+		}
 	}
 }
 
@@ -371,21 +389,145 @@ func hasOption(item Item, code string) bool {
 	return false
 }
 
-// Check 6: path length bounds.
+// Check 6: the path length is exact, and proven.
 //
-// The flow (see Plan) guarantees that any user's path is exactly the base
-// items plus min(FollowUps.Max, eligible follow-ups). So the shortest path is
-// the number of base items and the longest is base + FollowUps.Max. Checking
-// those two numbers against PathBounds proves every path is within bounds
-// without enumerating a single path.
+// Every user answers every base item, then up to FollowUps.PerDomain
+// follow-ups in each domain, so a path can never be longer than
+//
+//	base + PerDomain * len(Domains)
+//
+// and it is exactly that long if no domain can dead-end before PerDomain
+// follow-ups. The checks are:
+//
+//	(a) that number is at most PathBounds.Max;
+//	(b) validateDepth: no answer path of any domain dead-ends early;
+//	(c) that number is at least PathBounds.Min.
+//
+// (b) needs structurally sound items to run (it reads option lists and
+// integer ranges), so it is skipped while earlier checks have found issues.
 func validatePathBounds(c *Collector, q Questionnaire) {
-	base := countBase(q)
-	if base < q.PathBounds.Min {
-		c.Add("pathBounds.min", CodePathBounds, "the shortest path has %d base questions, below the minimum of %d", base, q.PathBounds.Min)
+	length := countBase(q) + q.FollowUps.PerDomain*len(q.Domains)
+	if length > q.PathBounds.Max {
+		c.Add("pathBounds.max", CodePathBounds, "every path has %d questions (%d base + %d per domain x %d domains), above the maximum of %d",
+			length, countBase(q), q.FollowUps.PerDomain, len(q.Domains), q.PathBounds.Max)
 	}
-	if base+q.FollowUps.Max > q.PathBounds.Max {
-		c.Add("pathBounds.max", CodePathBounds, "the longest path has %d base + %d follow-up questions, above the maximum of %d", base, q.FollowUps.Max, q.PathBounds.Max)
+	if len(c.Issues) == 0 {
+		validateDepth(c, q)
 	}
+	if length < q.PathBounds.Min {
+		c.Add("pathBounds.min", CodePathBounds, "every path has %d questions (%d base + %d per domain x %d domains), below the minimum of %d",
+			length, countBase(q), q.FollowUps.PerDomain, len(q.Domains), q.PathBounds.Min)
+	}
+}
+
+// maxPathsPerDomain stops the enumeration of a pathological definition (many
+// integer items, each tried at three values). Real definitions have a few
+// hundred paths per domain; hitting this limit is reported as an issue
+// rather than hanging the validator.
+const maxPathsPerDomain = 100_000
+
+// validateDepth proves that every user is asked exactly PerDomain follow-ups
+// in every domain.
+//
+// Why one domain at a time is enough: validateItemEnableWhen guarantees a
+// follow-up only reads items of its own domain, so the follow-ups a domain
+// asks are a function of that domain's answers alone. Whatever the other
+// domains answered (and however they are ranked) the same questions come
+// out. If every answer path inside each domain reaches PerDomain follow-ups,
+// every combination of domains does too, without visiting the combinations.
+//
+// Cost: the paths of one domain are the product of the options of the few
+// questions it can ask, a few hundred, instead of the product over all four
+// domains (millions). Every path is walked with the real planning code
+// (planDomain), the same one a live session uses, so the proof cannot drift
+// from the behaviour. Choice items are tried with every option, integer
+// items with their minimum, middle and maximum, which is every distinct
+// outcome as long as conditions compare against values in range.
+func validateDepth(c *Collector, q Questionnaire) {
+	for i, domain := range q.Domains {
+		w := &depthWalker{q: q, domain: domain, path: fmt.Sprintf("domains[%d]", i), c: c}
+		w.walk(map[string]Answer{}, nil)
+	}
+}
+
+type depthWalker struct {
+	q      Questionnaire
+	domain string
+	path   string
+	c      *Collector
+	paths  int
+	capped bool
+}
+
+// next returns the next question this domain would ask given the answers so
+// far (its base items first, then its planned follow-ups) and the follow-ups
+// currently planned.
+func (w *depthWalker) next(answers map[string]Answer) (Item, bool, []string) {
+	for _, item := range w.q.Items {
+		if item.Role == RoleBase && item.Domain == w.domain {
+			if _, ok := answered(answers, item.LinkID); !ok {
+				return item, true, nil
+			}
+		}
+	}
+	planned := planDomain(w.q, w.domain, answers, baseAnswers(w.q, answers))
+	for _, id := range planned {
+		if _, ok := answered(answers, id); !ok {
+			item, _ := w.q.Item(id)
+			return item, true, planned
+		}
+	}
+	return Item{}, false, planned
+}
+
+func (w *depthWalker) walk(answers map[string]Answer, trail []string) {
+	if w.capped {
+		return
+	}
+	item, more, planned := w.next(answers)
+	if !more {
+		w.paths++
+		if w.paths > maxPathsPerDomain {
+			w.capped = true
+			w.c.Add(w.path, CodePathBounds, "domain %s has more than %d answer paths; simplify its questions", w.domain, maxPathsPerDomain)
+			return
+		}
+		if len(planned) < w.q.FollowUps.PerDomain {
+			w.c.Add(w.path, CodeDeadEnd, "domain %s: after %s no follow-up is enabled",
+				w.domain, strings.Join(trail, ", "))
+		}
+		return
+	}
+	for _, a := range proofCandidates(item) {
+		next := make(map[string]Answer, len(answers)+1)
+		for id, existing := range answers {
+			next[id] = existing
+		}
+		next[item.LinkID] = a
+		w.walk(next, append(trail[:len(trail):len(trail)], item.LinkID+"="+answerText(a)))
+	}
+}
+
+// proofCandidates lists the answers tried for an item: every option of a
+// choice item; the minimum, middle and maximum of an integer item.
+func proofCandidates(item Item) []Answer {
+	if item.Type == TypeInteger {
+		lo, hi := *item.MinValue, *item.MaxValue
+		mid := (lo + hi) / 2
+		return []Answer{{Integer: &lo}, {Integer: &mid}, {Integer: &hi}}
+	}
+	out := make([]Answer, 0, len(item.AnswerOptions))
+	for i := range item.AnswerOptions {
+		out = append(out, Answer{Code: &item.AnswerOptions[i].Code})
+	}
+	return out
+}
+
+func answerText(a Answer) string {
+	if a.Code != nil {
+		return *a.Code
+	}
+	return strconv.Itoa(*a.Integer)
 }
 
 func countBase(q Questionnaire) int {

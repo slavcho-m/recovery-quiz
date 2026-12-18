@@ -17,9 +17,10 @@ func FuzzApply(f *testing.F) {
 	f.Add("nope", "", 0, uint8(3))
 	f.Add("", "", -1, uint8(1))
 	f.Add("training_soreness", "severe", 0, uint8(0))
+	f.Add("sleep_screen", "lots", 0, uint8(0))
 
 	q := load(f)
-	starting := with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("very_poor")})
+	starting := with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("poor")})
 
 	f.Fuzz(func(t *testing.T, linkID, codeValue string, n int, kind uint8) {
 		var a questionnaire.Answer

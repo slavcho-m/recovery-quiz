@@ -96,9 +96,9 @@ func TestEnabledUsesTheItemsOwnConditions(t *testing.T) {
 		answers map[string]questionnaire.Answer
 		want    bool
 	}{
-		{"both hold", map[string]questionnaire.Answer{"energy": code("low"), "mood": code("poor")}, true},
-		{"mood is good", map[string]questionnaire.Answer{"energy": code("low"), "mood": code("good")}, false},
-		{"energy is high", map[string]questionnaire.Answer{"energy": code("high"), "mood": code("poor")}, false},
+		{"both hold", map[string]questionnaire.Answer{"energy": code("low"), "wellbeing_mood": code("poor")}, true},
+		{"mood is good", map[string]questionnaire.Answer{"energy": code("low"), "wellbeing_mood": code("good")}, false},
+		{"energy is high", map[string]questionnaire.Answer{"energy": code("high"), "wellbeing_mood": code("poor")}, false},
 		{"nothing answered", nil, false},
 	}
 	for _, tc := range tests {

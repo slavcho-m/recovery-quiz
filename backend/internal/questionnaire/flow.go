@@ -7,25 +7,22 @@ import "sort"
 // twice with the same answers and you get the same plan, which is what makes
 // a quiz session reproducible.
 //
-// The plan is built in four steps:
+// The plan is domain-major:
 //
 //  1. Every base item, in definition order.
 //  2. A ranking of the domains, weakest first, from the BASE answers only.
 //     Base answers alone keep the ranking stable while the user answers
 //     follow-ups: if follow-up answers moved the ranking, the questions
 //     already planned could reshuffle under the user mid-quiz.
-//  3. Pinned follow-ups: those already answered and still enabled stay in the
-//     plan, in definition order. An answered question never disappears
-//     unless an edit to an earlier answer has disabled it.
-//  4. The remaining follow-up slots (up to FollowUps.Max) are filled one pick
-//     at a time with the enabled follow-up that has the smallest key
-//     (picks already made in its domain, domain rank, definition index). That
-//     spreads the follow-ups across domains, weakest domain first, and lets a
-//     nested follow-up (one whose enableWhen reads another follow-up) appear
-//     as soon as its parent has been answered.
+//  3. For each domain in that order, up to FollowUps.PerDomain follow-ups of
+//     that domain (see planDomain). A domain is finished before the next one
+//     starts, so the second question of the weakest domain comes right after
+//     its first, not after every domain's first.
 //
-// The path length is therefore always base items + min(Max, eligible
-// follow-ups), which is what the validator's path-bounds check relies on.
+// A domain's follow-ups depend only on that domain's answers (the validator
+// enforces same-domain conditions), so each domain contributes exactly
+// min(PerDomain, reachable follow-ups) questions whatever the other domains
+// answered. The validator proves the reachable number is always PerDomain.
 func Plan(q Questionnaire, answers map[string]Answer) []string {
 	plan := []string{}
 
@@ -33,83 +30,93 @@ func Plan(q Questionnaire, answers map[string]Answer) []string {
 	// plus follow-up answers once they are known to be pinned. Evaluating
 	// conditions against it (rather than the raw map) means the answer of a
 	// disabled parent cannot keep its own children enabled.
-	effective := map[string]Answer{}
+	effective := baseAnswers(q, answers)
 	for _, item := range q.Items {
-		if item.Role != RoleBase {
-			continue
-		}
-		plan = append(plan, item.LinkID)
-		if a, ok := answered(answers, item.LinkID); ok {
-			effective[item.LinkID] = a
+		if item.Role == RoleBase {
+			plan = append(plan, item.LinkID)
 		}
 	}
 
-	rank := domainRank(q, effective)
-	asked := 0                   // follow-up slots used so far
-	picksIn := map[string]int{}  // follow-ups planned per domain
-	planned := map[string]bool{} // follow-ups already in the plan
-	pin := func(item Item) {
-		plan = append(plan, item.LinkID)
-		planned[item.LinkID] = true
-		picksIn[item.Domain]++
-		asked++
-	}
-
-	// Step 3: pinned follow-ups. Items only reference earlier items, so one
-	// pass in definition order sees every parent before its children. The Max
-	// cap also applies here, so an unusual answer set can never push a path
-	// beyond the bounds; answers past the cap are pruned.
-	for _, item := range q.Items {
-		if item.Role != RoleFollowUp || asked >= q.FollowUps.Max {
-			continue
-		}
-		a, ok := answered(answers, item.LinkID)
-		if ok && Enabled(item, effective) {
-			effective[item.LinkID] = a
-			pin(item)
-		}
-	}
-
-	// Step 4: fill the free slots greedily.
-	for asked < q.FollowUps.Max {
-		best := -1
-		var bestKey [3]int
-		for i, item := range q.Items {
-			if item.Role != RoleFollowUp || planned[item.LinkID] || !Enabled(item, effective) {
-				continue
-			}
-			key := [3]int{picksIn[item.Domain], rank[item.Domain], i}
-			if best == -1 || keyLess(key, bestKey) {
-				best, bestKey = i, key
-			}
-		}
-		if best == -1 {
-			break
-		}
-		pin(q.Items[best])
+	for _, domain := range rankedDomains(q, effective) {
+		plan = append(plan, planDomain(q, domain, answers, effective)...)
 	}
 	return plan
 }
 
-// keyLess compares two pick keys lexicographically.
-func keyLess(a, b [3]int) bool {
-	for i := range a {
-		if a[i] != b[i] {
-			return a[i] < b[i]
+// baseAnswers returns the answers given to base items, as a new map.
+func baseAnswers(q Questionnaire, answers map[string]Answer) map[string]Answer {
+	base := map[string]Answer{}
+	for _, item := range q.Items {
+		if item.Role != RoleBase {
+			continue
+		}
+		if a, ok := answered(answers, item.LinkID); ok {
+			base[item.LinkID] = a
 		}
 	}
-	return false
+	return base
 }
 
-// domainRank maps each domain to its position when ranked weakest first
-// (0 = weakest). A domain's strength is points earned / points possible over
-// the answered scored items in the answers given, the same normalisation
-// scoring uses. Ties keep the order of q.Domains. A domain with nothing
-// answered yet has no evidence of weakness, so it counts as full marks.
+// planDomain returns the follow-ups of one domain, at most PerDomain, in the
+// order they will be asked. effective must hold the base answers; answers of
+// pinned follow-ups are added to it so later conditions can read them.
+//
+//  1. Pinned: follow-ups already answered and still enabled keep their place
+//     (definition order). An answered question never disappears unless an
+//     edit to an earlier answer has disabled it, or the domain is already
+//     full. Items only reference earlier items, so one pass in definition
+//     order sees every parent before its children.
+//  2. Fill: the remaining slots take the enabled, not yet planned follow-ups
+//     of the domain in definition order, one at a time. After each pick the
+//     next enabled one is looked for again, which lets a nested follow-up
+//     (one whose enableWhen reads another follow-up) appear as soon as its
+//     parent has been answered.
+func planDomain(q Questionnaire, domain string, answers, effective map[string]Answer) []string {
+	picked := []string{}
+	isPicked := map[string]bool{}
+	pick := func(item Item) {
+		picked = append(picked, item.LinkID)
+		isPicked[item.LinkID] = true
+	}
+
+	for _, item := range q.Items {
+		if len(picked) >= q.FollowUps.PerDomain {
+			break
+		}
+		if item.Role != RoleFollowUp || item.Domain != domain {
+			continue
+		}
+		if a, ok := answered(answers, item.LinkID); ok && Enabled(item, effective) {
+			effective[item.LinkID] = a
+			pick(item)
+		}
+	}
+
+	for len(picked) < q.FollowUps.PerDomain {
+		found := false
+		for _, item := range q.Items {
+			if item.Role == RoleFollowUp && item.Domain == domain && !isPicked[item.LinkID] && Enabled(item, effective) {
+				pick(item)
+				found = true
+				break
+			}
+		}
+		if !found {
+			break
+		}
+	}
+	return picked
+}
+
+// rankedDomains lists the domains weakest first. A domain's strength is
+// points earned / points possible over the answered scored items in the
+// answers given, the same normalisation scoring uses. Ties keep the order of
+// q.Domains. A domain with nothing answered yet has no evidence of weakness,
+// so it counts as full marks.
 //
 // Fractions are compared by cross-multiplication, so no floating point is
 // involved and the order is exact on every machine.
-func domainRank(q Questionnaire, answers map[string]Answer) map[string]int {
+func rankedDomains(q Questionnaire, answers map[string]Answer) []string {
 	type strength struct{ points, max int }
 	byDomain := map[string]strength{}
 	for _, item := range q.Items {
@@ -142,11 +149,7 @@ func domainRank(q Questionnaire, answers map[string]Answer) map[string]int {
 		}
 		return a.points*b.max < b.points*a.max
 	})
-	rank := make(map[string]int, len(order))
-	for position, domain := range order {
-		rank[domain] = position
-	}
-	return rank
+	return order
 }
 
 // Next returns the first question in the plan that has no answer yet. done is

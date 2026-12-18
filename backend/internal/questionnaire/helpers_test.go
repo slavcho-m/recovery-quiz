@@ -35,13 +35,26 @@ func num(n int) questionnaire.Answer {
 // bestBase answers every base question with the best option.
 func bestBase() map[string]questionnaire.Answer {
 	return map[string]questionnaire.Answer{
-		"sleep_quality":    code("good"),
-		"sleep_regularity": code("regular"),
-		"training_load":    code("light"),
-		"energy":           code("high"),
-		"mood":             code("good"),
-		"stress_level":     code("low"),
+		"sleep_quality": code("good"),
+		"training_load": code("light"),
+		"energy":        code("high"),
+		"stress_level":  code("low"),
 	}
+}
+
+// bestFull is bestBase plus the best answer to every follow-up the flow asks
+// for it: twelve answers, each domain with exactly two follow-ups.
+func bestFull() map[string]questionnaire.Answer {
+	return with(bestBase(), map[string]questionnaire.Answer{
+		"sleep_regularity":  code("regular"),
+		"sleep_bedtime":     code("never"),
+		"training_rest":     code("two_plus"),
+		"training_fuel":     code("usually"),
+		"wellbeing_mood":    code("good"),
+		"wellbeing_hobbies": code("most_weeks"),
+		"stress_switch_off": code("easily"),
+		"stress_breaks":     code("usually"),
+	})
 }
 
 // with returns a copy of base with the extra answers added or replaced.
@@ -56,4 +69,4 @@ func with(base map[string]questionnaire.Answer, extra map[string]questionnaire.A
 	return out
 }
 
-var baseIDs = []string{"sleep_quality", "sleep_regularity", "training_load", "energy", "mood", "stress_level"}
+var baseIDs = []string{"sleep_quality", "training_load", "energy", "stress_level"}

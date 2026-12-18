@@ -21,22 +21,23 @@ func TestValidateAnswerErrorCodes(t *testing.T) {
 	}{
 		{"valid choice", nil, "sleep_quality", code("good"), ""},
 		{"valid edit of an answered base question", bestBase(), "sleep_quality", code("poor"), ""},
-		{"valid follow-up that is enabled", weakestBase, "training_soreness", code("severe"), ""},
-		{"valid integer at the minimum", with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("very_poor")}), "sleep_hours", num(3), ""},
-		{"valid integer at the maximum", with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("very_poor")}), "sleep_hours", num(12), ""},
-		{"re-answering a pinned follow-up", with(weakestBase, map[string]questionnaire.Answer{"stress_sources": code("rare")}), "stress_sources", code("constant"), ""},
+		{"valid follow-up that is enabled", with(bestBase(), map[string]questionnaire.Answer{"training_load": code("heavy")}), "training_soreness", code("severe"), ""},
+		{"valid integer at the minimum", with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("poor")}), "sleep_hours", num(3), ""},
+		{"valid integer at the maximum", with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("poor")}), "sleep_hours", num(12), ""},
+		{"re-answering a pinned follow-up", with(stressWeakest, map[string]questionnaire.Answer{"stress_sources": code("rare")}), "stress_sources", code("constant"), ""},
 
 		{"unknown question", nil, "nope", code("good"), questionnaire.ErrUnknownQuestion},
 		{"follow-up that is not enabled", bestBase(), "sleep_hours", num(7), questionnaire.ErrQuestionNotEnabled},
-		{"follow-up that lost the cap", weakestBase, "sleep_hours", num(7), questionnaire.ErrQuestionNotEnabled},
+		{"follow-up that lost its domain's allocation", with(bestBase(), map[string]questionnaire.Answer{"energy": code("low"), "wellbeing_mood": code("poor"), "wellbeing_social": code("isolated")}), "wellbeing_hobbies", code("rarely"), questionnaire.ErrQuestionNotEnabled},
+		{"second question of a domain once its first is answered", with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("poor"), "sleep_hours": num(5)}), "sleep_screen", code("some"), ""},
 
 		{"both code and integer", nil, "sleep_quality", both, questionnaire.ErrInvalidAnswer},
 		{"neither code nor integer", nil, "sleep_quality", questionnaire.Answer{}, questionnaire.ErrInvalidAnswer},
 		{"integer for a choice", nil, "sleep_quality", num(1), questionnaire.ErrInvalidAnswer},
-		{"code for an integer", with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("very_poor")}), "sleep_hours", code("good"), questionnaire.ErrInvalidAnswer},
+		{"code for an integer", with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("poor")}), "sleep_hours", code("good"), questionnaire.ErrInvalidAnswer},
 		{"code that is not an option", nil, "sleep_quality", code("excellent"), questionnaire.ErrInvalidAnswer},
-		{"integer below the range", with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("very_poor")}), "sleep_hours", num(2), questionnaire.ErrInvalidAnswer},
-		{"integer above the range", with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("very_poor")}), "sleep_hours", num(13), questionnaire.ErrInvalidAnswer},
+		{"integer below the range", with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("poor")}), "sleep_hours", num(2), questionnaire.ErrInvalidAnswer},
+		{"integer above the range", with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("poor")}), "sleep_hours", num(13), questionnaire.ErrInvalidAnswer},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -64,11 +65,11 @@ func TestValidateAnswerErrorCodes(t *testing.T) {
 func TestApplySetsAnswersWithoutMutatingTheInput(t *testing.T) {
 	q := load(t)
 	input := map[string]questionnaire.Answer{"sleep_quality": code("good")}
-	got, err := questionnaire.Apply(q, input, "sleep_regularity", code("mixed"))
+	got, err := questionnaire.Apply(q, input, "sleep_quality", code("fair"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]questionnaire.Answer{"sleep_quality": code("good"), "sleep_regularity": code("mixed")}
+	want := map[string]questionnaire.Answer{"sleep_quality": code("fair")}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
@@ -79,7 +80,8 @@ func TestApplySetsAnswersWithoutMutatingTheInput(t *testing.T) {
 
 func TestApplyEditingAnEarlierAnswerPrunesWhatItDisables(t *testing.T) {
 	q := load(t)
-	answers := with(weakestBase, map[string]questionnaire.Answer{
+	answers := with(stressWeakest, map[string]questionnaire.Answer{
+		"training_load":     code("heavy"),
 		"training_soreness": code("severe"),
 		"stress_sources":    code("constant"),
 	})
@@ -105,7 +107,7 @@ func TestApplyEditingAnEarlierAnswerPrunesWhatItDisables(t *testing.T) {
 func TestApplyEditingAParentPrunesItsChildren(t *testing.T) {
 	q := load(t)
 	answers := with(bestBase(), map[string]questionnaire.Answer{
-		"sleep_quality": code("very_poor"),
+		"sleep_quality": code("poor"),
 		"sleep_hours":   num(5),
 		"sleep_screen":  code("lots"),
 	})

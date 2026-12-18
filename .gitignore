@@ -1,0 +1,26 @@
+# Go
+*.exe
+*.test
+*.out
+coverage.txt
+coverage.html
+/backend/bin/
+/backend/vendor/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# AWS SAM
+.aws-sam/
+
+# Environment and secrets
+.env
+.env.*
+
+# IDE and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store

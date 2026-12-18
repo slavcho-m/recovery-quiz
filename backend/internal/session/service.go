@@ -24,6 +24,9 @@ func NewService(q questionnaire.Questionnaire, s scoring.Scoring, repo Repositor
 	return &Service{questionnaire: q, scoring: s, repo: repo, clock: clock, ids: ids}
 }
 
+// Questionnaire returns the definition the service runs on.
+func (s *Service) Questionnaire() questionnaire.Questionnaire { return s.questionnaire }
+
 // Start creates a session on the loaded content versions. With a non-empty
 // idempotencyKey, repeating the call returns the first session again
 // (replayed = true) instead of creating a second one, so a client that lost

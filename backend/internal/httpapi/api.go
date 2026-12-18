@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/slavcho-m/recovery-quiz/backend/internal/fhir"
 	"github.com/slavcho-m/recovery-quiz/backend/internal/questionnaire"
 	"github.com/slavcho-m/recovery-quiz/backend/internal/session"
 )
@@ -27,11 +28,14 @@ var idempotencyKeyPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{8,64}$`)
 
 type api struct {
 	svc *session.Service
+	// questionnaire is the FHIR form of the definition, built once: the
+	// content cannot change while the process runs.
+	questionnaire fhir.FHIRQuestionnaire
 }
 
 // New builds the HTTP handler: routes plus the middleware around them.
 func New(svc *session.Service, logger *slog.Logger) http.Handler {
-	a := &api{svc: svc}
+	a := &api{svc: svc, questionnaire: fhir.Questionnaire(svc.Questionnaire())}
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("POST /v1/sessions", a.start)
@@ -39,6 +43,7 @@ func New(svc *session.Service, logger *slog.Logger) http.Handler {
 	mux.HandleFunc("PUT /v1/sessions/{id}/answers/{linkId}", a.answer)
 	mux.HandleFunc("POST /v1/sessions/{id}/complete", a.complete)
 	mux.HandleFunc("GET /v1/sessions/{id}/result", a.result)
+	mux.HandleFunc("GET /v1/questionnaire", a.getQuestionnaire)
 	mux.HandleFunc("GET /healthz", a.health)
 
 	// The mux answers a wrong method or an unknown path with plain text. A
@@ -51,6 +56,7 @@ func New(svc *session.Service, logger *slog.Logger) http.Handler {
 		"/v1/sessions/{id}/answers/{linkId}": "PUT",
 		"/v1/sessions/{id}/complete":         "POST",
 		"/v1/sessions/{id}/result":           "GET",
+		"/v1/questionnaire":                  "GET",
 		"/healthz":                           "GET",
 	} {
 		mux.HandleFunc(path, methodNotAllowed(allow))
@@ -69,6 +75,11 @@ func methodNotAllowed(allow string) http.HandlerFunc {
 		w.Header().Set("Allow", allow)
 		writeProblem(w, r, newAPIError(http.StatusMethodNotAllowed, codeMethodNotAllowed, "use "+allow+" on this address"))
 	}
+}
+
+// getQuestionnaire serves the definition as a FHIR R4 Questionnaire.
+func (a *api) getQuestionnaire(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, r, http.StatusOK, fhirContentType, a.questionnaire)
 }
 
 func (a *api) health(w http.ResponseWriter, r *http.Request) {

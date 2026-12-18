@@ -17,6 +17,7 @@ servers:
     description: Local development
 tags:
   - name: sessions
+  - name: questionnaire
   - name: ops
 paths:
   /v1/sessions:
@@ -151,6 +152,27 @@ paths:
         '409': { $ref: '#/components/responses/Problem' }
         '410': { $ref: '#/components/responses/Problem' }
         '500': { $ref: '#/components/responses/Problem' }
+  /v1/questionnaire:
+    get:
+      tags: [questionnaire]
+      operationId: getQuestionnaire
+      summary: The questionnaire as a FHIR R4 Questionnaire
+      description: |
+        The full definition, for tools that speak FHIR. Each choice option
+        carries its score in the standard `ordinalValue` extension. Our own
+        fields (`domain`, `role`) are extensions under
+        `https://quiz.mickovski.com/fhir/StructureDefinition/`. The
+        questionnaire is the same for everyone.
+      responses:
+        '200':
+          description: The Questionnaire.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+          content:
+            application/fhir+json:
+              schema: { $ref: '#/components/schemas/FhirQuestionnaire' }
+        '405': { $ref: '#/components/responses/Problem' }
+        '500': { $ref: '#/components/responses/Problem' }
   /healthz:
     get:
       tags: [ops]
@@ -197,6 +219,31 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
   schemas:
+    FhirQuestionnaire:
+      type: object
+      description: A FHIR R4 Questionnaire (the subset the quiz uses).
+      required: [resourceType, url, version, name, title, status, item]
+      properties:
+        resourceType: { type: string, const: Questionnaire }
+        url: { type: string }
+        version: { type: string }
+        name: { type: string }
+        title: { type: string }
+        status: { type: string, enum: [draft, active, retired] }
+        item:
+          type: array
+          items:
+            type: object
+            required: [linkId, text, type, required]
+            properties:
+              linkId: { type: string }
+              text: { type: string }
+              type: { type: string, enum: [choice, integer] }
+              required: { type: boolean }
+              extension: { type: array, items: { type: object } }
+              answerOption: { type: array, items: { type: object } }
+              enableWhen: { type: array, items: { type: object } }
+              enableBehavior: { type: string, enum: [all, any] }
     Answer:
       type: object
       description: A choice code or an integer, never both.

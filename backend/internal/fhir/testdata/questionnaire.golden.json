@@ -1,0 +1,2997 @@
+{
+  "resourceType": "Questionnaire",
+  "url": "https://quiz.mickovski.com/fhir/Questionnaire/recovery",
+  "version": "1.0.0",
+  "name": "RecoveryQuiz",
+  "title": "Recovery Quiz",
+  "status": "active",
+  "item": [
+    {
+      "linkId": "sleep_duration",
+      "text": "On most nights, about how long do you sleep?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "sleep"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "base"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "under_6",
+            "display": "Under 6 hours",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "6_to_7",
+            "display": "6 to 7 hours",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "7_to_9",
+            "display": "7 to 9 hours",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "over_9",
+            "display": "More than 9 hours",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "training_vs_usual",
+      "text": "Compared with your usual, how hard was your training this week?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "training"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "base"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "easier",
+            "display": "Easier",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "about_the_same",
+            "display": "About the same",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "somewhat_harder",
+            "display": "Somewhat harder",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "much_harder",
+            "display": "Much harder",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "wellbeing_energy",
+      "text": "Over the last two weeks, how have your energy and general wellbeing been?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "wellbeing"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "base"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "very_low",
+            "display": "Very low",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "low",
+            "display": "Low",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "okay",
+            "display": "Okay",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "good",
+            "display": "Good",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "very_good",
+            "display": "Very good",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "stress_level",
+      "text": "How stressed have you felt this week overall?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "stress"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "base"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "not_at_all",
+            "display": "Not at all",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "a_little",
+            "display": "A little",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "moderately",
+            "display": "Moderately",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "quite_a_lot",
+            "display": "Quite a lot",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "very",
+            "display": "Very",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "sleep_onset",
+      "text": "How often does it take you more than about half an hour to fall asleep?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "sleep"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "never",
+            "display": "Never",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely",
+            "display": "Rarely",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes",
+            "display": "Sometimes",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "often",
+            "display": "Often",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "most_nights",
+            "display": "Most nights",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_duration",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "under_6"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "sleep_late_bedtime",
+      "text": "How often do you go to bed later than you meant to?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "sleep"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "never",
+            "display": "Never",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely",
+            "display": "Rarely",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes",
+            "display": "Sometimes",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "often",
+            "display": "Often",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "most_nights",
+            "display": "Most nights",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_duration",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "6_to_7"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "sleep_rested",
+      "text": "How rested do you usually feel when you wake up?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "sleep"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "not_at_all",
+            "display": "Not at all",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "slightly",
+            "display": "Slightly",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "moderately",
+            "display": "Moderately",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "mostly",
+            "display": "Mostly",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "fully",
+            "display": "Fully",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_duration",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "7_to_9"
+          }
+        },
+        {
+          "question": "sleep_duration",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "over_9"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "sleep_caffeine",
+      "text": "How long before bed is your last caffeinated drink (coffee, tea, energy drinks)?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "sleep"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "no_caffeine",
+            "display": "I don't have caffeine",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "9_plus_hours",
+            "display": "9 hours or more",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "6_to_9_hours",
+            "display": "About 6 to 9 hours",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "under_6_hours",
+            "display": "Less than 6 hours",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_onset",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "often"
+          }
+        },
+        {
+          "question": "sleep_onset",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "most_nights"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "sleep_alcohol",
+      "text": "Do you drink alcohol in the evening, close to bedtime?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "sleep"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely_or_never",
+            "display": "Rarely or never",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes_earlier",
+            "display": "Sometimes, earlier in the evening",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "often_late",
+            "display": "Often, shortly before bed",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_onset",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "never"
+          }
+        },
+        {
+          "question": "sleep_onset",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely"
+          }
+        },
+        {
+          "question": "sleep_onset",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "sleep_screens",
+      "text": "How often do you use your phone or another screen in bed before you fall asleep?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "sleep"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely",
+            "display": "Rarely",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes",
+            "display": "Sometimes",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "most_nights",
+            "display": "Most nights",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_late_bedtime",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "often"
+          }
+        },
+        {
+          "question": "sleep_late_bedtime",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "most_nights"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "sleep_regularity",
+      "text": "How much do your bedtime and wake-up time vary from day to day, weekends included?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "sleep"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "within_1h",
+            "display": "Within about an hour",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "1_to_2h",
+            "display": "1 to 2 hours",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "over_2h",
+            "display": "More than 2 hours",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_late_bedtime",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "never"
+          }
+        },
+        {
+          "question": "sleep_late_bedtime",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely"
+          }
+        },
+        {
+          "question": "sleep_late_bedtime",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes"
+          }
+        },
+        {
+          "question": "sleep_rested",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "moderately"
+          }
+        },
+        {
+          "question": "sleep_rested",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "mostly"
+          }
+        },
+        {
+          "question": "sleep_rested",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "fully"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "sleep_night_waking",
+      "text": "How often do you wake during the night and find it hard to get back to sleep?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "sleep"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "never",
+            "display": "Never",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely",
+            "display": "Rarely",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes",
+            "display": "Sometimes",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "often",
+            "display": "Often",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "most_nights",
+            "display": "Most nights",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_rested",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "not_at_all"
+          }
+        },
+        {
+          "question": "sleep_rested",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "slightly"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "training_rest_days",
+      "text": "In the last 7 days, how many full rest days did you have?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "training"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "two_or_more",
+            "display": "2 or more",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "one",
+            "display": "1",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "none",
+            "display": "None",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_vs_usual",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "much_harder"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "training_soreness",
+      "text": "How sore or stiff do your muscles feel right now?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "training"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "not_at_all",
+            "display": "Not at all",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "a_little",
+            "display": "A little",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "moderately",
+            "display": "Moderately",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "quite_a_lot",
+            "display": "Quite a lot",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "very",
+            "display": "Very",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_vs_usual",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "somewhat_harder"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "training_ready",
+      "text": "How ready do you feel at the start of your training sessions?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "training"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "not_at_all",
+            "display": "Not at all",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "slightly",
+            "display": "Slightly",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "moderately",
+            "display": "Moderately",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "mostly",
+            "display": "Mostly",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "fully",
+            "display": "Fully",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_vs_usual",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "easier"
+          }
+        },
+        {
+          "question": "training_vs_usual",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "about_the_same"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "training_lighter_week",
+      "text": "In the last 4 to 6 weeks, have you had a planned lighter week or lighter days?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "training"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "yes",
+            "display": "Yes",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "not_sure",
+            "display": "Not sure",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "no",
+            "display": "No",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_rest_days",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "one"
+          }
+        },
+        {
+          "question": "training_rest_days",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "none"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "training_overlap",
+      "text": "Has this harder week also come with less sleep or more stress?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "training"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "neither",
+            "display": "Neither",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "one_of_them",
+            "display": "One of them",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "both",
+            "display": "Yes, both",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_rest_days",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "two_or_more"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "training_soreness_lasting",
+      "text": "Has the soreness lasted longer than usual after your sessions?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "training"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "no",
+            "display": "No",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "a_bit_longer",
+            "display": "A bit longer",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "much_longer",
+            "display": "Much longer",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_soreness",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "quite_a_lot"
+          }
+        },
+        {
+          "question": "training_soreness",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "very"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "training_fuel",
+      "text": "Do you eat regular meals and drink through the day, including around training?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "training"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "usually",
+            "display": "Usually",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes",
+            "display": "Sometimes",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely",
+            "display": "Rarely",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_soreness",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "not_at_all"
+          }
+        },
+        {
+          "question": "training_soreness",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "a_little"
+          }
+        },
+        {
+          "question": "training_soreness",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "moderately"
+          }
+        },
+        {
+          "question": "training_ready",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "not_at_all"
+          }
+        },
+        {
+          "question": "training_ready",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "slightly"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "training_progression",
+      "text": "When you increase your training, how do you usually do it?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "training"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "gradually",
+            "display": "Gradually, week by week",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "bigger_steps",
+            "display": "In bigger steps now and then",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "big_jumps",
+            "display": "Often in big jumps",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_ready",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "moderately"
+          }
+        },
+        {
+          "question": "training_ready",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "mostly"
+          }
+        },
+        {
+          "question": "training_ready",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "fully"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "wellbeing_motivation",
+      "text": "How is your motivation to train compared with usual?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "wellbeing"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "higher",
+            "display": "Higher",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "about_the_same",
+            "display": "About the same",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "lower",
+            "display": "Lower",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "much_lower",
+            "display": "Much lower",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "wellbeing_energy",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "very_low"
+          }
+        },
+        {
+          "question": "wellbeing_energy",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "low"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "wellbeing_focus",
+      "text": "How well have you been able to focus on work, study or daily tasks?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "wellbeing"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "very_poorly",
+            "display": "Very poorly",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "poorly",
+            "display": "Poorly",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "okay",
+            "display": "Okay",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "well",
+            "display": "Well",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "very_well",
+            "display": "Very well",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "wellbeing_energy",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "okay"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "wellbeing_enjoyment",
+      "text": "How much are you enjoying your training at the moment?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "wellbeing"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "not_at_all",
+            "display": "Not at all",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "a_little",
+            "display": "A little",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "somewhat",
+            "display": "Somewhat",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "quite_a_lot",
+            "display": "Quite a lot",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "a_lot",
+            "display": "A lot",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "wellbeing_energy",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "good"
+          }
+        },
+        {
+          "question": "wellbeing_energy",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "very_good"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "wellbeing_outside",
+      "text": "Do you make time for things you enjoy outside training?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "wellbeing"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "most_weeks",
+            "display": "Most weeks",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "now_and_then",
+            "display": "Now and then",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely",
+            "display": "Rarely",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "wellbeing_motivation",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "lower"
+          }
+        },
+        {
+          "question": "wellbeing_motivation",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "much_lower"
+          }
+        },
+        {
+          "question": "wellbeing_enjoyment",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "not_at_all"
+          }
+        },
+        {
+          "question": "wellbeing_enjoyment",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "a_little"
+          }
+        },
+        {
+          "question": "wellbeing_enjoyment",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "somewhat"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "wellbeing_mood",
+      "text": "How has your general mood been over the last week?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "wellbeing"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "very_low",
+            "display": "Very low",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "low",
+            "display": "Low",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "okay",
+            "display": "Okay",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "good",
+            "display": "Good",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "very_good",
+            "display": "Very good",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "wellbeing_motivation",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "higher"
+          }
+        },
+        {
+          "question": "wellbeing_motivation",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "about_the_same"
+          }
+        },
+        {
+          "question": "wellbeing_focus",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "okay"
+          }
+        },
+        {
+          "question": "wellbeing_focus",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "well"
+          }
+        },
+        {
+          "question": "wellbeing_focus",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "very_well"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "wellbeing_daytime_tired",
+      "text": "How often do you feel sleepy or drained during the day?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "wellbeing"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "never",
+            "display": "Never",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely",
+            "display": "Rarely",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes",
+            "display": "Sometimes",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "often",
+            "display": "Often",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "most_days",
+            "display": "Most days",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "wellbeing_focus",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "very_poorly"
+          }
+        },
+        {
+          "question": "wellbeing_focus",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "poorly"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "wellbeing_connected",
+      "text": "How connected have you felt to friends, family or teammates lately?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "wellbeing"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "not_at_all",
+            "display": "Not at all",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "a_little",
+            "display": "A little",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "somewhat",
+            "display": "Somewhat",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "quite",
+            "display": "Quite",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "very",
+            "display": "Very",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "wellbeing_enjoyment",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "quite_a_lot"
+          }
+        },
+        {
+          "question": "wellbeing_enjoyment",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "a_lot"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "stress_on_top",
+      "text": "How often have you felt on top of things this week?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "stress"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "most_of_the_time",
+            "display": "Most of the time",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "often",
+            "display": "Often",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes",
+            "display": "Sometimes",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely",
+            "display": "Rarely",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "hardly_ever",
+            "display": "Hardly ever",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "stress_level",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "quite_a_lot"
+          }
+        },
+        {
+          "question": "stress_level",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "very"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "stress_switch_off",
+      "text": "How easily can you switch off and relax at the end of the day?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "stress"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "easily",
+            "display": "Easily",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "usually",
+            "display": "Usually",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 3
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes",
+            "display": "Sometimes",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely",
+            "display": "Rarely",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 1
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "hardly_ever",
+            "display": "Hardly ever",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "stress_level",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "moderately"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "stress_unwind",
+      "text": "How often do you make time for something that helps you unwind?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "stress"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "most_days",
+            "display": "Most days",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "some_days",
+            "display": "Some days",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely",
+            "display": "Rarely",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "stress_level",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "not_at_all"
+          }
+        },
+        {
+          "question": "stress_level",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "a_little"
+          }
+        },
+        {
+          "question": "stress_switch_off",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "easily"
+          }
+        },
+        {
+          "question": "stress_switch_off",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "usually"
+          }
+        },
+        {
+          "question": "stress_switch_off",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "stress_training_adjust",
+      "text": "On high-stress days, do you adjust your training?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "stress"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "often",
+            "display": "Often",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes",
+            "display": "Sometimes",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely",
+            "display": "Rarely",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "stress_on_top",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely"
+          }
+        },
+        {
+          "question": "stress_on_top",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "hardly_ever"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "stress_support",
+      "text": "Do you have someone you can talk to when things get busy or difficult?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "stress"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "yes_easily",
+            "display": "Yes, easily",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes",
+            "display": "Sometimes",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "not_really",
+            "display": "Not really",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "stress_on_top",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "most_of_the_time"
+          }
+        },
+        {
+          "question": "stress_on_top",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "often"
+          }
+        },
+        {
+          "question": "stress_on_top",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes"
+          }
+        },
+        {
+          "question": "stress_unwind",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "most_days"
+          }
+        },
+        {
+          "question": "stress_unwind",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "some_days"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "stress_breaks",
+      "text": "On busy days, do you take short breaks?",
+      "type": "choice",
+      "required": true,
+      "extension": [
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/domain",
+          "valueString": "stress"
+        },
+        {
+          "url": "https://quiz.mickovski.com/fhir/StructureDefinition/role",
+          "valueString": "followUp"
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "usually",
+            "display": "Usually",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 4
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes",
+            "display": "Sometimes",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 2
+              }
+            ]
+          }
+        },
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely",
+            "display": "Rarely",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/ordinalValue",
+                "valueDecimal": 0
+              }
+            ]
+          }
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "stress_switch_off",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely"
+          }
+        },
+        {
+          "question": "stress_switch_off",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "hardly_ever"
+          }
+        },
+        {
+          "question": "stress_unwind",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "rarely"
+          }
+        }
+      ],
+      "enableBehavior": "any"
+    }
+  ]
+}

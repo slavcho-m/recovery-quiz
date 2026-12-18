@@ -22,6 +22,7 @@ func writeJSON(w http.ResponseWriter, r *http.Request, status int, contentType s
 const (
 	jsonContentType    = "application/json"
 	problemContentType = "application/problem+json"
+	fhirContentType    = "application/fhir+json"
 )
 
 // writeOK sends a successful JSON response.

@@ -198,3 +198,27 @@ func TestRetryOfALostAnswerResponseThroughTheAPI(t *testing.T) {
 		t.Fatalf("different answer on a stale version: %d %s", other.Code, other.Body)
 	}
 }
+
+func TestQuestionnaireIsServedAsFHIR(t *testing.T) {
+	h := newHarness(t)
+	res := h.do("GET", "/v1/questionnaire", "", nil)
+	if res.Code != http.StatusOK || res.Header.Get("Content-Type") != "application/fhir+json" {
+		t.Fatalf("%d %q", res.Code, res.Header.Get("Content-Type"))
+	}
+	var q struct {
+		ResourceType string `json:"resourceType"`
+		Version      string `json:"version"`
+		Item         []struct {
+			LinkID string `json:"linkId"`
+		} `json:"item"`
+	}
+	if err := json.Unmarshal(res.Body, &q); err != nil {
+		t.Fatal(err)
+	}
+	if q.ResourceType != "Questionnaire" || q.Version != "1.0.0" || len(q.Item) != len(h.q.Items) {
+		t.Fatalf("%+v", q)
+	}
+	if post := h.do("POST", "/v1/questionnaire", "", nil); post.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("POST: %d", post.Code)
+	}
+}

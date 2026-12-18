@@ -5,7 +5,7 @@
   "engines": { "node": ">=22" },
   "workspaces": ["packages/*", "web"],
   "scripts": {
-    "lint": "eslint web/src packages",
+    "lint": "eslint web/src web/e2e packages",
     "typecheck": "tsc -b web packages/api-client",
     "test": "npm test --workspaces --if-present"
   },

@@ -116,10 +116,54 @@ jobs:
       - run: sam validate --lint --region eu-central-1 -t infra/template.yaml
       - run: sam validate --lint --region eu-central-1 -t infra/bootstrap.yaml
 
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+      # The end-to-end tests start the Go API themselves (STORE=memory).
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: npm ci
+      # Fails if the generated API types differ from what api/openapi.yaml produces.
+      - name: API client types match the spec
+        run: npm run check -w @rq/api-client
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Build the site
+        run: npm run build -w @rq/web
+      # The exact build that was tested is what the deploy job ships.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+          if-no-files-found: error
+          retention-days: 1
+      - name: Install the browser for the end-to-end tests
+        run: npx playwright install --with-deps chromium
+        working-directory: web
+      # End to end plus the axe accessibility checks (WCAG 2.2 A and AA).
+      - name: End-to-end and accessibility tests
+        run: npm run e2e -w @rq/web
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: web/playwright-report
+          retention-days: 7
+
   deploy:
     # Only after everything above passed, and only for main (never a pull request).
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [backend, integration, fhir, template]
+    needs: [backend, integration, fhir, template, web]
     runs-on: ubuntu-latest
     # Approvals/secrets/variables of the "production" environment apply here.
     environment: production
@@ -143,6 +187,11 @@ jobs:
       - uses: aws-actions/setup-sam@v2
         with:
           use-installer: true
+      # The site the web job built and tested.
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
       # Short-lived credentials from the OIDC token: no AWS keys are stored in GitHub.
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -173,11 +222,9 @@ jobs:
           echo "DISTRIBUTION_ID=$(output DistributionId)" >> "$GITHUB_ENV"
           echo "DISTRIBUTION_DOMAIN=$(output DistributionDomainName)" >> "$GITHUB_ENV"
 
-      # The built site if there is one, otherwise the "coming soon" page.
       - name: Upload the site
         run: |
-          dir=infra/placeholder
-          if [ -d web/dist ]; then dir=web/dist; fi
+          dir=web/dist
           echo "Uploading $dir"
           # Hashed asset files never change under the same name: cache for a year.
           aws s3 sync "$dir" "s3://$WEB_BUCKET" --delete --exclude index.html \

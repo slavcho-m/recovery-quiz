@@ -354,3 +354,30 @@ func TestCryptoIDs(t *testing.T) {
 		}
 	}
 }
+
+// The double submit: the first PUT worked, its response was lost, the client
+// retries with the version it had before.
+func TestRetryOfALostAnswerResponseIsNotAConflict(t *testing.T) {
+	r := newRig(t)
+	ctx := context.Background()
+	st := start(t, r)
+	item, _ := r.q.Item(*st.Current)
+	same := code(item.AnswerOptions[0].Code)
+
+	first, err := r.svc.Answer(ctx, st.SessionID, item.LinkID, same, st.Version)
+	if err != nil {
+		t.Fatal(err)
+	}
+	retry, err := r.svc.Answer(ctx, st.SessionID, item.LinkID, same, st.Version) // stale version
+	if err != nil {
+		t.Fatalf("the retry of an applied answer must succeed, got %v", err)
+	}
+	if !reflect.DeepEqual(retry, first) {
+		t.Fatalf("the retry must return the current state: %+v", retry)
+	}
+
+	// A different answer on the stale version is a real conflict.
+	if _, err := r.svc.Answer(ctx, st.SessionID, item.LinkID, code(item.AnswerOptions[1].Code), st.Version); !errors.Is(err, session.ErrVersionConflict) {
+		t.Fatalf("a different answer on a stale version must conflict, got %v", err)
+	}
+}

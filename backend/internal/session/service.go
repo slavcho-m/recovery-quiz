@@ -72,15 +72,22 @@ func (s *Service) Answer(ctx context.Context, id, linkID string, answer question
 	if sess.Status == StatusCompleted {
 		return State{}, ErrCompleted
 	}
-	if sess.Version != expectedVersion {
-		return buildState(s.questionnaire, sess), ErrVersionConflict
-	}
 
 	// Sending the same answer again changes nothing, so it writes nothing and
 	// the version stays put. That makes the PUT idempotent: a client that
 	// retries after a lost response gets the same state back.
+	//
+	// This check comes before the version check on purpose. The classic
+	// double submit is "the first PUT worked (version 1 -> 2), the response
+	// was lost, the client retries with expectedVersion 1". The stored answer
+	// already equals the retried one, so the retry is answered with the
+	// current state instead of a 409. A different answer with a stale version
+	// still reaches the version check below.
 	if existing, ok := sess.Answers[linkID]; ok && reflect.DeepEqual(existing, answer) {
 		return buildState(s.questionnaire, sess), nil
+	}
+	if sess.Version != expectedVersion {
+		return buildState(s.questionnaire, sess), ErrVersionConflict
 	}
 
 	updated, err := questionnaire.Apply(s.questionnaire, sess.Answers, linkID, answer)

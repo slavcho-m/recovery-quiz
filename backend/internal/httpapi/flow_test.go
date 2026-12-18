@@ -176,3 +176,25 @@ func TestLogsHoldNoPersonalData(t *testing.T) {
 }
 
 func itoaBody(version int) string { return `{"expectedVersion":` + itoa(version) + `}` }
+
+func TestRetryOfALostAnswerResponseThroughTheAPI(t *testing.T) {
+	h := newHarness(t)
+	st := h.start()
+	step := st.Steps[0]
+	body := answerBody(step.Options[0].Code, st.Version)
+
+	first := h.put(st.SessionID, step.LinkID, body)
+	if first.Code != http.StatusOK {
+		t.Fatalf("first: %d %s", first.Code, first.Body)
+	}
+	// The same request again, as a client does when the response was lost.
+	retry := h.put(st.SessionID, step.LinkID, body)
+	if retry.Code != http.StatusOK || string(retry.Body) != string(first.Body) {
+		t.Fatalf("retry: %d %s", retry.Code, retry.Body)
+	}
+	// Another answer with the stale version is still a conflict.
+	other := h.put(st.SessionID, step.LinkID, answerBody(step.Options[1].Code, st.Version))
+	if other.Code != http.StatusConflict || other.problem(t).Code != "version_conflict" {
+		t.Fatalf("different answer on a stale version: %d %s", other.Code, other.Body)
+	}
+}

@@ -19,10 +19,15 @@ AWSTemplateFormatVersion: "2010-09-09"
 Description: Recovery Quiz - GitHub OIDC trust, artifact bucket, and the deploy roles
 
 Parameters:
+  # GitHub's OIDC "sub" claim for this repository carries immutable numeric
+  # IDs next to the names: <owner>@<owner-id>/<repo>@<repo-id>. The IDs never
+  # change, so a repository deleted and re-created under the same name (or a
+  # renamed owner) can never inherit this trust. Read the exact value from a
+  # failed AssumeRoleWithWebIdentity event in CloudTrail (userIdentity.principalId).
   GitHubRepository:
     Type: String
-    Default: slavcho-m/recovery-quiz
-    Description: owner/name of the repository allowed to deploy
+    Default: slavcho-m@134898145/recovery-quiz@1501481081
+    Description: owner@owner-id/repo@repo-id as it appears in GitHub's OIDC sub claim
   StackName:
     Type: String
     Default: recovery-quiz

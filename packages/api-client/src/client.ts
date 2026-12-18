@@ -32,6 +32,8 @@ export interface ApiClient {
   answer(id: string, linkId: string, answer: Answer, expectedVersion: number): Promise<State>;
   complete(id: string, expectedVersion: number): Promise<Result>;
   getResult(id: string): Promise<Result>;
+  /** The completed session as a FHIR QuestionnaireResponse: the raw JSON text, ready to save as a file. */
+  getFhirResponse(id: string): Promise<string>;
 }
 
 const RETRYABLE_STATUS = new Set([502, 503, 504]);
@@ -79,12 +81,12 @@ export function createClient(options: ClientOptions): ApiClient {
   // Retries only what is safe and useful: network errors, timeouts and
   // 502/503/504, at most twice. A 4xx is the server's decision; asking again
   // gets the same answer.
-  async function request<T>(method: string, path: string, headers: Record<string, string> = {}, body?: unknown): Promise<T> {
+  async function request<T>(method: string, path: string, headers: Record<string, string> = {}, body?: unknown, raw = false): Promise<T> {
     for (let tries = 0; ; tries++) {
       let failure: ApiError;
       try {
         const res = await attempt(method, path, headers, body);
-        if (res.ok) return (await res.json()) as T;
+        if (res.ok) return (raw ? await res.text() : await res.json()) as T;
         failure = await toError(res);
       } catch (err) {
         if (!(err instanceof ApiError)) throw err;
@@ -106,5 +108,6 @@ export function createClient(options: ClientOptions): ApiClient {
       request<State>('PUT', `${sid(id)}/answers/${encodeURIComponent(linkId)}`, {}, { answer, expectedVersion }),
     complete: (id, expectedVersion) => request<Result>('POST', `${sid(id)}/complete`, {}, { expectedVersion }),
     getResult: (id) => request<Result>('GET', `${sid(id)}/result`),
+    getFhirResponse: (id) => request<string>('GET', `${sid(id)}/fhir`, {}, undefined, true),
   };
 }

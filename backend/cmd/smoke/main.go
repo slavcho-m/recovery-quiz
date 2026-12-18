@@ -121,6 +121,13 @@ func run(client *http.Client, base string, out io.Writer) error {
 	if !json.Valid(result) {
 		return fmt.Errorf("result: the response is not JSON")
 	}
+	fhirBody, err := s.call("GET", "/v1/sessions/"+st.SessionID+"/fhir", nil, nil, 200)
+	if err != nil {
+		return err
+	}
+	if !strings.Contains(string(fhirBody), `"resourceType":"QuestionnaireResponse"`) {
+		return fmt.Errorf("fhir: the response is not a QuestionnaireResponse")
+	}
 	if _, err := s.call("GET", "/v1/questionnaire", nil, nil, 200); err != nil {
 		return err
 	}

@@ -160,6 +160,19 @@ func (s *Service) Result(ctx context.Context, id string) (scoring.Result, error)
 	return *sess.Result, nil
 }
 
+// Completed returns a completed session as stored (for the FHIR export), or
+// ErrIncomplete while the quiz is still in progress.
+func (s *Service) Completed(ctx context.Context, id string) (Session, error) {
+	sess, err := s.load(ctx, id)
+	if err != nil {
+		return Session{}, err
+	}
+	if sess.Status != StatusCompleted {
+		return Session{}, ErrIncomplete
+	}
+	return sess, nil
+}
+
 // load reads a session and refuses an expired one.
 //
 // The service checks expiry itself instead of trusting the store: DynamoDB's

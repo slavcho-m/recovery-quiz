@@ -106,6 +106,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sessions/{id}/fhir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a completed session as a FHIR R4 QuestionnaireResponse
+         * @description The answers on the person's path, mapped to FHIR, sent as a file
+         *     (`Content-Disposition: attachment`). Only for a completed session.
+         */
+        get: operations["getFhirResponse"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/questionnaire": {
         parameters: {
             query?: never;
@@ -173,6 +194,16 @@ export interface components {
                 /** @enum {string} */
                 enableBehavior?: "all" | "any";
             }[];
+        };
+        /** @description A FHIR R4 QuestionnaireResponse (the subset the quiz uses). Anonymous, so no subject. */
+        FhirQuestionnaireResponse: {
+            /** @constant */
+            resourceType: "QuestionnaireResponse";
+            questionnaire: string;
+            /** @enum {string} */
+            status: "in-progress" | "completed";
+            authored: string;
+            item: Record<string, never>[];
         };
         /** @description A choice code or an integer, never both. */
         Answer: {
@@ -458,6 +489,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Result"];
+                };
+            };
+            404: components["responses"]["Problem"];
+            405: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            410: components["responses"]["Problem"];
+            500: components["responses"]["Problem"];
+        };
+    };
+    getFhirResponse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The session ID (22 URL-safe characters). Anything else is a 404. */
+                id: components["parameters"]["SessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The QuestionnaireResponse. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    /** @description Always an attachment named recovery-quiz-response.json. */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/fhir+json": components["schemas"]["FhirQuestionnaireResponse"];
                 };
             };
             404: components["responses"]["Problem"];

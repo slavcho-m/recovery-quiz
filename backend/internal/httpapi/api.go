@@ -43,6 +43,7 @@ func New(svc *session.Service, logger *slog.Logger) http.Handler {
 	mux.HandleFunc("PUT /v1/sessions/{id}/answers/{linkId}", a.answer)
 	mux.HandleFunc("POST /v1/sessions/{id}/complete", a.complete)
 	mux.HandleFunc("GET /v1/sessions/{id}/result", a.result)
+	mux.HandleFunc("GET /v1/sessions/{id}/fhir", a.fhirResponse)
 	mux.HandleFunc("GET /v1/questionnaire", a.getQuestionnaire)
 	mux.HandleFunc("GET /healthz", a.health)
 
@@ -56,6 +57,7 @@ func New(svc *session.Service, logger *slog.Logger) http.Handler {
 		"/v1/sessions/{id}/answers/{linkId}": "PUT",
 		"/v1/sessions/{id}/complete":         "POST",
 		"/v1/sessions/{id}/result":           "GET",
+		"/v1/sessions/{id}/fhir":             "GET",
 		"/v1/questionnaire":                  "GET",
 		"/healthz":                           "GET",
 	} {
@@ -195,6 +197,23 @@ func (a *api) result(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeOK(w, r, http.StatusOK, result)
+}
+
+// fhirResponse serves a completed session as a FHIR R4 QuestionnaireResponse,
+// as a download. It holds the person's answers, so it is only ever sent for
+// the session ID the caller already holds, like the rest of the session.
+func (a *api) fhirResponse(w http.ResponseWriter, r *http.Request) {
+	id, ok := sessionID(w, r)
+	if !ok {
+		return
+	}
+	sess, err := a.svc.Completed(r.Context(), id)
+	if err != nil {
+		writeProblem(w, r, errorFor(err))
+		return
+	}
+	w.Header().Set("Content-Disposition", `attachment; filename="recovery-quiz-response.json"`)
+	writeJSON(w, r, http.StatusOK, fhirContentType, fhir.QuestionnaireResponse(a.svc.Questionnaire(), sess))
 }
 
 // sessionID reads the {id} of the route. An ID that cannot have been issued

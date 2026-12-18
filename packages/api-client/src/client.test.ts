@@ -71,4 +71,16 @@ describe('api client', () => {
     const f = vi.fn(async () => new Response('<html>bad gateway</html>', { status: 418 }));
     await expect(make(f).getResult('s')).rejects.toMatchObject({ status: 418, code: 'unexpected' });
   });
+
+  it('returns the FHIR response as raw text', async () => {
+    const f = vi.fn(async () => new Response('{"resourceType":"QuestionnaireResponse"}', { status: 200, headers: { 'Content-Type': 'application/fhir+json' } }));
+    const out = await make(f).getFhirResponse('s');
+    expect(out).toBe('{"resourceType":"QuestionnaireResponse"}');
+    expect((f.mock.calls[0] as unknown as [string])[0]).toBe('http://x/v1/sessions/s/fhir');
+  });
+
+  it('reports a FHIR request for an unfinished quiz as session_incomplete', async () => {
+    const err = await make(vi.fn(async () => problem(409, 'session_incomplete'))).getFhirResponse('s').catch((e) => e);
+    expect(err).toMatchObject({ status: 409, code: 'session_incomplete' });
+  });
 });

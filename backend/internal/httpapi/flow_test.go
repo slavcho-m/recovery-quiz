@@ -122,6 +122,7 @@ func TestLogsHoldNoPersonalData(t *testing.T) {
 	h.put(id, "sleep_duration", answerBody("under_6", 1)) // a version conflict
 	h.do("POST", "/v1/sessions/"+id+"/complete", itoaBody(st.Version), nil)
 	h.do("GET", "/v1/sessions/"+id+"/result", "", nil)
+	h.do("GET", "/v1/sessions/"+id+"/fhir", "", nil)
 	h.do("GET", "/v1/sessions/"+id+"/nope", "", nil)
 
 	logs := h.logs.String()
@@ -162,7 +163,7 @@ func TestLogsHoldNoPersonalData(t *testing.T) {
 			sawHash = true
 		}
 	}
-	for _, route := range []string{"POST /v1/sessions", "PUT /v1/sessions/{id}/answers/{linkId}", "POST /v1/sessions/{id}/complete", "GET /v1/sessions/{id}/result"} {
+	for _, route := range []string{"POST /v1/sessions", "PUT /v1/sessions/{id}/answers/{linkId}", "POST /v1/sessions/{id}/complete", "GET /v1/sessions/{id}/result", "GET /v1/sessions/{id}/fhir"} {
 		if !routes[route] {
 			t.Errorf("route pattern %q not logged; got %v", route, routes)
 		}
@@ -219,6 +220,40 @@ func TestQuestionnaireIsServedAsFHIR(t *testing.T) {
 		t.Fatalf("%+v", q)
 	}
 	if post := h.do("POST", "/v1/questionnaire", "", nil); post.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("POST: %d", post.Code)
+	}
+}
+
+func TestFHIRResponseDownload(t *testing.T) {
+	h := newHarness(t)
+	st := h.start()
+	id := st.SessionID
+
+	if res := h.do("GET", "/v1/sessions/"+id+"/fhir", "", nil); res.Code != http.StatusConflict || res.problem(t).Code != "session_incomplete" {
+		t.Fatalf("fhir too early: %d %s", res.Code, res.Body)
+	}
+	if res := h.do("GET", "/v1/sessions/nope/fhir", "", nil); res.Code != http.StatusNotFound {
+		t.Fatalf("unknown id: %d", res.Code)
+	}
+
+	st = h.finish(st, 0)
+	h.do("POST", "/v1/sessions/"+id+"/complete", itoaBody(st.Version), nil)
+	res := h.do("GET", "/v1/sessions/"+id+"/fhir", "", nil)
+	if res.Code != http.StatusOK || res.Header.Get("Content-Type") != "application/fhir+json" {
+		t.Fatalf("%d %q", res.Code, res.Header.Get("Content-Type"))
+	}
+	if cd := res.Header.Get("Content-Disposition"); cd != `attachment; filename="recovery-quiz-response.json"` {
+		t.Fatalf("content disposition %q", cd)
+	}
+	var r struct {
+		ResourceType string `json:"resourceType"`
+		Status       string `json:"status"`
+		Item         []any  `json:"item"`
+	}
+	if err := json.Unmarshal(res.Body, &r); err != nil || r.ResourceType != "QuestionnaireResponse" || r.Status != "completed" || len(r.Item) != 12 {
+		t.Fatalf("%v %+v", err, r)
+	}
+	if post := h.do("POST", "/v1/sessions/"+id+"/fhir", "", nil); post.Code != http.StatusMethodNotAllowed {
 		t.Fatalf("POST: %d", post.Code)
 	}
 }

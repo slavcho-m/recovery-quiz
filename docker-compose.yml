@@ -40,8 +40,14 @@ services:
         else
           cat /tmp/create.out; exit 1
         fi
-        aws dynamodb update-time-to-live --endpoint-url $$endpoint --table-name $$table \
-          --time-to-live-specification Enabled=true,AttributeName=ttl
+        if aws dynamodb update-time-to-live --endpoint-url $$endpoint --table-name $$table \
+            --time-to-live-specification Enabled=true,AttributeName=ttl >/tmp/ttl.out 2>&1; then
+          echo "TTL enabled on ttl"
+        elif grep -q "already enabled" /tmp/ttl.out; then
+          echo "TTL already enabled"
+        else
+          cat /tmp/ttl.out; exit 1
+        fi
 
   api:
     build:

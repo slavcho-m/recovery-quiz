@@ -1,0 +1,377 @@
+openapi: 3.1.0
+info:
+  title: Recovery Quiz API
+  version: 1.0.0
+  description: |
+    A short quiz about sleep, training, wellbeing and stress, with a score
+    and suggestions at the end. This file is the contract: web and mobile
+    clients generate their types from it, and the server's tests check every
+    response against it.
+
+    A session is identified by its ID alone (no accounts), so treat the ID
+    as a secret. Every write carries the `expectedVersion` the client last
+    saw; if the session has moved on, the server answers 409 with the
+    current state attached.
+servers:
+  - url: http://localhost:8080
+    description: Local development
+tags:
+  - name: sessions
+  - name: ops
+paths:
+  /v1/sessions:
+    post:
+      tags: [sessions]
+      operationId: startSession
+      summary: Start a quiz session
+      description: |
+        Creates a session. Send an `Idempotency-Key` to make retries safe: the
+        same key within 24 hours returns the first session again, with
+        `Idempotent-Replayed: true`.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: The new (or replayed) session.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+            Idempotent-Replayed: { $ref: '#/components/headers/IdempotentReplayed' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/State' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '405': { $ref: '#/components/responses/Problem' }
+        '500': { $ref: '#/components/responses/Problem' }
+  /v1/sessions/{id}:
+    get:
+      tags: [sessions]
+      operationId: getSession
+      summary: Get the current state of a session
+      description: Use it to resume a quiz.
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: The session state.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/State' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '405': { $ref: '#/components/responses/Problem' }
+        '410': { $ref: '#/components/responses/Problem' }
+        '500': { $ref: '#/components/responses/Problem' }
+  /v1/sessions/{id}/answers/{linkId}:
+    put:
+      tags: [sessions]
+      operationId: putAnswer
+      summary: Answer a question, or change an earlier answer
+      description: |
+        Idempotent: sending the answer the session already holds changes
+        nothing. Changing an earlier answer can switch other questions off;
+        their answers are dropped and the returned state shows the new path.
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: linkId
+          in: path
+          required: true
+          description: The linkId of a question in `steps`.
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AnswerRequest' }
+      responses:
+        '200':
+          description: The new state.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/State' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '405': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '410': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '500': { $ref: '#/components/responses/Problem' }
+  /v1/sessions/{id}/complete:
+    post:
+      tags: [sessions]
+      operationId: completeSession
+      summary: Finish the quiz and get the result
+      description: |
+        Needs every question answered. Scores the answers, freezes the result
+        and closes the session. Completing again returns the same result.
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CompleteRequest' }
+      responses:
+        '200':
+          description: The frozen result.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '405': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '410': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '415': { $ref: '#/components/responses/Problem' }
+        '500': { $ref: '#/components/responses/Problem' }
+  /v1/sessions/{id}/result:
+    get:
+      tags: [sessions]
+      operationId: getResult
+      summary: Get the result of a completed session
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: The frozen result.
+          headers:
+            X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '405': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '410': { $ref: '#/components/responses/Problem' }
+        '500': { $ref: '#/components/responses/Problem' }
+  /healthz:
+    get:
+      tags: [ops]
+      operationId: health
+      summary: Liveness check
+      responses:
+        '200':
+          description: The service is up.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status]
+                properties:
+                  status: { type: string, const: ok }
+components:
+  parameters:
+    SessionId:
+      name: id
+      in: path
+      required: true
+      description: The session ID (22 URL-safe characters). Anything else is a 404.
+      schema: { type: string, pattern: '^[A-Za-z0-9_-]{22}$' }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: Makes a retry of the start request safe. 8 to 64 characters.
+      schema: { type: string, pattern: '^[A-Za-z0-9_-]{8,64}$' }
+  headers:
+    XRequestId:
+      description: The request's ID, echoed from `X-Request-Id` if the client sent a valid one, otherwise generated.
+      schema: { type: string }
+    IdempotentReplayed:
+      description: "`true` when an earlier session with the same Idempotency-Key was returned."
+      schema: { type: string, const: 'true' }
+  responses:
+    Problem:
+      description: An error, as an RFC 9457 problem document.
+      headers:
+        X-Request-Id: { $ref: '#/components/headers/XRequestId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Answer:
+      type: object
+      description: A choice code or an integer, never both.
+      additionalProperties: false
+      properties:
+        code: { type: string }
+        integer: { type: integer }
+      oneOf:
+        - required: [code]
+        - required: [integer]
+    AnswerRequest:
+      type: object
+      additionalProperties: false
+      required: [answer, expectedVersion]
+      properties:
+        answer: { $ref: '#/components/schemas/Answer' }
+        expectedVersion:
+          type: integer
+          description: The `version` of the state this answer is based on.
+    CompleteRequest:
+      type: object
+      additionalProperties: false
+      required: [expectedVersion]
+      properties:
+        expectedVersion: { type: integer }
+    Option:
+      type: object
+      additionalProperties: false
+      required: [code, display]
+      properties:
+        code: { type: string }
+        display: { type: string }
+    Step:
+      type: object
+      description: One question, with the answer if there is one.
+      additionalProperties: false
+      required: [linkId, domain, role, text, type]
+      properties:
+        linkId: { type: string }
+        domain: { type: string }
+        role:
+          type: string
+          enum: [base, followUp]
+        text: { type: string }
+        type:
+          type: string
+          enum: [choice, integer]
+        options:
+          type: array
+          description: The choices of a choice question, in display order.
+          items: { $ref: '#/components/schemas/Option' }
+        min: { type: integer, description: Lowest allowed answer of an integer question. }
+        max: { type: integer, description: Highest allowed answer of an integer question. }
+        answer: { $ref: '#/components/schemas/Answer' }
+    State:
+      type: object
+      additionalProperties: false
+      required: [sessionId, version, status, questionnaire, progress, steps, current]
+      properties:
+        sessionId: { type: string }
+        version:
+          type: integer
+          description: Changes on every write. Send it back as `expectedVersion`.
+        status:
+          type: string
+          enum: [in_progress, completed]
+        questionnaire:
+          type: object
+          additionalProperties: false
+          required: [url, version]
+          properties:
+            url: { type: string }
+            version: { type: string }
+        progress:
+          type: object
+          additionalProperties: false
+          required: [answered, total]
+          properties:
+            answered: { type: integer, minimum: 0 }
+            total: { type: integer, minimum: 1, description: Questions on every path. }
+        steps:
+          type: array
+          description: The questions so far in order, answered ones plus the current one. Enough to render Back.
+          items: { $ref: '#/components/schemas/Step' }
+        current:
+          type: [string, 'null']
+          description: The linkId to answer next, or null when everything is answered.
+    DomainScore:
+      type: object
+      additionalProperties: false
+      required: [domain, score]
+      properties:
+        domain: { type: string }
+        score: { type: integer, minimum: 0, maximum: 100 }
+    TriggerAnswer:
+      type: object
+      additionalProperties: false
+      required: [linkId, questionText, answerDisplay]
+      properties:
+        linkId: { type: string }
+        questionText: { type: string }
+        answerDisplay: { type: string }
+    Suggestion:
+      type: object
+      additionalProperties: false
+      required: [ruleId, domain, text, triggeredBy, evidence]
+      properties:
+        ruleId: { type: string }
+        domain: { type: string }
+        text: { type: string }
+        triggeredBy:
+          type: array
+          description: The answers that led to this suggestion.
+          items: { $ref: '#/components/schemas/TriggerAnswer' }
+        evidence:
+          type: array
+          description: Source references for the advice. May be empty.
+          items: { type: string }
+    BreakdownEntry:
+      type: object
+      additionalProperties: false
+      required: [linkId, domain, points, maxPoints]
+      properties:
+        linkId: { type: string }
+        domain: { type: string }
+        points: { type: integer, minimum: 0 }
+        maxPoints: { type: integer, minimum: 0 }
+    Result:
+      type: object
+      additionalProperties: false
+      required: [questionnaireUrl, questionnaireVersion, scoringVersion, overall, band, domains, suggestions, breakdown]
+      properties:
+        questionnaireUrl: { type: string }
+        questionnaireVersion: { type: string }
+        scoringVersion: { type: string }
+        overall: { type: integer, minimum: 0, maximum: 100, description: The weighted score over all domains. }
+        band: { type: string, description: The label of the band the overall score falls in. }
+        domains:
+          type: array
+          items: { $ref: '#/components/schemas/DomainScore' }
+        suggestions:
+          type: array
+          items: { $ref: '#/components/schemas/Suggestion' }
+        breakdown:
+          type: array
+          description: Points per scored question, so a score can be traced to answers.
+          items: { $ref: '#/components/schemas/BreakdownEntry' }
+    Problem:
+      type: object
+      description: RFC 9457 problem document with a machine-readable code.
+      additionalProperties: false
+      required: [type, title, status, detail, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code:
+          type: string
+          enum:
+            - invalid_request
+            - unsupported_media_type
+            - payload_too_large
+            - invalid_answer
+            - question_not_enabled
+            - unknown_question
+            - session_not_found
+            - session_expired
+            - version_conflict
+            - session_completed
+            - session_incomplete
+            - invalid_idempotency_key
+            - internal_error
+            - not_found
+            - method_not_allowed
+        state:
+          description: "Only on `version_conflict`: the session as it is now."
+          $ref: '#/components/schemas/State'

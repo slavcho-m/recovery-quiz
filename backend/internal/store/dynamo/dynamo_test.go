@@ -23,10 +23,13 @@ import (
 // language to exercise the adapter: it does not evaluate expressions, it
 // returns the errors a test asks for and records what was sent.
 type fakeAPI struct {
-	mu       sync.Mutex
-	items    map[string]map[string]types.AttributeValue
-	putErr   error
-	txErr    error
+	mu     sync.Mutex
+	items  map[string]map[string]types.AttributeValue
+	putErr error
+	txErr  error
+	// txErrs, if set, are returned one per call (nil entry = success), then
+	// txErr applies.
+	txErrs   []error
 	puts     []*dynamodb.PutItemInput
 	txs      []*dynamodb.TransactWriteItemsInput
 	getCalls int
@@ -60,7 +63,13 @@ func (f *fakeAPI) TransactWriteItems(_ context.Context, in *dynamodb.TransactWri
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.txs = append(f.txs, in)
-	if f.txErr != nil {
+	if len(f.txErrs) > 0 {
+		err := f.txErrs[0]
+		f.txErrs = f.txErrs[1:]
+		if err != nil {
+			return nil, err
+		}
+	} else if f.txErr != nil {
 		return nil, f.txErr
 	}
 	for _, item := range in.TransactItems {
@@ -230,5 +239,67 @@ func TestCreateCancelledForOtherReasonsIsAnError(t *testing.T) {
 				t.Fatalf("got err=%v replayed=%v", got, replayed)
 			}
 		})
+	}
+}
+
+func TestCreateRetriesOnceOnATransactionConflict(t *testing.T) {
+	for name, conflict := range map[string]error{
+		"cancellation reason": cancelled("None", "TransactionConflict"),
+		"standalone error":    &types.TransactionConflictException{},
+	} {
+		t.Run(name, func(t *testing.T) {
+			// First attempt conflicts, the retry finds the key used: replay.
+			fake := newFake()
+			store := dynamo.New(fake, "tbl", clock{t0})
+			first := completedSession()
+			if _, _, err := store.Create(context.Background(), first, "key-12345678"); err != nil {
+				t.Fatal(err)
+			}
+			fake.txs = nil
+			second := completedSession()
+			second.ID = "CCCCCCCCCCCCCCCCCCCCCC"
+			fake.txErrs = []error{conflict, cancelled("None", conditionFailedCode)}
+			got, replayed, err := store.Create(context.Background(), second, "key-12345678")
+			if err != nil || !replayed || got.ID != first.ID {
+				t.Fatalf("id=%s replayed=%v err=%v", got.ID, replayed, err)
+			}
+			if len(fake.txs) != 2 {
+				t.Fatalf("want exactly one retry (2 attempts), got %d", len(fake.txs))
+			}
+		})
+	}
+}
+
+func TestCreateRetryCanSucceed(t *testing.T) {
+	fake := newFake()
+	fake.txErrs = []error{cancelled("TransactionConflict", "TransactionConflict"), nil}
+	_, replayed, err := dynamo.New(fake, "tbl", clock{t0}).Create(context.Background(), completedSession(), "key-12345678")
+	if err != nil || replayed || len(fake.txs) != 2 {
+		t.Fatalf("err=%v replayed=%v attempts=%d", err, replayed, len(fake.txs))
+	}
+}
+
+func TestCreateGivesUpAfterOneRetry(t *testing.T) {
+	fake := newFake()
+	fake.txErr = cancelled("TransactionConflict", "None")
+	_, replayed, err := dynamo.New(fake, "tbl", clock{t0}).Create(context.Background(), completedSession(), "key-12345678")
+	if err == nil || replayed {
+		t.Fatalf("a persistent conflict must surface: err=%v replayed=%v", err, replayed)
+	}
+	if len(fake.txs) != 2 {
+		t.Fatalf("want 2 attempts, got %d", len(fake.txs))
+	}
+}
+
+func TestCreateRetryStopsWhenTheRequestIsCancelled(t *testing.T) {
+	fake := newFake()
+	fake.txErr = cancelled("TransactionConflict", "None")
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, _, err := dynamo.New(fake, "tbl", clock{t0}).Create(ctx, completedSession(), "key-12345678"); err == nil {
+		t.Fatal("want an error")
+	}
+	if len(fake.txs) != 1 {
+		t.Fatalf("a cancelled request must not retry, got %d attempts", len(fake.txs))
 	}
 }

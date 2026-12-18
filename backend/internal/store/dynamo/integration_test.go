@@ -145,16 +145,8 @@ func TestIntegrationIdempotentCreateUnderConcurrency(t *testing.T) {
 	close(start)
 	wg.Wait()
 
-	// DynamoDB can answer a concurrent transaction with a conflict error
-	// instead of a clean cancellation; the client's retry (same key) then
-	// replays. Do that retry here, as a real client would.
-	for i, r := range results {
-		if r.err != nil {
-			s := freshSession(fmt.Sprintf("%022d", i+1))
-			got, replayed, err := store.Create(ctx, s, "same-key-1234")
-			results[i] = outcome{got.ID, replayed, err}
-		}
-	}
+	// A conflict between the two simultaneous transactions is retried inside
+	// Create, so both calls must succeed with no help from the caller.
 	for _, r := range results {
 		if r.err != nil {
 			t.Fatalf("create: %v", r.err)

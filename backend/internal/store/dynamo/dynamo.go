@@ -15,6 +15,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -34,7 +35,8 @@ const (
 	sessionPrefix = "SESSION#"
 	idempPrefix   = "IDEMP#"
 
-	conditionFailed = "ConditionalCheckFailed"
+	conditionFailed     = "ConditionalCheckFailed"
+	transactionConflict = "TransactionConflict"
 )
 
 // API is the part of the DynamoDB client this store uses. *dynamodb.Client
@@ -208,7 +210,7 @@ func (s *Store) Create(ctx context.Context, sess session.Session, idempotencyKey
 	if err != nil {
 		return session.Session{}, false, fmt.Errorf("dynamo: encode key: %w", err)
 	}
-	_, err = s.api.TransactWriteItems(ctx, &dynamodb.TransactWriteItemsInput{
+	input := &dynamodb.TransactWriteItemsInput{
 		TransactItems: []types.TransactWriteItem{
 			{Put: &types.Put{
 				TableName:           aws.String(s.table),
@@ -227,7 +229,21 @@ func (s *Store) Create(ctx context.Context, sess session.Session, idempotencyKey
 				},
 			}},
 		},
-	})
+	}
+
+	_, err = s.api.TransactWriteItems(ctx, input)
+	if isTransactionConflict(err) {
+		// Two requests with the same key at the same instant: DynamoDB
+		// refuses one of them with a conflict instead of a clean
+		// cancellation. Wait a short, random time (so the two do not collide
+		// again in lockstep) and try once more: by then the winner has
+		// committed, so the retry sees the used key and replays. Only one
+		// retry: a persistent conflict is a real problem to surface.
+		if waitErr := sleepJitter(ctx); waitErr != nil {
+			return session.Session{}, false, fmt.Errorf("dynamo: create session: %w", waitErr)
+		}
+		_, err = s.api.TransactWriteItems(ctx, input)
+	}
 	if err == nil {
 		return sess, false, nil
 	}
@@ -245,6 +261,41 @@ func (s *Store) Create(ctx context.Context, sess session.Session, idempotencyKey
 		return existing, true, nil
 	}
 	return session.Session{}, false, fmt.Errorf("dynamo: create session: %w", err)
+}
+
+// isTransactionConflict reports whether DynamoDB refused the transaction
+// because another transaction was touching the same item. It shows up either
+// as a cancellation with the reason "TransactionConflict" or as a standalone
+// TransactionConflictException, depending on where the conflict was detected.
+func isTransactionConflict(err error) bool {
+	if err == nil {
+		return false
+	}
+	var conflict *types.TransactionConflictException
+	if errors.As(err, &conflict) {
+		return true
+	}
+	var cancelled *types.TransactionCanceledException
+	if errors.As(err, &cancelled) {
+		for _, reason := range cancelled.CancellationReasons {
+			if aws.ToString(reason.Code) == transactionConflict {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// sleepJitter waits 10 to 50 ms, or returns early if the request is cancelled.
+func sleepJitter(ctx context.Context) error {
+	timer := time.NewTimer(10*time.Millisecond + rand.N(40*time.Millisecond))
+	defer timer.Stop()
+	select {
+	case <-timer.C:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
 }
 
 // sessionForKey follows an idempotency key to its session.

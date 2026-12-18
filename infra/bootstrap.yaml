@@ -103,6 +103,13 @@ Resources:
           PolicyDocument:
             Version: "2012-10-17"
             Statement:
+              # The template uses the SAM transform (Transform: AWS::Serverless-2016-10-31).
+              # With a CloudFormation service role, expanding a transform is a
+              # CreateChangeSet call on the AWS-owned transform ARN, made with THIS role.
+              - Sid: SamTransform
+                Effect: Allow
+                Action: cloudformation:CreateChangeSet
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:aws:transform/Serverless-2016-10-31
               # Lambda: the function and its permission for API Gateway.
               - Sid: Lambda
                 Effect: Allow
@@ -146,6 +153,28 @@ Resources:
                   - kms:TagResource
                   - kms:UntagResource
                   - kms:ScheduleKeyDeletion
+                Resource: "*"
+              # Creating a table encrypted with the key: DynamoDB acts with the
+              # caller's rights and creates a grant on the key, so CloudFormation's
+              # role needs these, but only when the request comes through DynamoDB.
+              - Sid: KmsForDynamoDb
+                Effect: Allow
+                Action:
+                  - kms:CreateGrant
+                  - kms:Decrypt
+                  - kms:Encrypt
+                  - kms:GenerateDataKey*
+                  - kms:ReEncrypt*
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    kms:ViaService: !Sub dynamodb.${AWS::Region}.amazonaws.com
+              # CloudFront reads the (us-east-1) certificate when the alias is attached.
+              - Sid: CertificateRead
+                Effect: Allow
+                Action:
+                  - acm:DescribeCertificate
+                  - acm:ListCertificates
                 Resource: "*"
               # The stack's log groups (Lambda and API access logs).
               - Sid: LogGroups

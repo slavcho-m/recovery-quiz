@@ -13,7 +13,10 @@ stack_name = "recovery-quiz"
 template_file = "infra/template.yaml"
 
 [default.deploy.parameters]
-template_file = "infra/template.yaml"
+# No template_file here on purpose: deploy must use the BUILT template
+# (.aws-sam/build/template.yaml, sam's default after `sam build`). Pointing it
+# at infra/template.yaml makes deploy zip the Go source instead of the compiled
+# bootstrap binary, and the function fails with Runtime.InvalidEntrypoint.
 region = "eu-central-1"
 # CAPABILITY_IAM is enough: the roles in the stack get generated names.
 capabilities = "CAPABILITY_IAM"

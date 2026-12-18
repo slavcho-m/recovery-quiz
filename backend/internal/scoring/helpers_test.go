@@ -38,15 +38,17 @@ func sp(s string) *string { return &s }
 func code(s string) questionnaire.Answer { return questionnaire.Answer{Code: &s} }
 func num(n int) questionnaire.Answer     { return questionnaire.Answer{Integer: &n} }
 
-// bestBase answers every base question with the best option.
-func bestBase() map[string]questionnaire.Answer {
+// defaults gives the best answer to every question of the fixture. A test
+// overrides what it cares about with with(); the flow asks only the questions
+// it needs and the rest stay unused, as in a real session.
+func defaults() map[string]questionnaire.Answer {
 	return map[string]questionnaire.Answer{
-		"sleep_quality":    code("good"),
-		"sleep_regularity": code("regular"),
-		"training_load":    code("light"),
-		"energy":           code("high"),
-		"mood":             code("good"),
-		"stress_level":     code("low"),
+		"sleep_quality": code("good"), "training_load": code("light"), "energy": code("high"), "stress_level": code("low"),
+		"sleep_hours": num(9), "sleep_screen": code("none"), "sleep_caffeine": code("morning"),
+		"sleep_regularity": code("regular"), "sleep_bedtime": code("never"),
+		"training_soreness": code("none"), "training_rest": code("two_plus"), "training_lighter": code("no"), "training_fuel": code("usually"),
+		"wellbeing_mood": code("good"), "wellbeing_social": code("connected"), "wellbeing_hobbies": code("most_weeks"),
+		"stress_sources": code("rare"), "stress_switch_off": code("easily"), "stress_support": code("yes"), "stress_breaks": code("usually"),
 	}
 }
 
@@ -60,6 +62,13 @@ func with(base, extra map[string]questionnaire.Answer) map[string]questionnaire.
 		out[k] = v
 	}
 	return out
+}
+
+// session plays defaults() with the overrides through the flow, like a
+// client would, and returns the answers of the questions that were asked.
+func session(t testing.TB, q questionnaire.Questionnaire, overrides map[string]questionnaire.Answer) map[string]questionnaire.Answer {
+	t.Helper()
+	return answerThrough(t, q, with(defaults(), overrides))
 }
 
 // answerThrough feeds answers to the flow the way a client would: ask Next,

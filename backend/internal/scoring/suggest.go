@@ -13,6 +13,9 @@ const (
 	// minSuggestions is how many a result always carries: if fewer rules
 	// fired, maintain rules fill up to this number.
 	minSuggestions = 2
+	// maxPerDomain is the most suggestions one domain may contribute, so a
+	// result never reads as advice about a single area.
+	maxPerDomain = 2
 )
 
 // suggest picks the suggestions for a result.
@@ -20,7 +23,9 @@ const (
 // Triggered rules are ordered by the weakness of their domain (weakest first,
 // ties in questionnaire domain order), then by Priority (higher first), then
 // by ID, so the order never depends on map iteration or file order. The top
-// three are kept. If fewer than two rules fired, maintain rules ("keep it
+// three are kept, at most two from one domain: a triggered rule is skipped
+// once its domain already has two, and the ranking carries on with the rest.
+// If fewer than two rules fired, maintain rules ("keep it
 // up") fill the gap, one per domain, weakest domain first; a domain that already has a suggestion is skipped.
 //
 // answers must hold exactly the asked questions: rules only ever see answers
@@ -44,16 +49,22 @@ func suggest(q questionnaire.Questionnaire, s Scoring, answers map[string]questi
 
 	suggestions := []Suggestion{}
 	covered := map[string]bool{}
+	perDomain := map[string]int{}
 	for _, rule := range triggered {
 		if len(suggestions) == maxSuggestions {
 			break
+		}
+		if perDomain[rule.Domain] >= maxPerDomain {
+			continue
 		}
 		suggestions = append(suggestions, Suggestion{
 			RuleID:      rule.ID,
 			Domain:      rule.Domain,
 			Text:        rule.Text,
 			TriggeredBy: triggeredBy(q, rule, answers),
+			Evidence:    evidenceOf(rule),
 		})
+		perDomain[rule.Domain]++
 		covered[rule.Domain] = true
 	}
 
@@ -73,10 +84,18 @@ func suggest(q questionnaire.Questionnaire, s Scoring, answers map[string]questi
 			Domain:      rule.Domain,
 			Text:        rule.Text,
 			TriggeredBy: domainAnswers(q, domain, answers, plan),
+			Evidence:    evidenceOf(rule),
 		})
 		covered[domain] = true
 	}
 	return suggestions
+}
+
+// evidenceOf copies the rule's references. The copy is never nil, so the JSON
+// always has an array, and a caller cannot change the configuration through
+// the result.
+func evidenceOf(rule Rule) []string {
+	return append([]string{}, rule.Evidence...)
 }
 
 // domainsSortedByScore lists the domains weakest first by exact score. Equal

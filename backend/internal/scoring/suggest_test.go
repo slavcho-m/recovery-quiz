@@ -1,6 +1,7 @@
 package scoring_test
 
 import (
+	"encoding/json"
 	"reflect"
 	"testing"
 
@@ -16,16 +17,17 @@ func ids(suggestions []scoring.Suggestion) []string {
 	return out
 }
 
-func TestSuggestionRankingAndCap(t *testing.T) {
+func TestSuggestionRankingAndTheTwoPerDomainCap(t *testing.T) {
 	q, s := load(t)
-	// Domain scores: training 25, stress 25 (tie: training first in Domains),
-	// sleep 50, wellbeing 100. Five rules fire; the top three are kept:
-	// training by priority (10, then 5), then the first stress rule.
-	answers := with(bestBase(), map[string]questionnaire.Answer{
-		"sleep_quality": code("very_poor"), "training_load": code("overreaching"), "stress_level": code("high_stress"),
-		"training_soreness": code("moderate"), "stress_sources": code("frequent"),
+	// Training is 0/12 (weakest) and stress 4/12 (next). Five rules fire:
+	// three in training (priority 10, 5, 3) and two in stress. Without the
+	// cap the top three would all be training. With it, training keeps two
+	// and the ranking carries on with the first stress rule.
+	answers := session(t, q, map[string]questionnaire.Answer{
+		"training_load": code("overreaching"), "training_soreness": code("severe"), "training_lighter": code("much"),
+		"stress_level": code("high_stress"), "stress_sources": code("constant"), "stress_support": code("yes"),
 	})
-	got, err := scoring.Score(q, s, answerThrough(t, q, answers))
+	got, err := scoring.Score(q, s, answers)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,17 +37,19 @@ func TestSuggestionRankingAndCap(t *testing.T) {
 	}
 }
 
-func TestSuggestionPriorityWithinADomain(t *testing.T) {
+func TestSuggestionPriorityWithinADomainAndTheCap(t *testing.T) {
 	q, s := load(t)
-	// Both sleep rules fire; sleep_more_hours has the higher priority (20).
-	answers := with(bestBase(), map[string]questionnaire.Answer{
-		"sleep_quality": code("very_poor"), "sleep_hours": num(5), "sleep_screen": code("lots"),
+	// Three sleep rules fire (priorities 20, 15, 10). Only two may be shown,
+	// the two with the highest priority; nothing else fires, and two
+	// suggestions are already enough, so no maintain rule is added.
+	answers := session(t, q, map[string]questionnaire.Answer{
+		"sleep_quality": code("poor"), "sleep_hours": num(5), "sleep_screen": code("lots"),
 	})
-	got, err := scoring.Score(q, s, answerThrough(t, q, answers))
+	got, err := scoring.Score(q, s, answers)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"sleep_more_hours", "sleep_wind_down"}
+	want := []string{"sleep_more_hours", "sleep_screen_rule"}
 	if !reflect.DeepEqual(ids(got.Suggestions), want) {
 		t.Fatalf("got %v, want %v", ids(got.Suggestions), want)
 	}
@@ -57,15 +61,64 @@ func TestSuggestionPriorityWithinADomain(t *testing.T) {
 	}
 }
 
+func TestSuggestionCarriesTheRulesEvidence(t *testing.T) {
+	q, s := load(t)
+
+	t.Run("a rule with evidence", func(t *testing.T) {
+		answers := session(t, q, map[string]questionnaire.Answer{"sleep_quality": code("poor"), "sleep_hours": num(5), "sleep_screen": code("lots")})
+		got, err := scoring.Score(q, s, answers)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := []string{"Synthetic fixture rule, not real advice."}
+		if !reflect.DeepEqual(got.Suggestions[0].Evidence, want) {
+			t.Fatalf("got %v, want %v", got.Suggestions[0].Evidence, want)
+		}
+	})
+
+	t.Run("a rule without evidence gives an empty array, not null", func(t *testing.T) {
+		answers := session(t, q, map[string]questionnaire.Answer{"sleep_regularity": code("irregular")})
+		got, err := scoring.Score(q, s, answers)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Suggestions[0].RuleID != "sleep_fixed_times" || got.Suggestions[0].Evidence == nil || len(got.Suggestions[0].Evidence) != 0 {
+			t.Fatalf("unexpected suggestion %+v", got.Suggestions[0])
+		}
+		raw, _ := json.Marshal(got.Suggestions[0])
+		if !json.Valid(raw) || !contains(string(raw), `"evidence":[]`) {
+			t.Fatalf("evidence must marshal as []: %s", raw)
+		}
+	})
+
+	t.Run("the result does not alias the configuration", func(t *testing.T) {
+		answers := session(t, q, map[string]questionnaire.Answer{"sleep_quality": code("poor"), "sleep_hours": num(5), "sleep_screen": code("lots")})
+		got, _ := scoring.Score(q, s, answers)
+		got.Suggestions[0].Evidence[0] = "changed"
+		if s.Rules[1].Evidence[0] == "changed" {
+			t.Fatal("changing a result changed the scoring configuration")
+		}
+	})
+}
+
+func contains(s, sub string) bool {
+	for i := 0; i+len(sub) <= len(s); i++ {
+		if s[i:i+len(sub)] == sub {
+			return true
+		}
+	}
+	return false
+}
+
 func TestSuggestionShowsOnlyTheConditionsThatFired(t *testing.T) {
 	q, s := load(t)
-	// sleep_wind_down is "any of: very_poor, poor". Only "poor" is true.
-	answers := with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("poor")})
+	// sleep_wind_down is "any of: poor, fair". Only "fair" is true.
+	answers := session(t, q, map[string]questionnaire.Answer{"sleep_quality": code("fair")})
 	got, err := scoring.Score(q, s, answers)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []scoring.TriggerAnswer{{LinkID: "sleep_quality", QuestionText: "How well have you slept recently?", AnswerDisplay: "Poorly"}}
+	want := []scoring.TriggerAnswer{{LinkID: "sleep_quality", QuestionText: "How well have you slept recently?", AnswerDisplay: "Fairly well"}}
 	if len(got.Suggestions) == 0 || got.Suggestions[0].RuleID != "sleep_wind_down" ||
 		!reflect.DeepEqual(got.Suggestions[0].TriggeredBy, want) {
 		t.Fatalf("unexpected suggestions %+v", got.Suggestions)
@@ -74,10 +127,10 @@ func TestSuggestionShowsOnlyTheConditionsThatFired(t *testing.T) {
 
 func TestSuggestionAllBehaviourShowsEveryCondition(t *testing.T) {
 	q, s := load(t)
-	answers := with(bestBase(), map[string]questionnaire.Answer{
-		"energy": code("low"), "mood": code("poor"), "wellbeing_social": code("isolated"),
+	answers := session(t, q, map[string]questionnaire.Answer{
+		"energy": code("low"), "wellbeing_mood": code("poor"), "wellbeing_social": code("isolated"),
 	})
-	got, err := scoring.Score(q, s, answerThrough(t, q, answers))
+	got, err := scoring.Score(q, s, answers)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -86,7 +139,7 @@ func TestSuggestionAllBehaviourShowsEveryCondition(t *testing.T) {
 	}
 	want := []scoring.TriggerAnswer{
 		{LinkID: "energy", QuestionText: "How is your energy during the day?", AnswerDisplay: "Low"},
-		{LinkID: "mood", QuestionText: "How would you describe your mood?", AnswerDisplay: "Poor"},
+		{LinkID: "wellbeing_mood", QuestionText: "How would you describe your mood?", AnswerDisplay: "Poor"},
 	}
 	if !reflect.DeepEqual(got.Suggestions[0].TriggeredBy, want) {
 		t.Fatalf("got %+v, want %+v", got.Suggestions[0].TriggeredBy, want)
@@ -97,7 +150,7 @@ func TestMaintainRulesFillUpToTwo(t *testing.T) {
 	q, s := load(t)
 
 	t.Run("nothing fired: two maintain rules, ties in domain order", func(t *testing.T) {
-		got, err := scoring.Score(q, s, bestBase())
+		got, err := scoring.Score(q, s, session(t, q, nil))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -108,6 +161,7 @@ func TestMaintainRulesFillUpToTwo(t *testing.T) {
 		want := []scoring.TriggerAnswer{
 			{LinkID: "sleep_quality", QuestionText: "How well have you slept recently?", AnswerDisplay: "Very well"},
 			{LinkID: "sleep_regularity", QuestionText: "How regular are your bed and wake times?", AnswerDisplay: "Regular"},
+			{LinkID: "sleep_bedtime", QuestionText: "How often do you go to bed later than you meant to?", AnswerDisplay: "Never"},
 		}
 		if !reflect.DeepEqual(got.Suggestions[0].TriggeredBy, want) {
 			t.Fatalf("got %+v, want %+v", got.Suggestions[0].TriggeredBy, want)
@@ -115,10 +169,10 @@ func TestMaintainRulesFillUpToTwo(t *testing.T) {
 	})
 
 	t.Run("one fired: one maintain rule from another domain, weakest first", func(t *testing.T) {
-		// Only sleep_wind_down fires. Stress (3/4 = 75) is weaker than the
-		// others (100), so the maintain rule comes from stress, not sleep
-		// (already covered) and not training.
-		answers := with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("poor"), "stress_level": code("manageable")})
+		// Only sleep_wind_down fires. Stress (11/12 = 91.7) is weaker than
+		// training and wellbeing (100), so the maintain rule comes from
+		// stress: not from sleep (already covered) and not from training.
+		answers := session(t, q, map[string]questionnaire.Answer{"sleep_quality": code("fair"), "stress_level": code("manageable")})
 		got, err := scoring.Score(q, s, answers)
 		if err != nil {
 			t.Fatal(err)
@@ -127,22 +181,11 @@ func TestMaintainRulesFillUpToTwo(t *testing.T) {
 			t.Fatalf("got %v, want %v", ids(got.Suggestions), want)
 		}
 	})
-
-	t.Run("two fired: no maintain rule", func(t *testing.T) {
-		answers := with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("very_poor"), "sleep_hours": num(5), "sleep_screen": code("lots")})
-		got, err := scoring.Score(q, s, answers)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if len(got.Suggestions) != 2 {
-			t.Fatalf("got %v", ids(got.Suggestions))
-		}
-	})
 }
 
 func TestSuggestionsAreDeterministic(t *testing.T) {
 	q, s := load(t)
-	answers := with(bestBase(), map[string]questionnaire.Answer{"sleep_quality": code("poor")})
+	answers := session(t, q, map[string]questionnaire.Answer{"sleep_quality": code("poor"), "sleep_hours": num(5), "sleep_screen": code("lots")})
 	first, err := scoring.Score(q, s, answers)
 	if err != nil {
 		t.Fatal(err)

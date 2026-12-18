@@ -2,7 +2,8 @@
   "questionnaireUrl": "https://example.test/Questionnaire/fixture",
   "questionnaireVersion": "1.0.0",
   "scoringVersion": "1.0.0",
-  "overall": 30,
+  "overall": 34,
+  "band": "Recovery needs attention",
   "domains": [
     {
       "domain": "sleep",
@@ -18,7 +19,7 @@
     },
     {
       "domain": "stress",
-      "score": 25
+      "score": 42
     }
   ],
   "suggestions": [
@@ -32,6 +33,9 @@
           "questionText": "How has your training load felt this week?",
           "answerDisplay": "Too much to recover from"
         }
+      ],
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
       ]
     },
     {
@@ -44,6 +48,9 @@
           "questionText": "How sore are your muscles right now?",
           "answerDisplay": "Severely sore"
         }
+      ],
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
       ]
     },
     {
@@ -57,10 +64,13 @@
           "answerDisplay": "Low"
         },
         {
-          "linkId": "mood",
+          "linkId": "wellbeing_mood",
           "questionText": "How would you describe your mood?",
           "answerDisplay": "Okay"
         }
+      ],
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
       ]
     }
   ],
@@ -69,12 +79,6 @@
       "linkId": "sleep_quality",
       "domain": "sleep",
       "points": 3,
-      "maxPoints": 4
-    },
-    {
-      "linkId": "sleep_regularity",
-      "domain": "sleep",
-      "points": 2,
       "maxPoints": 4
     },
     {
@@ -90,12 +94,6 @@
       "maxPoints": 4
     },
     {
-      "linkId": "mood",
-      "domain": "wellbeing",
-      "points": 2,
-      "maxPoints": 4
-    },
-    {
       "linkId": "stress_level",
       "domain": "stress",
       "points": 1,
@@ -108,8 +106,38 @@
       "maxPoints": 4
     },
     {
+      "linkId": "training_lighter",
+      "domain": "training",
+      "points": 0,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "wellbeing_mood",
+      "domain": "wellbeing",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
       "linkId": "wellbeing_social",
       "domain": "wellbeing",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "stress_sources",
+      "domain": "stress",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "stress_support",
+      "domain": "stress",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "sleep_caffeine",
+      "domain": "sleep",
       "points": 2,
       "maxPoints": 4
     }

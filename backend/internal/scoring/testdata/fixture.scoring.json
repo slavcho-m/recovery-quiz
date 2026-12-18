@@ -4,7 +4,30 @@
     "url": "https://example.test/Questionnaire/fixture",
     "version": "1.0.0"
   },
-  "weights": { "sleep": 1, "training": 1, "wellbeing": 1, "stress": 1 },
+  "weights": {
+    "sleep": 1,
+    "training": 1,
+    "wellbeing": 1,
+    "stress": 1
+  },
+  "bands": [
+    {
+      "min": 80,
+      "label": "Well recovered"
+    },
+    {
+      "min": 60,
+      "label": "Mostly recovered"
+    },
+    {
+      "min": 40,
+      "label": "Under-recovered"
+    },
+    {
+      "min": 0,
+      "label": "Recovery needs attention"
+    }
+  ],
   "rules": [
     {
       "id": "sleep_wind_down",
@@ -12,28 +35,64 @@
       "priority": 10,
       "behavior": "any",
       "when": [
-        { "question": "sleep_quality", "operator": "=", "answerCode": "very_poor" },
-        { "question": "sleep_quality", "operator": "=", "answerCode": "poor" }
+        {
+          "question": "sleep_quality",
+          "operator": "=",
+          "answerCode": "poor"
+        },
+        {
+          "question": "sleep_quality",
+          "operator": "=",
+          "answerCode": "fair"
+        }
       ],
       "text": "Build a wind-down routine: dim lights and put screens away 30 minutes before bed.",
-      "evidence": ["Synthetic fixture rule, not real advice."]
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
+      ]
     },
     {
       "id": "sleep_more_hours",
       "domain": "sleep",
       "priority": 20,
       "when": [
-        { "question": "sleep_hours", "operator": "<", "answerInteger": 6 }
+        {
+          "question": "sleep_hours",
+          "operator": "<",
+          "answerInteger": 6
+        }
       ],
       "text": "Aim to add an hour of sleep; short nights slow recovery.",
-      "evidence": ["Synthetic fixture rule, not real advice."]
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
+      ]
+    },
+    {
+      "id": "sleep_screen_rule",
+      "domain": "sleep",
+      "priority": 15,
+      "when": [
+        {
+          "question": "sleep_screen",
+          "operator": "=",
+          "answerCode": "lots"
+        }
+      ],
+      "text": "Keep the phone out of reach once you are in bed.",
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
+      ]
     },
     {
       "id": "sleep_fixed_times",
       "domain": "sleep",
       "priority": 5,
       "when": [
-        { "question": "sleep_regularity", "operator": "=", "answerCode": "irregular" }
+        {
+          "question": "sleep_regularity",
+          "operator": "=",
+          "answerCode": "irregular"
+        }
       ],
       "text": "Pick a fixed wake-up time and keep it, even on days off."
     },
@@ -42,18 +101,64 @@
       "domain": "training",
       "priority": 10,
       "when": [
-        { "question": "training_load", "operator": "=", "answerCode": "overreaching" }
+        {
+          "question": "training_load",
+          "operator": "=",
+          "answerCode": "overreaching"
+        }
       ],
-      "text": "Take a lighter week: cut volume by about a third."
+      "text": "Take a lighter week: cut volume by about a third.",
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
+      ]
     },
     {
       "id": "training_soreness_rest",
       "domain": "training",
       "priority": 5,
       "when": [
-        { "question": "training_soreness", "operator": "exists", "answerBoolean": true }
+        {
+          "question": "training_soreness",
+          "operator": "exists",
+          "answerBoolean": true
+        }
       ],
-      "text": "Add an easy day and some gentle mobility work between hard sessions."
+      "text": "Add an easy day and some gentle mobility work between hard sessions.",
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
+      ]
+    },
+    {
+      "id": "training_lingering",
+      "domain": "training",
+      "priority": 3,
+      "when": [
+        {
+          "question": "training_lighter",
+          "operator": "=",
+          "answerCode": "much"
+        }
+      ],
+      "text": "Soreness has lingered: add extra easy days before the next hard session.",
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
+      ]
+    },
+    {
+      "id": "training_fuel_rule",
+      "domain": "training",
+      "priority": 2,
+      "when": [
+        {
+          "question": "training_fuel",
+          "operator": "=",
+          "answerCode": "rarely"
+        }
+      ],
+      "text": "Regular meals around training support recovery.",
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
+      ]
     },
     {
       "id": "wellbeing_energy",
@@ -61,28 +166,85 @@
       "priority": 10,
       "behavior": "all",
       "when": [
-        { "question": "energy", "operator": "=", "answerCode": "low" },
-        { "question": "mood", "operator": "!=", "answerCode": "good" }
+        {
+          "question": "energy",
+          "operator": "=",
+          "answerCode": "low"
+        },
+        {
+          "question": "wellbeing_mood",
+          "operator": "!=",
+          "answerCode": "good"
+        }
       ],
-      "text": "Low energy and low mood together: plan something restful and something social this week."
+      "text": "Low energy and low mood together: plan something restful and something social this week.",
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
+      ]
+    },
+    {
+      "id": "wellbeing_hobbies_rule",
+      "domain": "wellbeing",
+      "priority": 5,
+      "when": [
+        {
+          "question": "wellbeing_hobbies",
+          "operator": "=",
+          "answerCode": "rarely"
+        }
+      ],
+      "text": "Make time for something you enjoy outside training.",
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
+      ]
     },
     {
       "id": "stress_unwind",
       "domain": "stress",
       "priority": 10,
       "when": [
-        { "question": "stress_level", "operator": "=", "answerCode": "high_stress" }
+        {
+          "question": "stress_level",
+          "operator": "=",
+          "answerCode": "high_stress"
+        }
       ],
-      "text": "Schedule ten minutes a day of deliberate unwinding, such as a walk or breathing exercises."
+      "text": "Schedule ten minutes a day of deliberate unwinding, such as a walk or breathing exercises.",
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
+      ]
     },
     {
       "id": "stress_switch_off",
       "domain": "stress",
       "priority": 5,
       "when": [
-        { "question": "stress_sources", "operator": "exists", "answerBoolean": true }
+        {
+          "question": "stress_sources",
+          "operator": "exists",
+          "answerBoolean": true
+        }
       ],
-      "text": "Set a time after which you do not look at work messages."
+      "text": "Set a time after which you do not look at work messages.",
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
+      ]
+    },
+    {
+      "id": "stress_breaks_rule",
+      "domain": "stress",
+      "priority": 3,
+      "when": [
+        {
+          "question": "stress_breaks",
+          "operator": "=",
+          "answerCode": "rarely"
+        }
+      ],
+      "text": "Take short breaks on busy days.",
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
+      ]
     }
   ],
   "maintainRules": [

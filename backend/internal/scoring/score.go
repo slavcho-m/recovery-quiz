@@ -83,15 +83,32 @@ func Score(q questionnaire.Questionnaire, s Scoring, answers map[string]question
 		return Result{}, err
 	}
 
+	band, err := bandFor(s.Bands, roundHalfUp(overall))
+	if err != nil {
+		return Result{}, err
+	}
+
 	return Result{
 		QuestionnaireURL:     q.URL,
 		QuestionnaireVersion: q.Version,
 		ScoringVersion:       s.Version,
 		Overall:              roundHalfUp(overall),
+		Band:                 band,
 		Domains:              domains,
 		Suggestions:          suggest(q, s, asked, plan, exact),
 		Breakdown:            breakdown,
 	}, nil
+}
+
+// bandFor returns the label of the first band (bands run from the highest
+// min down) whose min the overall score reaches.
+func bandFor(bands []Band, overall int) (string, error) {
+	for _, band := range bands {
+		if overall >= band.Min {
+			return band.Label, nil
+		}
+	}
+	return "", fmt.Errorf("%w: no band covers an overall score of %d", ErrInvalid, overall)
 }
 
 // weightedMean is sum(weight * score) / sum(weight) over the domains, using

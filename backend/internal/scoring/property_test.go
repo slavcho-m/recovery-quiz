@@ -2,6 +2,7 @@ package scoring_test
 
 import (
 	"encoding/json"
+	"math/rand"
 	"testing"
 
 	"github.com/slavcho-m/recovery-quiz/backend/internal/questionnaire"
@@ -22,19 +23,34 @@ func candidates(item questionnaire.Item) []questionnaire.Answer {
 	return out
 }
 
-// TestEveryPathScores walks every reachable answer path of the fixture and
-// checks what the take-home promises for all of them: the path length is in
-// bounds, scoring succeeds, every number is within 0..100, scoring twice is
-// identical, and there are two or three suggestions, each with a reason.
-func TestEveryPathScores(t *testing.T) {
+// TestEverySessionScores plays many complete sessions with random answers
+// (a fixed seed, so the run is reproducible) and checks what the take-home
+// promises for every one: the path length is the guaranteed one, scoring
+// succeeds, every number is within 0..100, a band is set, scoring twice is
+// identical, and there are two or three suggestions, at most two per domain,
+// each with a reason.
+func TestEverySessionScores(t *testing.T) {
 	q, s := load(t)
-	paths := 0
+	rng := rand.New(rand.NewSource(7))
 
-	check := func(answers map[string]questionnaire.Answer) {
-		paths++
+	for session := 0; session < 3000; session++ {
+		answers := map[string]questionnaire.Answer{}
+		for {
+			id, done := questionnaire.Next(q, answers)
+			if done {
+				break
+			}
+			item, _ := q.Item(id)
+			options := candidates(item)
+			var err error
+			if answers, err = questionnaire.Apply(q, answers, id, options[rng.Intn(len(options))]); err != nil {
+				t.Fatalf("Apply(%s): %v", id, err)
+			}
+		}
 		if n := len(answers); n < q.PathBounds.Min || n > q.PathBounds.Max {
 			t.Fatalf("path length %d outside %d..%d: %v", n, q.PathBounds.Min, q.PathBounds.Max, answers)
 		}
+
 		first, err := scoring.Score(q, s, answers)
 		if err != nil {
 			t.Fatalf("Score failed for %v: %v", answers, err)
@@ -52,6 +68,9 @@ func TestEveryPathScores(t *testing.T) {
 		if first.Overall < 0 || first.Overall > 100 {
 			t.Fatalf("overall %d out of range for %v", first.Overall, answers)
 		}
+		if first.Band == "" {
+			t.Fatalf("no band for %v", answers)
+		}
 		if len(first.Domains) != len(q.Domains) {
 			t.Fatalf("want a score for every domain, got %v", first.Domains)
 		}
@@ -63,32 +82,17 @@ func TestEveryPathScores(t *testing.T) {
 		if n := len(first.Suggestions); n < 2 || n > 3 {
 			t.Fatalf("want 2 or 3 suggestions, got %d for %v", n, answers)
 		}
+		perDomain := map[string]int{}
 		for _, sug := range first.Suggestions {
+			if perDomain[sug.Domain]++; perDomain[sug.Domain] > 2 {
+				t.Fatalf("more than two suggestions for %s: %v", sug.Domain, ids(first.Suggestions))
+			}
 			if len(sug.TriggeredBy) == 0 {
 				t.Fatalf("suggestion %s has no reason for %v", sug.RuleID, answers)
 			}
-		}
-	}
-
-	var walk func(answers map[string]questionnaire.Answer)
-	walk = func(answers map[string]questionnaire.Answer) {
-		id, done := questionnaire.Next(q, answers)
-		if done {
-			check(answers)
-			return
-		}
-		item, _ := q.Item(id)
-		for _, a := range candidates(item) {
-			next, err := questionnaire.Apply(q, answers, id, a)
-			if err != nil {
-				t.Fatalf("Apply(%s): %v", id, err)
+			if sug.Evidence == nil {
+				t.Fatalf("suggestion %s has nil evidence", sug.RuleID)
 			}
-			walk(next)
 		}
-	}
-	walk(map[string]questionnaire.Answer{})
-
-	if paths < 1000 {
-		t.Fatalf("suspiciously few paths (%d): the walk is not exploring", paths)
 	}
 }

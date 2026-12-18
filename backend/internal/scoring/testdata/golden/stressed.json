@@ -2,7 +2,8 @@
   "questionnaireUrl": "https://example.test/Questionnaire/fixture",
   "questionnaireVersion": "1.0.0",
   "scoringVersion": "1.0.0",
-  "overall": 34,
+  "overall": 28,
+  "band": "Recovery needs attention",
   "domains": [
     {
       "domain": "sleep",
@@ -10,11 +11,11 @@
     },
     {
       "domain": "training",
-      "score": 75
+      "score": 58
     },
     {
       "domain": "wellbeing",
-      "score": 25
+      "score": 17
     },
     {
       "domain": "stress",
@@ -32,6 +33,9 @@
           "questionText": "How stressed have you felt?",
           "answerDisplay": "Very stressed"
         }
+      ],
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
       ]
     },
     {
@@ -44,18 +48,24 @@
           "questionText": "How often does stress follow you outside of work?",
           "answerDisplay": "Constantly"
         }
+      ],
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
       ]
     },
     {
-      "ruleId": "sleep_wind_down",
-      "domain": "sleep",
-      "text": "Build a wind-down routine: dim lights and put screens away 30 minutes before bed.",
+      "ruleId": "wellbeing_hobbies_rule",
+      "domain": "wellbeing",
+      "text": "Make time for something you enjoy outside training.",
       "triggeredBy": [
         {
-          "linkId": "sleep_quality",
-          "questionText": "How well have you slept recently?",
-          "answerDisplay": "Poorly"
+          "linkId": "wellbeing_hobbies",
+          "questionText": "Do you make time for things you enjoy?",
+          "answerDisplay": "Rarely"
         }
+      ],
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
       ]
     }
   ],
@@ -63,13 +73,7 @@
     {
       "linkId": "sleep_quality",
       "domain": "sleep",
-      "points": 1,
-      "maxPoints": 4
-    },
-    {
-      "linkId": "sleep_regularity",
-      "domain": "sleep",
-      "points": 2,
+      "points": 3,
       "maxPoints": 4
     },
     {
@@ -85,12 +89,6 @@
       "maxPoints": 4
     },
     {
-      "linkId": "mood",
-      "domain": "wellbeing",
-      "points": 0,
-      "maxPoints": 4
-    },
-    {
       "linkId": "stress_level",
       "domain": "stress",
       "points": 0,
@@ -100,6 +98,42 @@
       "linkId": "stress_sources",
       "domain": "stress",
       "points": 0,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "stress_support",
+      "domain": "stress",
+      "points": 0,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "wellbeing_mood",
+      "domain": "wellbeing",
+      "points": 0,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "wellbeing_hobbies",
+      "domain": "wellbeing",
+      "points": 0,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "sleep_caffeine",
+      "domain": "sleep",
+      "points": 0,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "training_rest",
+      "domain": "training",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "training_fuel",
+      "domain": "training",
+      "points": 2,
       "maxPoints": 4
     }
   ]

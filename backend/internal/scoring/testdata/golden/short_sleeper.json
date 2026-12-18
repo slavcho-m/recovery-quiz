@@ -2,7 +2,8 @@
   "questionnaireUrl": "https://example.test/Questionnaire/fixture",
   "questionnaireVersion": "1.0.0",
   "scoringVersion": "1.0.0",
-  "overall": 50,
+  "overall": 42,
+  "band": "Under-recovered",
   "domains": [
     {
       "domain": "sleep",
@@ -10,7 +11,7 @@
     },
     {
       "domain": "training",
-      "score": 75
+      "score": 58
     },
     {
       "domain": "wellbeing",
@@ -18,7 +19,7 @@
     },
     {
       "domain": "stress",
-      "score": 75
+      "score": 58
     }
   ],
   "suggestions": [
@@ -32,42 +33,30 @@
           "questionText": "How many hours do you sleep on a typical night?",
           "answerDisplay": "5"
         }
+      ],
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
       ]
     },
     {
-      "ruleId": "sleep_wind_down",
+      "ruleId": "sleep_screen_rule",
       "domain": "sleep",
-      "text": "Build a wind-down routine: dim lights and put screens away 30 minutes before bed.",
+      "text": "Keep the phone out of reach once you are in bed.",
       "triggeredBy": [
         {
-          "linkId": "sleep_quality",
-          "questionText": "How well have you slept recently?",
-          "answerDisplay": "Very poorly"
+          "linkId": "sleep_screen",
+          "questionText": "How much screen time do you have in the hour before bed?",
+          "answerDisplay": "A lot"
         }
-      ]
-    },
-    {
-      "ruleId": "sleep_fixed_times",
-      "domain": "sleep",
-      "text": "Pick a fixed wake-up time and keep it, even on days off.",
-      "triggeredBy": [
-        {
-          "linkId": "sleep_regularity",
-          "questionText": "How regular are your bed and wake times?",
-          "answerDisplay": "Irregular"
-        }
+      ],
+      "evidence": [
+        "Synthetic fixture rule, not real advice."
       ]
     }
   ],
   "breakdown": [
     {
       "linkId": "sleep_quality",
-      "domain": "sleep",
-      "points": 0,
-      "maxPoints": 4
-    },
-    {
-      "linkId": "sleep_regularity",
       "domain": "sleep",
       "points": 0,
       "maxPoints": 4
@@ -85,12 +74,6 @@
       "maxPoints": 4
     },
     {
-      "linkId": "mood",
-      "domain": "wellbeing",
-      "points": 2,
-      "maxPoints": 4
-    },
-    {
       "linkId": "stress_level",
       "domain": "stress",
       "points": 3,
@@ -100,6 +83,42 @@
       "linkId": "sleep_screen",
       "domain": "sleep",
       "points": 0,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "wellbeing_mood",
+      "domain": "wellbeing",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "wellbeing_hobbies",
+      "domain": "wellbeing",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "training_rest",
+      "domain": "training",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "training_fuel",
+      "domain": "training",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "stress_switch_off",
+      "domain": "stress",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "stress_breaks",
+      "domain": "stress",
+      "points": 2,
       "maxPoints": 4
     }
   ]

@@ -25,6 +25,7 @@ func ValidateAgainst(s Scoring, q questionnaire.Questionnaire) []questionnaire.I
 	}
 
 	validateWeights(&c, s, q)
+	validateBands(&c, s)
 
 	ids := map[string]string{} // rule id -> path where first seen
 	for i, rule := range s.Rules {
@@ -73,6 +74,31 @@ func validateWeights(c *questionnaire.Collector, s Scoring, q questionnaire.Ques
 	sort.Strings(unknown)
 	for _, domain := range unknown {
 		c.Add("weights."+domain, questionnaire.CodeInvalidValue, "%q is not a domain of the questionnaire", domain)
+	}
+}
+
+// validateBands requires at least one band, labels on all of them, mins
+// strictly descending within 0..100, and the last min equal to 0, so every
+// overall score belongs to exactly one band.
+func validateBands(c *questionnaire.Collector, s Scoring) {
+	if len(s.Bands) == 0 {
+		c.Add("bands", questionnaire.CodeRequired, "at least one band is required")
+		return
+	}
+	for i, band := range s.Bands {
+		path := fmt.Sprintf("bands[%d]", i)
+		if band.Label == "" {
+			c.Add(path+".label", questionnaire.CodeRequired, "is required")
+		}
+		if band.Min < 0 || band.Min > 100 {
+			c.Add(path+".min", questionnaire.CodeOutOfRange, "must be between 0 and 100, got %d", band.Min)
+		}
+		if i > 0 && band.Min >= s.Bands[i-1].Min {
+			c.Add(path+".min", questionnaire.CodeOutOfRange, "bands must be sorted from the highest min to the lowest, but %d is not below %d", band.Min, s.Bands[i-1].Min)
+		}
+	}
+	if last := s.Bands[len(s.Bands)-1]; last.Min != 0 {
+		c.Add(fmt.Sprintf("bands[%d].min", len(s.Bands)-1), questionnaire.CodeOutOfRange, "the last band must start at 0, got %d", last.Min)
 	}
 }
 

@@ -14,32 +14,27 @@ import (
 // update regenerates the golden files: go test ./internal/scoring -update
 var update = flag.Bool("update", false, "rewrite the golden files in testdata/golden")
 
-// personas are complete answer sets for all eleven questions. The flow asks
-// only the ones it needs; the rest are ignored, as in a real session.
+// personas override the best-everything defaults. The flow asks only the
+// questions each persona needs; the rest are ignored, as in a real session.
 var personas = map[string]map[string]questionnaire.Answer{
-	"well_recovered": {
-		"sleep_quality": code("good"), "sleep_regularity": code("regular"), "training_load": code("light"),
-		"energy": code("high"), "mood": code("good"), "stress_level": code("low"),
-		"sleep_hours": num(8), "sleep_screen": code("none"), "training_soreness": code("none"),
-		"wellbeing_social": code("connected"), "stress_sources": code("rare"),
-	},
+	"well_recovered": {},
 	"short_sleeper": {
-		"sleep_quality": code("very_poor"), "sleep_regularity": code("irregular"), "training_load": code("moderate"),
-		"energy": code("medium"), "mood": code("okay"), "stress_level": code("manageable"),
-		"sleep_hours": num(5), "sleep_screen": code("lots"), "training_soreness": code("moderate"),
-		"wellbeing_social": code("some"), "stress_sources": code("frequent"),
+		"sleep_quality": code("poor"), "sleep_hours": num(5), "sleep_screen": code("lots"),
+		"training_load": code("moderate"), "training_rest": code("one"), "training_fuel": code("sometimes"),
+		"energy": code("medium"), "wellbeing_mood": code("okay"), "wellbeing_hobbies": code("sometimes"),
+		"stress_level": code("manageable"), "stress_switch_off": code("usually"), "stress_breaks": code("sometimes"),
 	},
 	"overloaded_trainee": {
-		"sleep_quality": code("fair"), "sleep_regularity": code("mixed"), "training_load": code("overreaching"),
-		"energy": code("low"), "mood": code("okay"), "stress_level": code("elevated"),
-		"sleep_hours": num(7), "sleep_screen": code("some"), "training_soreness": code("severe"),
-		"wellbeing_social": code("some"), "stress_sources": code("frequent"),
+		"sleep_quality": code("fair"), "sleep_hours": num(8), "sleep_caffeine": code("afternoon"),
+		"training_load": code("overreaching"), "training_soreness": code("severe"), "training_lighter": code("much"),
+		"energy": code("low"), "wellbeing_mood": code("okay"), "wellbeing_social": code("some"),
+		"stress_level": code("elevated"), "stress_sources": code("frequent"), "stress_support": code("sometimes"),
 	},
 	"stressed": {
-		"sleep_quality": code("poor"), "sleep_regularity": code("mixed"), "training_load": code("moderate"),
-		"energy": code("medium"), "mood": code("poor"), "stress_level": code("high_stress"),
-		"sleep_hours": num(7), "sleep_screen": code("some"), "training_soreness": code("moderate"),
-		"wellbeing_social": code("some"), "stress_sources": code("constant"),
+		"sleep_quality": code("fair"), "sleep_hours": num(7), "sleep_caffeine": code("evening"),
+		"training_load": code("moderate"), "training_rest": code("one"), "training_fuel": code("sometimes"),
+		"energy": code("medium"), "wellbeing_mood": code("poor"), "wellbeing_hobbies": code("rarely"),
+		"stress_level": code("high_stress"), "stress_sources": code("constant"), "stress_support": code("not_really"),
 	},
 }
 
@@ -47,7 +42,7 @@ func TestGolden(t *testing.T) {
 	q, s := load(t)
 	for name, given := range personas {
 		t.Run(name, func(t *testing.T) {
-			result, err := scoring.Score(q, s, answerThrough(t, q, given))
+			result, err := scoring.Score(q, s, session(t, q, given))
 			if err != nil {
 				t.Fatal(err)
 			}

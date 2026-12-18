@@ -188,7 +188,7 @@ jobs:
         with:
           use-installer: true
       # The site the web job built and tested.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: web-dist
           path: web/dist

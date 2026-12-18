@@ -211,6 +211,39 @@ Resources:
                 Resource:
                   - !Sub arn:${AWS::Partition}:s3:::${StackName}-webbucket-*
                   - !Sub arn:${AWS::Partition}:s3:::${StackName}-webbucket-*/*
+              # The FHIR export bucket and its policy (generated name:
+              # recovery-quiz-exportbucket-<id>). Same naming scope as above.
+              - Sid: ExportBucket
+                Effect: Allow
+                Action: s3:*
+                Resource:
+                  - !Sub arn:${AWS::Partition}:s3:::${StackName}-exportbucket-*
+                  - !Sub arn:${AWS::Partition}:s3:::${StackName}-exportbucket-*/*
+              # The exporter's dead-letter queue (named from the stack name).
+              - Sid: Sqs
+                Effect: Allow
+                Action: sqs:*
+                Resource: !Sub arn:${AWS::Partition}:sqs:${AWS::Region}:${AWS::AccountId}:${StackName}-*
+              # The stream-to-function link. Its ARN is a random UUID, so it
+              # cannot be scoped by name; the actions are limited to the
+              # mapping's own life cycle instead.
+              - Sid: LambdaEventSourceMappings
+                Effect: Allow
+                Action:
+                  - lambda:CreateEventSourceMapping
+                  - lambda:UpdateEventSourceMapping
+                  - lambda:DeleteEventSourceMapping
+                  - lambda:GetEventSourceMapping
+                  - lambda:ListEventSourceMappings
+                  - lambda:TagResource
+                Resource: "*"
+              # The table's stream ARN (table/<name>/stream/<time>) is already
+              # covered by the DynamoDb statement above (name prefix); ListStreams
+              # has no resource-level scope.
+              - Sid: ListStreams
+                Effect: Allow
+                Action: dynamodb:ListStreams
+                Resource: "*"
               # CloudFront has no resource-level permissions for creating
               # distributions, policies, functions or access controls.
               - Sid: CloudFront

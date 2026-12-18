@@ -13,3 +13,8 @@
 # custom runtime executes.
 build-ApiFunction:
 	GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o $(ARTIFACTS_DIR)/bootstrap ./cmd/api
+
+# The FHIR exporter: same flags and reasons as above, its main package is
+# cmd/exporter.
+build-ExporterFunction:
+	GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o $(ARTIFACTS_DIR)/bootstrap ./cmd/exporter

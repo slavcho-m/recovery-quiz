@@ -4,7 +4,7 @@ Everything runs in `eu-central-1` (CloudFront's certificate is the one exception
 
 Files:
 
-- `template.yaml`: the application stack (`recovery-quiz`): site, API, table, key, alarms.
+- `template.yaml`: the application stack (`recovery-quiz`): site, API, table, key, the FHIR exporter (stream, Lambda, encrypted export bucket, dead-letter queue), alarms.
 - `bootstrap.yaml`: deployed once by you: the trust link to GitHub, the package bucket, the two deploy roles.
 - `placeholder/index.html`: the "coming soon" page uploaded until the real site exists.
 
@@ -102,14 +102,27 @@ You need: AWS CLI v2 and SAM CLI, logged in as an administrator for steps 1-5, G
 
 From here on, push to `main` and the pipeline does steps 5-7 for you.
 
+## Updating the bootstrap stack
+
+When `bootstrap.yaml` changes (for example new permissions for new resources), an administrator re-deploys it by hand BEFORE the change that needs it merges: the pipeline's role cannot edit its own permissions. Re-run the deploy **with** the repository parameter, because CloudFormation keeps the previous parameter values on an existing stack, so a default changed in the file does not apply:
+
+```sh
+aws cloudformation deploy \
+  --template-file infra/bootstrap.yaml \
+  --stack-name recovery-quiz-bootstrap \
+  --capabilities CAPABILITY_NAMED_IAM \
+  --parameter-overrides "GitHubRepository=slavcho-m@134898145/recovery-quiz@1501481081"
+```
+
 ## Notes
 
 - Cost: everything is pay-per-use; an idle stack costs about the KMS key ($1/month) and nothing else worth mentioning.
+- The FHIR exporter writes one QuestionnaireResponse per completed session to the export bucket (`ExportBucketName` output), encrypted with the key, expiring after 30 days. The pipeline cannot read it on purpose (so there is no export check in the smoke test); read it with an admin role. A record that fails every retry lands in the dead-letter queue and rings the alarm email.
 - The API's own `execute-api` URL also works directly (output `ApiEndpoint`). The public path is the CloudFront one; the throttling applies to both.
 - Without `CertificateArn` the stack works on the `*.cloudfront.net` domain only (CloudFront then cannot enforce TLS 1.2 as the minimum; it can once a certificate is attached).
 
 ## Teardown
 
-1. The table has `DeletionProtectionEnabled` and a `Retain` policy, the key and both site buckets are also retained. Deleting the stack removes the rest and leaves these behind on purpose.
+1. The table has `DeletionProtectionEnabled` and a `Retain` policy, the key, the site bucket and the FHIR export bucket are also retained. Deleting the stack removes the rest and leaves these behind on purpose.
 2. To remove everything for real: disable table deletion protection first (`aws dynamodb update-table --table-name <name> --no-deletion-protection-enabled`), delete the stack (`aws cloudformation delete-stack --stack-name recovery-quiz`), then delete the retained table, empty and delete the retained site bucket (it is versioned: delete all versions), and schedule the key for deletion (`aws kms schedule-key-deletion`, 7-30 day wait).
 3. Delete `recovery-quiz-bootstrap` last (empty the artifacts bucket first). Remove the `quiz` CNAME and the ACM validation record in Cloudflare.

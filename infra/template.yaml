@@ -1,7 +1,8 @@
 # Recovery Quiz: the whole production stack as code (AWS SAM, eu-central-1).
 #
 #   CloudFront --/v1/*--> HTTP API --> Lambda (Go) --> DynamoDB (KMS key)
-#        |
+#        |                                                |
+#        |                                    stream --> exporter Lambda --> encrypted S3 (FHIR)
 #        +--everything else--> private S3 bucket (the static site)
 #
 # One stack, one command to build it, one to tear it down. The CI role and
@@ -44,7 +45,7 @@ Resources:
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
-      Description: Recovery Quiz - encrypts the sessions table
+      Description: Recovery Quiz - encrypts the sessions table and the FHIR export bucket
       EnableKeyRotation: true # yearly automatic rotation, no downtime
       KeyPolicy:
         Version: "2012-10-17"
@@ -76,6 +77,24 @@ Resources:
               StringEquals:
                 kms:CallerAccount: !Ref AWS::AccountId
                 kms:ViaService: !Sub dynamodb.${AWS::Region}.amazonaws.com
+          # The same idea for the export bucket: identities of THIS account
+          # may use the key, but only when the call comes through S3 (writing
+          # an SSE-KMS object), never directly.
+          - Sid: AllowUseThroughS3
+            Effect: Allow
+            Principal:
+              AWS: "*"
+            Action:
+              - kms:Encrypt
+              - kms:Decrypt
+              - kms:ReEncrypt*
+              - kms:GenerateDataKey*
+              - kms:DescribeKey
+            Resource: "*"
+            Condition:
+              StringEquals:
+                kms:CallerAccount: !Ref AWS::AccountId
+                kms:ViaService: !Sub s3.${AWS::Region}.amazonaws.com
           # DynamoDB itself needs to read the key's metadata to validate it.
           - Sid: AllowDynamoDBToDescribeKey
             Effect: Allow
@@ -115,9 +134,193 @@ Resources:
         SSEEnabled: true
         SSEType: KMS
         KMSMasterKeyId: !GetAtt DataKey.Arn
-      StreamSpecification: # for the later FHIR exporter; costs nothing until read
+      StreamSpecification: # read by the FHIR exporter (ExporterFunction)
         StreamViewType: NEW_IMAGE
       DeletionProtectionEnabled: true # delete needs a deliberate extra step
+
+  # ------------------------------------------------------------ exporter ---
+
+  # Where the FHIR exporter drops one QuestionnaireResponse per completed
+  # session: the "intake -> record (EMR)" hand-off. Holds health-adjacent
+  # answers, so it is private, encrypted with the CMK, and short-lived.
+  ExportBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain # exported records survive an accidental stack delete
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration: # never public, whatever a policy or ACL says later
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          # The CMK (unlike the public web bucket): access to the records is a
+          # decision we control, audit and can revoke. BucketKeyEnabled makes S3
+          # reuse a bucket-level key, which cuts KMS requests (and their cost) a lot.
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: aws:kms
+              KMSMasterKeyID: !GetAtt DataKey.Arn
+            BucketKeyEnabled: true
+      VersioningConfiguration: # an overwrite or delete by mistake can be undone
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          # The product promises that data is kept 30 days. Current objects
+          # expire after 30 days; with versioning a delete only adds a marker,
+          # so old versions go after 1 day so nothing outlives the promise.
+          - Id: retention-30-days
+            Status: Enabled
+            ExpirationInDays: 30
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 1
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+
+  ExportBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ExportBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          # Refuse plain HTTP to the bucket.
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource:
+              - !GetAtt ExportBucket.Arn
+              - !Sub ${ExportBucket.Arn}/*
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  # Holds stream records that failed every retry, so a bad export is kept and
+  # alarmed on instead of silently dropped. The messages are stream metadata
+  # pointers (table, stream, shard, sequence numbers), not the answers.
+  ExporterDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true # SSE-SQS: encrypted at rest at no cost, no key to manage
+      MessageRetentionPeriod: 1209600 # 14 days, the maximum: time to notice and replay
+
+  ExporterLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-exporter
+      RetentionInDays: 14
+
+  # Own role again, least privilege: it can read the stream, write objects
+  # under responses/, use the key through S3, and report failures. Nothing
+  # else, and in particular no read of the table or the bucket.
+  ExporterFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: exporter
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # What the event source mapping needs to poll the stream.
+              - Sid: ReadSessionsStream
+                Effect: Allow
+                Action:
+                  - dynamodb:DescribeStream
+                  - dynamodb:GetRecords
+                  - dynamodb:GetShardIterator
+                Resource: !GetAtt SessionsTable.StreamArn
+              # ListStreams does not support resource-level limits.
+              - Sid: ListStreams
+                Effect: Allow
+                Action: dynamodb:ListStreams
+                Resource: "*"
+              - Sid: WriteExports
+                Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub ${ExportBucket.Arn}/responses/*
+              # Writing an SSE-KMS object makes S3 call KMS as the writer.
+              - Sid: UseDataKeyThroughS3
+                Effect: Allow
+                Action:
+                  - kms:GenerateDataKey
+                  - kms:Encrypt
+                  - kms:Decrypt
+                Resource: !GetAtt DataKey.Arn
+                Condition:
+                  StringEquals:
+                    kms:ViaService: !Sub s3.${AWS::Region}.amazonaws.com
+              # The mapping sends records that failed every retry here, using
+              # this role.
+              - Sid: SendFailedRecordsToDLQ
+                Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt ExporterDLQ.Arn
+              - Sid: WriteOwnLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt ExporterLogGroup.Arn
+              # X-Ray's write actions do not support resource-level limits.
+              - Sid: WriteTraces
+                Effect: Allow
+                Action:
+                  - xray:PutTraceSegments
+                  - xray:PutTelemetryRecords
+                Resource: "*"
+
+  ExporterFunction:
+    Type: AWS::Serverless::Function
+    # Built by backend/Makefile (target build-ExporterFunction), like the API.
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-exporter
+      CodeUri: ../backend
+      Handler: bootstrap
+      Runtime: provided.al2023
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 30 # a batch is at most 10 small PutObject calls
+      Role: !GetAtt ExporterFunctionRole.Arn
+      Tracing: Active
+      LoggingConfig:
+        LogGroup: !Ref ExporterLogGroup
+        LogFormat: JSON
+      Environment:
+        Variables:
+          EXPORT_BUCKET: !Ref ExportBucket
+          KMS_KEY_ID: !GetAtt DataKey.Arn
+      Events:
+        SessionCompleted:
+          Type: DynamoDB
+          Properties:
+            Stream: !GetAtt SessionsTable.StreamArn
+            StartingPosition: LATEST # only sessions that complete from now on
+            BatchSize: 10
+            MaximumBatchingWindowInSeconds: 1 # small batches, quick export
+            # The stream carries every write. Filtering here means the function
+            # (and its bill) only sees a completed SESSION# item; the handler
+            # checks the same again.
+            FilterCriteria:
+              Filters:
+                - Pattern: '{"dynamodb":{"NewImage":{"status":{"S":["completed"]},"pk":{"S":[{"prefix":"SESSION#"}]}}}}'
+            BisectBatchOnFunctionError: true # a failing batch is halved to isolate the bad record
+            MaximumRetryAttempts: 3
+            MaximumRecordAgeInSeconds: 3600 # after an hour a record goes to the DLQ instead of blocking the shard
+            FunctionResponseTypes: [ReportBatchItemFailures] # retry only the records that failed
+            DestinationConfig:
+              OnFailure:
+                Type: SQS
+                Destination: !GetAtt ExporterDLQ.Arn
 
   # ------------------------------------------------------------------ API ---
 
@@ -495,6 +698,43 @@ Resources:
       TreatMissingData: notBreaching
       AlarmActions: [!Ref AlarmTopic]
 
+  # The exporter crashed or timed out. Failed records are retried, but this says so.
+  ExporterErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The exporter function reported errors
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ExporterFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlarmTopic]
+
+  # A record failed every retry: a session was NOT exported. This is the one
+  # that matters; the 14-day queue retention is the time to fix and replay it.
+  ExporterDLQAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: A session export failed every retry and is waiting in the dead-letter queue
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt ExporterDLQ.QueueName
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlarmTopic]
+
 Outputs:
   DistributionDomainName:
     Description: Point the DNS CNAME at this
@@ -505,6 +745,9 @@ Outputs:
   WebBucketName:
     Description: Where CI uploads the site
     Value: !Ref WebBucket
+  ExportBucketName:
+    Description: Where the FHIR exporter writes (read it with an admin role, not CI)
+    Value: !Ref ExportBucket
   ApiEndpoint:
     Description: The HTTP API's own URL (the public path is through CloudFront)
     Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com

@@ -43,6 +43,7 @@ function fakeClient(over: Partial<ApiClient> = {}): ApiClient {
     answer: vi.fn(async () => state(2, ['a'])),
     complete: vi.fn(async () => result),
     getResult: vi.fn(async () => result),
+    getFhirResponse: vi.fn(async () => '{}'),
     ...over,
   };
 }
@@ -188,13 +189,25 @@ describe('quiz flow', () => {
     expect(localStorage.getItem('rq.sessionId')).toBeNull();
   });
 
-  it('completes when every question is answered and shows the temporary result', async () => {
+  it('completes when every question is answered and shows the result', async () => {
     const client = fakeClient({ answer: vi.fn(async () => state(9, ['a', 'a', 'a'], { done: true })) });
     const user = setup(client);
     await user.click(screen.getByRole('button', { name: 'Start' }));
     await user.click(await screen.findByLabelText('Option A'));
-    expect(await screen.findByText('Overall score: 72 out of 100')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Your recovery score' })).toBeInTheDocument();
     expect(client.complete).toHaveBeenCalledWith(ID, 9);
-    expect(screen.getByText('Mostly recovered')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Recovery score 72 out of 100, Mostly recovered' })).toBeInTheDocument();
+  });
+
+  it('Start again on the result clears the stored session and returns to the start', async () => {
+    const client = fakeClient({ answer: vi.fn(async () => state(9, ['a', 'a', 'a'], { done: true })) });
+    const user = setup(client);
+    await user.click(screen.getByRole('button', { name: 'Start' }));
+    await user.click(await screen.findByLabelText('Option A'));
+    await screen.findByRole('heading', { name: 'Your recovery score' });
+    expect(localStorage.getItem('rq.sessionId')).toBe(ID);
+    await user.click(screen.getByRole('button', { name: 'Start again' }));
+    expect(localStorage.getItem('rq.sessionId')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
   });
 });

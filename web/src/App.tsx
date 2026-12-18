@@ -2,13 +2,13 @@ import type { ApiClient } from '@rq/api-client';
 import { ErrorPanel } from './components/ErrorPanel';
 import { ExpiredScreen } from './components/ExpiredScreen';
 import { QuestionScreen } from './components/QuestionScreen';
-import { ResultPlaceholder } from './components/ResultPlaceholder';
+import { ResultScreen } from './components/ResultScreen';
 import { ResumeScreen } from './components/ResumeScreen';
 import { Skeleton } from './components/Skeleton';
 import { StartScreen } from './components/StartScreen';
 import { ThemeToggle } from './components/ThemeToggle';
 import styles from './App.module.css';
-import { useQuiz } from './useQuiz';
+import { defaultClient, useQuiz } from './useQuiz';
 
 function Quiz({ client }: { client?: ApiClient }) {
   const q = useQuiz(client);
@@ -28,7 +28,7 @@ function Quiz({ client }: { client?: ApiClient }) {
     case 'expired':
       return <ExpiredScreen notFound={q.notFound} onRestart={q.restart} />;
     case 'result':
-      return q.result ? <ResultPlaceholder result={q.result} onRestart={q.restart} /> : <Skeleton />;
+      return q.result ? <ResultScreen result={q.result} sessionId={q.state?.sessionId ?? null} client={client ?? defaultClient} onRestart={q.restart} /> : <Skeleton />;
     case 'quiz':
       return q.step && q.state ? (
         <QuestionScreen

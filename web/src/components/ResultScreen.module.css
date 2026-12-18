@@ -1,0 +1,171 @@
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  margin-bottom: var(--s6);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.ring {
+  display: block;
+}
+
+.band {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--acctext);
+}
+
+.h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: var(--s3);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.domain {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.domainName {
+  font-weight: 600;
+}
+
+.domainScore {
+  text-align: right;
+  font-weight: 700;
+}
+
+.meter {
+  width: 100%;
+  height: 14px;
+  appearance: none;
+  border: 0;
+  border-radius: var(--rpill);
+  background: var(--soft);
+  overflow: hidden;
+}
+
+.meter::-webkit-meter-bar {
+  background: var(--soft);
+  border: 0;
+  border-radius: var(--rpill);
+  height: 14px;
+}
+
+.meter::-webkit-meter-optimum-value,
+.meter::-webkit-meter-suboptimum-value,
+.meter::-webkit-meter-even-less-good-value {
+  background: var(--accent);
+  border-radius: var(--rpill);
+}
+
+.meter::-moz-meter-bar {
+  background: var(--accent);
+  border-radius: var(--rpill);
+}
+
+.suggestions {
+  margin-bottom: var(--s6);
+}
+
+.suggestion {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  box-shadow: 0 2px 0 var(--line);
+  padding: var(--s4);
+}
+
+.suggestionText {
+  font-weight: 600;
+}
+
+.details {
+  margin-top: var(--s3);
+  color: var(--muted);
+}
+
+.details summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--acctext);
+}
+
+.triggers {
+  margin: var(--s2) 0 0;
+  padding-left: var(--s5);
+}
+
+.evidence {
+  margin-top: var(--s2);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.fhir {
+  margin-top: var(--s5);
+  text-align: center;
+}
+
+.fhirLink {
+  min-height: 44px;
+  padding: 0 var(--s3);
+  background: none;
+  border: 0;
+  font: 600 14px var(--font-ui);
+  color: var(--acctext);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.fhirLink:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.fhirError {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+@media (min-width: 900px) {
+  /* Wider than the 640px column the other screens use. */
+  .result {
+    margin-inline: -120px;
+  }
+
+  .top {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s8);
+  }
+
+  .summary {
+    flex: 0 0 240px;
+  }
+
+  .domains {
+    flex: 1;
+  }
+}

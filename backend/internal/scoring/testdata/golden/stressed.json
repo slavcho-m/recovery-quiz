@@ -1,0 +1,106 @@
+{
+  "questionnaireUrl": "https://example.test/Questionnaire/fixture",
+  "questionnaireVersion": "1.0.0",
+  "scoringVersion": "1.0.0",
+  "overall": 34,
+  "domains": [
+    {
+      "domain": "sleep",
+      "score": 38
+    },
+    {
+      "domain": "training",
+      "score": 75
+    },
+    {
+      "domain": "wellbeing",
+      "score": 25
+    },
+    {
+      "domain": "stress",
+      "score": 0
+    }
+  ],
+  "suggestions": [
+    {
+      "ruleId": "stress_unwind",
+      "domain": "stress",
+      "text": "Schedule ten minutes a day of deliberate unwinding, such as a walk or breathing exercises.",
+      "triggeredBy": [
+        {
+          "linkId": "stress_level",
+          "questionText": "How stressed have you felt?",
+          "answerDisplay": "Very stressed"
+        }
+      ]
+    },
+    {
+      "ruleId": "stress_switch_off",
+      "domain": "stress",
+      "text": "Set a time after which you do not look at work messages.",
+      "triggeredBy": [
+        {
+          "linkId": "stress_sources",
+          "questionText": "How often does stress follow you outside of work?",
+          "answerDisplay": "Constantly"
+        }
+      ]
+    },
+    {
+      "ruleId": "sleep_wind_down",
+      "domain": "sleep",
+      "text": "Build a wind-down routine: dim lights and put screens away 30 minutes before bed.",
+      "triggeredBy": [
+        {
+          "linkId": "sleep_quality",
+          "questionText": "How well have you slept recently?",
+          "answerDisplay": "Poorly"
+        }
+      ]
+    }
+  ],
+  "breakdown": [
+    {
+      "linkId": "sleep_quality",
+      "domain": "sleep",
+      "points": 1,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "sleep_regularity",
+      "domain": "sleep",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "training_load",
+      "domain": "training",
+      "points": 3,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "energy",
+      "domain": "wellbeing",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "mood",
+      "domain": "wellbeing",
+      "points": 0,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "stress_level",
+      "domain": "stress",
+      "points": 0,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "stress_sources",
+      "domain": "stress",
+      "points": 0,
+      "maxPoints": 4
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "questionnaireUrl": "https://example.test/Questionnaire/fixture",
+  "questionnaireVersion": "1.0.0",
+  "scoringVersion": "1.0.0",
+  "overall": 50,
+  "domains": [
+    {
+      "domain": "sleep",
+      "score": 0
+    },
+    {
+      "domain": "training",
+      "score": 75
+    },
+    {
+      "domain": "wellbeing",
+      "score": 50
+    },
+    {
+      "domain": "stress",
+      "score": 75
+    }
+  ],
+  "suggestions": [
+    {
+      "ruleId": "sleep_more_hours",
+      "domain": "sleep",
+      "text": "Aim to add an hour of sleep; short nights slow recovery.",
+      "triggeredBy": [
+        {
+          "linkId": "sleep_hours",
+          "questionText": "How many hours do you sleep on a typical night?",
+          "answerDisplay": "5"
+        }
+      ]
+    },
+    {
+      "ruleId": "sleep_wind_down",
+      "domain": "sleep",
+      "text": "Build a wind-down routine: dim lights and put screens away 30 minutes before bed.",
+      "triggeredBy": [
+        {
+          "linkId": "sleep_quality",
+          "questionText": "How well have you slept recently?",
+          "answerDisplay": "Very poorly"
+        }
+      ]
+    },
+    {
+      "ruleId": "sleep_fixed_times",
+      "domain": "sleep",
+      "text": "Pick a fixed wake-up time and keep it, even on days off.",
+      "triggeredBy": [
+        {
+          "linkId": "sleep_regularity",
+          "questionText": "How regular are your bed and wake times?",
+          "answerDisplay": "Irregular"
+        }
+      ]
+    }
+  ],
+  "breakdown": [
+    {
+      "linkId": "sleep_quality",
+      "domain": "sleep",
+      "points": 0,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "sleep_regularity",
+      "domain": "sleep",
+      "points": 0,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "training_load",
+      "domain": "training",
+      "points": 3,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "energy",
+      "domain": "wellbeing",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "mood",
+      "domain": "wellbeing",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "stress_level",
+      "domain": "stress",
+      "points": 3,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "sleep_screen",
+      "domain": "sleep",
+      "points": 0,
+      "maxPoints": 4
+    }
+  ]
+}

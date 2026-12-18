@@ -1,0 +1,93 @@
+{
+  "questionnaireUrl": "https://example.test/Questionnaire/fixture",
+  "questionnaireVersion": "1.0.0",
+  "scoringVersion": "1.0.0",
+  "overall": 100,
+  "domains": [
+    {
+      "domain": "sleep",
+      "score": 100
+    },
+    {
+      "domain": "training",
+      "score": 100
+    },
+    {
+      "domain": "wellbeing",
+      "score": 100
+    },
+    {
+      "domain": "stress",
+      "score": 100
+    }
+  ],
+  "suggestions": [
+    {
+      "ruleId": "maintain_sleep",
+      "domain": "sleep",
+      "text": "Your sleep looks solid. Keep your routine steady.",
+      "triggeredBy": [
+        {
+          "linkId": "sleep_quality",
+          "questionText": "How well have you slept recently?",
+          "answerDisplay": "Very well"
+        },
+        {
+          "linkId": "sleep_regularity",
+          "questionText": "How regular are your bed and wake times?",
+          "answerDisplay": "Regular"
+        }
+      ]
+    },
+    {
+      "ruleId": "maintain_training",
+      "domain": "training",
+      "text": "Your training load looks sustainable. Keep progressing gradually.",
+      "triggeredBy": [
+        {
+          "linkId": "training_load",
+          "questionText": "How has your training load felt this week?",
+          "answerDisplay": "Light and sustainable"
+        }
+      ]
+    }
+  ],
+  "breakdown": [
+    {
+      "linkId": "sleep_quality",
+      "domain": "sleep",
+      "points": 4,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "sleep_regularity",
+      "domain": "sleep",
+      "points": 4,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "training_load",
+      "domain": "training",
+      "points": 4,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "energy",
+      "domain": "wellbeing",
+      "points": 4,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "mood",
+      "domain": "wellbeing",
+      "points": 4,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "stress_level",
+      "domain": "stress",
+      "points": 4,
+      "maxPoints": 4
+    }
+  ]
+}

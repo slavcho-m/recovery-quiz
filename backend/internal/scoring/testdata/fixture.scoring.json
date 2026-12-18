@@ -1,0 +1,110 @@
+{
+  "version": "1.0.0",
+  "questionnaire": {
+    "url": "https://example.test/Questionnaire/fixture",
+    "version": "1.0.0"
+  },
+  "weights": { "sleep": 1, "training": 1, "wellbeing": 1, "stress": 1 },
+  "rules": [
+    {
+      "id": "sleep_wind_down",
+      "domain": "sleep",
+      "priority": 10,
+      "behavior": "any",
+      "when": [
+        { "question": "sleep_quality", "operator": "=", "answerCode": "very_poor" },
+        { "question": "sleep_quality", "operator": "=", "answerCode": "poor" }
+      ],
+      "text": "Build a wind-down routine: dim lights and put screens away 30 minutes before bed.",
+      "evidence": ["Synthetic fixture rule, not real advice."]
+    },
+    {
+      "id": "sleep_more_hours",
+      "domain": "sleep",
+      "priority": 20,
+      "when": [
+        { "question": "sleep_hours", "operator": "<", "answerInteger": 6 }
+      ],
+      "text": "Aim to add an hour of sleep; short nights slow recovery.",
+      "evidence": ["Synthetic fixture rule, not real advice."]
+    },
+    {
+      "id": "sleep_fixed_times",
+      "domain": "sleep",
+      "priority": 5,
+      "when": [
+        { "question": "sleep_regularity", "operator": "=", "answerCode": "irregular" }
+      ],
+      "text": "Pick a fixed wake-up time and keep it, even on days off."
+    },
+    {
+      "id": "training_deload",
+      "domain": "training",
+      "priority": 10,
+      "when": [
+        { "question": "training_load", "operator": "=", "answerCode": "overreaching" }
+      ],
+      "text": "Take a lighter week: cut volume by about a third."
+    },
+    {
+      "id": "training_soreness_rest",
+      "domain": "training",
+      "priority": 5,
+      "when": [
+        { "question": "training_soreness", "operator": "exists", "answerBoolean": true }
+      ],
+      "text": "Add an easy day and some gentle mobility work between hard sessions."
+    },
+    {
+      "id": "wellbeing_energy",
+      "domain": "wellbeing",
+      "priority": 10,
+      "behavior": "all",
+      "when": [
+        { "question": "energy", "operator": "=", "answerCode": "low" },
+        { "question": "mood", "operator": "!=", "answerCode": "good" }
+      ],
+      "text": "Low energy and low mood together: plan something restful and something social this week."
+    },
+    {
+      "id": "stress_unwind",
+      "domain": "stress",
+      "priority": 10,
+      "when": [
+        { "question": "stress_level", "operator": "=", "answerCode": "high_stress" }
+      ],
+      "text": "Schedule ten minutes a day of deliberate unwinding, such as a walk or breathing exercises."
+    },
+    {
+      "id": "stress_switch_off",
+      "domain": "stress",
+      "priority": 5,
+      "when": [
+        { "question": "stress_sources", "operator": "exists", "answerBoolean": true }
+      ],
+      "text": "Set a time after which you do not look at work messages."
+    }
+  ],
+  "maintainRules": [
+    {
+      "id": "maintain_sleep",
+      "domain": "sleep",
+      "text": "Your sleep looks solid. Keep your routine steady."
+    },
+    {
+      "id": "maintain_training",
+      "domain": "training",
+      "text": "Your training load looks sustainable. Keep progressing gradually."
+    },
+    {
+      "id": "maintain_wellbeing",
+      "domain": "wellbeing",
+      "text": "Your energy and mood look good. Keep doing what works."
+    },
+    {
+      "id": "maintain_stress",
+      "domain": "stress",
+      "text": "Stress looks under control. Keep your current habits."
+    }
+  ]
+}

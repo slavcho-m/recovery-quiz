@@ -1,0 +1,117 @@
+{
+  "questionnaireUrl": "https://example.test/Questionnaire/fixture",
+  "questionnaireVersion": "1.0.0",
+  "scoringVersion": "1.0.0",
+  "overall": 30,
+  "domains": [
+    {
+      "domain": "sleep",
+      "score": 63
+    },
+    {
+      "domain": "training",
+      "score": 0
+    },
+    {
+      "domain": "wellbeing",
+      "score": 33
+    },
+    {
+      "domain": "stress",
+      "score": 25
+    }
+  ],
+  "suggestions": [
+    {
+      "ruleId": "training_deload",
+      "domain": "training",
+      "text": "Take a lighter week: cut volume by about a third.",
+      "triggeredBy": [
+        {
+          "linkId": "training_load",
+          "questionText": "How has your training load felt this week?",
+          "answerDisplay": "Too much to recover from"
+        }
+      ]
+    },
+    {
+      "ruleId": "training_soreness_rest",
+      "domain": "training",
+      "text": "Add an easy day and some gentle mobility work between hard sessions.",
+      "triggeredBy": [
+        {
+          "linkId": "training_soreness",
+          "questionText": "How sore are your muscles right now?",
+          "answerDisplay": "Severely sore"
+        }
+      ]
+    },
+    {
+      "ruleId": "wellbeing_energy",
+      "domain": "wellbeing",
+      "text": "Low energy and low mood together: plan something restful and something social this week.",
+      "triggeredBy": [
+        {
+          "linkId": "energy",
+          "questionText": "How is your energy during the day?",
+          "answerDisplay": "Low"
+        },
+        {
+          "linkId": "mood",
+          "questionText": "How would you describe your mood?",
+          "answerDisplay": "Okay"
+        }
+      ]
+    }
+  ],
+  "breakdown": [
+    {
+      "linkId": "sleep_quality",
+      "domain": "sleep",
+      "points": 3,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "sleep_regularity",
+      "domain": "sleep",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "training_load",
+      "domain": "training",
+      "points": 0,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "energy",
+      "domain": "wellbeing",
+      "points": 0,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "mood",
+      "domain": "wellbeing",
+      "points": 2,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "stress_level",
+      "domain": "stress",
+      "points": 1,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "training_soreness",
+      "domain": "training",
+      "points": 0,
+      "maxPoints": 4
+    },
+    {
+      "linkId": "wellbeing_social",
+      "domain": "wellbeing",
+      "points": 2,
+      "maxPoints": 4
+    }
+  ]
+}

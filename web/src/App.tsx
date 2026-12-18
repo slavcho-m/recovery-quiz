@@ -1,0 +1,72 @@
+import type { ApiClient } from '@rq/api-client';
+import { ErrorPanel } from './components/ErrorPanel';
+import { ExpiredScreen } from './components/ExpiredScreen';
+import { QuestionScreen } from './components/QuestionScreen';
+import { ResultPlaceholder } from './components/ResultPlaceholder';
+import { ResumeScreen } from './components/ResumeScreen';
+import { Skeleton } from './components/Skeleton';
+import { StartScreen } from './components/StartScreen';
+import { ThemeToggle } from './components/ThemeToggle';
+import styles from './App.module.css';
+import { useQuiz } from './useQuiz';
+
+function Quiz({ client }: { client?: ApiClient }) {
+  const q = useQuiz(client);
+
+  switch (q.phase) {
+    case 'loading':
+      return q.error ? <ErrorPanel error={q.error} pending={q.pending} onRetry={q.retry} /> : <Skeleton />;
+    case 'start':
+      return (
+        <>
+          <StartScreen pending={q.pending} onStart={q.start} />
+          {q.error && <ErrorPanel error={q.error} pending={q.pending} onRetry={q.retry} />}
+        </>
+      );
+    case 'resume':
+      return <ResumeScreen pending={q.pending} onContinue={q.continueSession} onStartOver={q.restart} />;
+    case 'expired':
+      return <ExpiredScreen notFound={q.notFound} onRestart={q.restart} />;
+    case 'result':
+      return q.result ? <ResultPlaceholder result={q.result} onRestart={q.restart} /> : <Skeleton />;
+    case 'quiz':
+      return q.step && q.state ? (
+        <QuestionScreen
+          step={q.step}
+          number={q.index + 1}
+          total={q.state.progress.total}
+          pending={q.pending}
+          error={q.error}
+          onChoose={q.choose}
+          onForward={q.forward}
+          onBack={q.back}
+          onRetry={q.retry}
+        />
+      ) : (
+        <Skeleton />
+      );
+  }
+}
+
+export function App({ client }: { client?: ApiClient }) {
+  // No router library: the quiz is at "/", W2 adds "/rundown".
+  const quiz = window.location.pathname === '/';
+  return (
+    <div className={styles.app}>
+      <header className={styles.header}>
+        <span className={styles.brand}>Recovery Quiz</span>
+        <ThemeToggle />
+      </header>
+      <main className={styles.main}>
+        {quiz ? (
+          <Quiz client={client} />
+        ) : (
+          <section>
+            <h1>Page not found</h1>
+            <p><a href="/">Go to the quiz</a></p>
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}

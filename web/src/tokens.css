@@ -1,0 +1,67 @@
+/* Design tokens, board 05 "Soft structure". Light is the default; dark follows
+   prefers-color-scheme unless the user picked a theme with the toggle
+   (data-theme on <html>). One spacing scale, one radius scale. */
+:root {
+  --font-ui: Figtree, system-ui, sans-serif;
+  --fs-q: 26px;
+  --fs-h1: 38px;
+  --fs-score: 64px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --r1: 8px;
+  --r2: 16px;
+  --r3: 24px;
+  --rpill: 999px;
+  --motion: 220ms;
+
+  --bg: #f4efe6;
+  --surface: #fbf8f2;
+  --text: #28302a;
+  --muted: #566053;
+  --accent: #4f7a5c;
+  --acctext: #3f6b4c;
+  --onaccent: #ffffff;
+  --soft: #e3ebdd;
+  --ctl: #788373;
+  --line: #ddd4c2;
+  --error: #a32020;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #1c211d;
+    --surface: #252b26;
+    --text: #ECEFE6;
+    --muted: #aeb8a9;
+    --accent: #9cc5a1;
+    --acctext: #9cc5a1;
+    --onaccent: #12261a;
+    --soft: #2f3a31;
+    --ctl: #82917e;
+    --line: #333b34;
+    --error: #f2a0a0;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #1c211d;
+  --surface: #252b26;
+  --text: #ECEFE6;
+  --muted: #aeb8a9;
+  --accent: #9cc5a1;
+  --acctext: #9cc5a1;
+  --onaccent: #12261a;
+  --soft: #2f3a31;
+  --ctl: #82917e;
+  --line: #333b34;
+  --error: #f2a0a0;
+  color-scheme: dark;
+}

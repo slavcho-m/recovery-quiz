@@ -1,0 +1,47 @@
+.primary,
+.secondary,
+.text {
+  min-height: 48px;
+  padding: 0 var(--s5);
+  border: 1px solid transparent;
+  border-radius: var(--rpill);
+  font: 700 16px var(--font-ui);
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--onaccent);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+  box-shadow: 0 2px 0 var(--line);
+}
+
+.text {
+  min-height: 44px;
+  padding: 0 var(--s4);
+  background: none;
+  color: var(--text);
+}
+
+.primary:disabled,
+.secondary:disabled,
+.text:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.row {
+  display: flex;
+  gap: var(--s3);
+  margin-top: var(--s5);
+}
+
+.row > * {
+  flex: 1;
+}

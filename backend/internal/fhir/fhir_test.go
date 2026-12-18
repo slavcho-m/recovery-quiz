@@ -163,3 +163,23 @@ func TestInProgressResponse(t *testing.T) {
 		t.Fatalf("%+v", resp)
 	}
 }
+
+// FHIR requires response items in questionnaire order. The plan order differs
+// (the flow is per domain), so this guards the mapper from using it.
+func TestResponseItemsFollowTheQuestionnaireOrder(t *testing.T) {
+	q, _, err := content.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	position := map[string]int{}
+	for i, item := range fhir.Questionnaire(q).Item {
+		position[item.LinkID] = i
+	}
+	last := -1
+	for _, ri := range fhir.QuestionnaireResponse(q, persona(t, q)).Item {
+		if position[ri.LinkID] <= last {
+			t.Fatalf("%s is out of questionnaire order", ri.LinkID)
+		}
+		last = position[ri.LinkID]
+	}
+}

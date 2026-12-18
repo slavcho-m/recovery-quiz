@@ -57,32 +57,6 @@
       ]
     },
     {
-      "linkId": "wellbeing_motivation",
-      "text": "How is your motivation to train compared with usual?",
-      "answer": [
-        {
-          "valueCoding": {
-            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
-            "code": "about_the_same",
-            "display": "About the same"
-          }
-        }
-      ]
-    },
-    {
-      "linkId": "wellbeing_mood",
-      "text": "How has your general mood been over the last week?",
-      "answer": [
-        {
-          "valueCoding": {
-            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
-            "code": "low",
-            "display": "Low"
-          }
-        }
-      ]
-    },
-    {
       "linkId": "sleep_late_bedtime",
       "text": "How often do you go to bed later than you meant to?",
       "answer": [
@@ -109,32 +83,6 @@
       ]
     },
     {
-      "linkId": "stress_unwind",
-      "text": "How often do you make time for something that helps you unwind?",
-      "answer": [
-        {
-          "valueCoding": {
-            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
-            "code": "some_days",
-            "display": "Some days"
-          }
-        }
-      ]
-    },
-    {
-      "linkId": "stress_support",
-      "text": "Do you have someone you can talk to when things get busy or difficult?",
-      "answer": [
-        {
-          "valueCoding": {
-            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
-            "code": "sometimes",
-            "display": "Sometimes"
-          }
-        }
-      ]
-    },
-    {
       "linkId": "training_ready",
       "text": "How ready do you feel at the start of your training sessions?",
       "answer": [
@@ -150,6 +98,58 @@
     {
       "linkId": "training_fuel",
       "text": "Do you eat regular meals and drink through the day, including around training?",
+      "answer": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "sometimes",
+            "display": "Sometimes"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "wellbeing_motivation",
+      "text": "How is your motivation to train compared with usual?",
+      "answer": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "about_the_same",
+            "display": "About the same"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "wellbeing_mood",
+      "text": "How has your general mood been over the last week?",
+      "answer": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "low",
+            "display": "Low"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "stress_unwind",
+      "text": "How often do you make time for something that helps you unwind?",
+      "answer": [
+        {
+          "valueCoding": {
+            "system": "https://quiz.mickovski.com/fhir/Questionnaire/recovery/codes",
+            "code": "some_days",
+            "display": "Some days"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "stress_support",
+      "text": "Do you have someone you can talk to when things get busy or difficult?",
       "answer": [
         {
           "valueCoding": {

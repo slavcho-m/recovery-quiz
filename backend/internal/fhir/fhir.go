@@ -150,8 +150,11 @@ type FHIRQuestionnaireResponse struct {
 }
 
 // QuestionnaireResponse maps a session's answers to a FHIR
-// QuestionnaireResponse. Items follow the plan order and only answers on the
-// plan appear, so an answer that was pruned by an edit is never exported.
+// QuestionnaireResponse. Only answers on the plan appear, so an answer that
+// was pruned by an edit is never exported. Items follow the order of the
+// questionnaire definition, not the order the person met them in: FHIR
+// requires response items in questionnaire order (the HL7 validator rejects
+// anything else), and the plan order differs because the flow is per domain.
 func QuestionnaireResponse(q questionnaire.Questionnaire, s session.Session) FHIRQuestionnaireResponse {
 	out := FHIRQuestionnaireResponse{
 		ResourceType:  "QuestionnaireResponse",
@@ -167,12 +170,16 @@ func QuestionnaireResponse(q questionnaire.Questionnaire, s session.Session) FHI
 		}
 	}
 	system := codeSystem(s.QuestionnaireURL)
+	onPlan := map[string]bool{}
 	for _, id := range questionnaire.Plan(q, s.Answers) {
+		onPlan[id] = true
+	}
+	for _, item := range q.Items {
+		id := item.LinkID
 		a, answered := s.Answers[id]
-		if !answered {
+		if !answered || !onPlan[id] {
 			continue
 		}
-		item, _ := q.Item(id)
 		ri := ResponseItem{LinkID: id, Text: item.Text}
 		switch {
 		case a.Code != nil:

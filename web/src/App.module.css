@@ -26,3 +26,8 @@
     padding: var(--s6) var(--s5) var(--s7);
   }
 }
+
+.loading {
+  padding: var(--s6) var(--s4);
+  color: var(--muted);
+}

@@ -1,4 +1,5 @@
 import type { ApiClient } from '@rq/api-client';
+import { lazy, Suspense } from 'react';
 import { ErrorPanel } from './components/ErrorPanel';
 import { ExpiredScreen } from './components/ExpiredScreen';
 import { QuestionScreen } from './components/QuestionScreen';
@@ -9,6 +10,9 @@ import { StartScreen } from './components/StartScreen';
 import { ThemeToggle } from './components/ThemeToggle';
 import styles from './App.module.css';
 import { defaultClient, useQuiz } from './useQuiz';
+
+// The rundown page is a separate chunk: the quiz bundle does not pay for it.
+const Rundown = lazy(() => import('./rundown/Rundown'));
 
 function Quiz({ client }: { client?: ApiClient }) {
   const q = useQuiz(client);
@@ -49,8 +53,16 @@ function Quiz({ client }: { client?: ApiClient }) {
 }
 
 export function App({ client }: { client?: ApiClient }) {
-  // No router library: the quiz is at "/", W2 adds "/rundown".
-  const quiz = window.location.pathname === '/';
+  // No router library: the quiz is at "/", the rundown at "/rundown".
+  const path = window.location.pathname;
+  if (path === '/rundown' || path === '/rundown/') {
+    return (
+      <Suspense fallback={<p className={styles.loading}>Loading the rundown&hellip;</p>}>
+        <Rundown />
+      </Suspense>
+    );
+  }
+  const quiz = path === '/';
   return (
     <div className={styles.app}>
       <header className={styles.header}>

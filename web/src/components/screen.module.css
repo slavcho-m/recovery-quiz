@@ -25,3 +25,14 @@
   color: var(--muted);
   margin-bottom: var(--s3);
 }
+
+.how {
+  margin-top: var(--s5);
+  font-size: 14px;
+}
+
+.how a {
+  display: inline-block;
+  padding: var(--s2) 0;
+  color: var(--muted);
+}

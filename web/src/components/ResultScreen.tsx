@@ -102,6 +102,7 @@ export function ResultScreen({ result, sessionId, client, onRestart }: Props) {
         </button>
         {downloadFailed && <p role="status" className={styles.fhirError}>The record could not be downloaded. Please try again.</p>}
       </div>
+      <p className={screen.how}><a href="/rundown">How this was built</a></p>
     </section>
   );
 }

@@ -14,6 +14,7 @@ export function StartScreen({ pending, onStart }: { pending: boolean; onStart: (
       <div className={btn.row}>
         <button type="button" className={btn.primary} disabled={pending} onClick={onStart}>Start</button>
       </div>
+      <p className={styles.how}><a href="/rundown">How this was built</a></p>
     </section>
   );
 }

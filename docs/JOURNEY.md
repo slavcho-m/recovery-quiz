@@ -150,4 +150,4 @@ Result: every push to `main` runs formatting, vet, race-detector tests, DynamoDB
 
 ## Phase 11: finishing (docs, exporter, rundown page)
 
-The FHIR exporter (Streams to Lambda to encrypted S3, with a dead-letter queue and an alarm), this documentation, and the rundown page at <https://quiz.mickovski.com/rundown>. This phase is being written as the work lands.
+The FHIR exporter (Streams to Lambda to encrypted S3, with a dead-letter queue and an alarm), this documentation, and the rundown page at <https://quiz.mickovski.com/rundown>. The page is part of the web app: a lazy-loaded route, hand-built SVG diagrams with no diagram library, and a text version of every diagram. Every fact on it comes from these documents and the code.

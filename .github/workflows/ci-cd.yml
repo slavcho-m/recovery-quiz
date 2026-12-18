@@ -1,0 +1,195 @@
+# CI on every pull request and push to main; CD (deploy) only on push to main.
+name: ci-cd
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only by default; the deploy job adds what it needs for itself.
+permissions:
+  contents: read
+
+# One run per branch or pull request at a time. A newer push to a pull request
+# cancels the older run; a run on main is never cancelled, so a deploy cannot
+# be cut off half way.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: gofmt (fails if any file needs formatting)
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "These files are not gofmt-formatted:"
+            echo "$unformatted"
+            exit 1
+          fi
+      - run: go vet ./...
+      # -race finds data races in the concurrent paths (store, handlers).
+      - run: go test -race ./...
+      - name: Validate the questionnaire and scoring content
+        run: go run ./cmd/validate -questionnaire content/questionnaire.v1.json -scoring content/scoring.v1.json
+
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      # The real DynamoDB engine, locally: tests the transaction and the
+      # conditional writes that the in-memory fake cannot prove.
+      dynamodb:
+        image: amazon/dynamodb-local
+        ports:
+          - 8000:8000
+    env:
+      DYNAMODB_ENDPOINT: http://localhost:8000
+      # DynamoDB Local accepts any credentials; these are placeholders, not keys.
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      AWS_REGION: eu-central-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      # The tests create (and delete) their own table, so there is no table to
+      # prepare; only wait until the service container answers.
+      - name: Wait for DynamoDB Local
+        run: |
+          for i in $(seq 1 30); do
+            if aws dynamodb list-tables --endpoint-url "$DYNAMODB_ENDPOINT" >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "DynamoDB Local did not become ready"
+          exit 1
+      - run: go test -count=1 -tags integration ./internal/store/dynamo/...
+        working-directory: backend
+
+  fhir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      # Proves the FHIR claim: the official HL7 validator checks our exported
+      # Questionnaire and QuestionnaireResponse against FHIR R4 (4.0). Errors
+      # fail the job; warnings (for example about terminology) are allowed.
+      # The response is validated together with the questionnaire it answers,
+      # so the validator can resolve the link between them.
+      # "-extension any": our own extensions (domain, role) have no published
+      # StructureDefinition, so the validator is told to accept unknown ones;
+      # everything else is still checked.
+      - name: Download the HL7 validator
+        run: curl -fsSL -o validator_cli.jar https://github.com/hapifhir/org.hl7.fhir.core/releases/latest/download/validator_cli.jar
+      - name: Validate the golden FHIR files
+        run: |
+          java -jar validator_cli.jar \
+            backend/internal/fhir/testdata/questionnaire.golden.json \
+            backend/internal/fhir/testdata/response.golden.json \
+            -version 4.0 -extension any
+
+  template:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+      # --lint runs cfn-lint: catches wrong properties, bad references and
+      # security smells before anything is deployed. No AWS access needed.
+      - run: sam validate --lint --region eu-central-1 -t infra/template.yaml
+      - run: sam validate --lint --region eu-central-1 -t infra/bootstrap.yaml
+
+  deploy:
+    # Only after everything above passed, and only for main (never a pull request).
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [backend, integration, fhir, template]
+    runs-on: ubuntu-latest
+    # Approvals/secrets/variables of the "production" environment apply here.
+    environment: production
+    permissions:
+      id-token: write # lets the job request GitHub's OIDC token for AWS
+      contents: read
+    env:
+      AWS_REGION: eu-central-1
+      STACK_NAME: recovery-quiz
+      # Values come from repository variables, never from the repo files (public repo).
+      CFN_EXECUTION_ROLE_ARN: ${{ vars.CFN_EXECUTION_ROLE_ARN }}
+      ARTIFACTS_BUCKET: ${{ vars.ARTIFACTS_BUCKET }}
+      ALARM_EMAIL: ${{ vars.ALARM_EMAIL }}
+      CERTIFICATE_ARN: ${{ vars.CERTIFICATE_ARN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+      # Short-lived credentials from the OIDC token: no AWS keys are stored in GitHub.
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: eu-central-1
+
+      - name: Build
+        run: sam build -t infra/template.yaml
+
+      # CloudFormation (not this job) creates the resources, using the execution role.
+      - name: Deploy the stack
+        run: |
+          sam deploy \
+            --stack-name "$STACK_NAME" \
+            --role-arn "$CFN_EXECUTION_ROLE_ARN" \
+            --s3-bucket "$ARTIFACTS_BUCKET" \
+            --s3-prefix "$STACK_NAME" \
+            --parameter-overrides "AlarmEmail=$ALARM_EMAIL" "CertificateArn=$CERTIFICATE_ARN" \
+            --no-fail-on-empty-changeset
+
+      - name: Read the stack outputs
+        run: |
+          output() {
+            aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
+              --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text
+          }
+          echo "WEB_BUCKET=$(output WebBucketName)" >> "$GITHUB_ENV"
+          echo "DISTRIBUTION_ID=$(output DistributionId)" >> "$GITHUB_ENV"
+          echo "DISTRIBUTION_DOMAIN=$(output DistributionDomainName)" >> "$GITHUB_ENV"
+
+      # The built site if there is one, otherwise the "coming soon" page.
+      - name: Upload the site
+        run: |
+          dir=infra/placeholder
+          if [ -d web/dist ]; then dir=web/dist; fi
+          echo "Uploading $dir"
+          # Hashed asset files never change under the same name: cache for a year.
+          aws s3 sync "$dir" "s3://$WEB_BUCKET" --delete --exclude index.html \
+            --cache-control "public,max-age=31536000,immutable"
+          # index.html is the entry point that names the current assets: always revalidate.
+          # Uploaded last so a visitor never gets an index.html that points at assets not there yet.
+          aws s3 cp "$dir/index.html" "s3://$WEB_BUCKET/index.html" --cache-control "no-cache"
+
+      - name: Clear the CDN cache
+        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*"
+
+      # The pipeline is only green if a whole quiz works through the public path.
+      - name: Smoke test
+        run: go run ./cmd/smoke -base "https://$DISTRIBUTION_DOMAIN"
+        working-directory: backend

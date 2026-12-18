@@ -1,0 +1,331 @@
+# Recovery Quiz: the one-time setup that lets GitHub Actions deploy safely.
+#
+# Plain CloudFormation, deployed ONCE by a human with admin rights (see
+# infra/README.md). It creates the pieces the pipeline stands on, so they can
+# not be created by the pipeline itself:
+#
+#   1. a trust link from AWS to GitHub (OIDC), so CI needs no stored AWS keys;
+#   2. a bucket for the deployment packages;
+#   3. CfnExecutionRole: the role CloudFormation uses to build the stack;
+#   4. GitHubDeployRole: the only identity GitHub can become.
+#
+# Why two roles (the split): GitHub's role can only ASK CloudFormation to
+# deploy the one named stack; it cannot create a bucket, function or table
+# itself. The broad permissions needed to create those resources sit in a role
+# that only the CloudFormation service can assume (and GitHub may merely pass
+# to it). A stolen or abused CI run therefore cannot do anything outside what
+# the committed template describes.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Recovery Quiz - GitHub OIDC trust, artifact bucket, and the deploy roles
+
+Parameters:
+  GitHubRepository:
+    Type: String
+    Default: slavcho-m/recovery-quiz
+    Description: owner/name of the repository allowed to deploy
+  StackName:
+    Type: String
+    Default: recovery-quiz
+    Description: Name of the application stack the pipeline deploys (infra/template.yaml)
+
+Resources:
+  # Lets AWS verify tokens that GitHub signs for a workflow run. AWS validates
+  # GitHub's certificate chain itself, so no thumbprint is needed. NOTE: an
+  # account can have only ONE provider for this URL; if one exists already,
+  # remove this resource and pass its ARN to the role below instead.
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList:
+        - sts.amazonaws.com # the audience the configure-aws-credentials action requests
+
+  # Where `sam deploy` uploads the zipped function and the template.
+  ArtifactsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub ${StackName}-artifacts-${AWS::AccountId}-${AWS::Region}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-packages # old packages are only needed for the deploy that used them
+            Status: Enabled
+            ExpirationInDays: 30
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+
+  ArtifactsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ArtifactsBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport # refuse plain HTTP
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource:
+              - !GetAtt ArtifactsBucket.Arn
+              - !Sub ${ArtifactsBucket.Arn}/*
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  # The role CloudFormation assumes to create, update and delete the stack's
+  # resources. Broad over the services template.yaml uses, but scoped to the
+  # stack's name prefix wherever the service allows it, and only the
+  # CloudFormation service can assume it.
+  CfnExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub ${StackName}-cfn-execution
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudformation.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId # confused-deputy guard
+      Policies:
+        - PolicyName: build-the-stack
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Lambda: the function and its permission for API Gateway.
+              - Sid: Lambda
+                Effect: Allow
+                Action: lambda:*
+                Resource: !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${StackName}-*
+              # Lambda reads the code package from the artifacts bucket with THIS role's rights.
+              - Sid: ReadPackages
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:GetObjectVersion
+                Resource: !Sub ${ArtifactsBucket.Arn}/*
+              # The HTTP API. API Gateway has no useful resource-level scoping beyond the service ARN.
+              - Sid: ApiGateway
+                Effect: Allow
+                Action: apigateway:*
+                Resource:
+                  - !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}::/apis
+                  - !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}::/apis/*
+                  - !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}::/tags/*
+              # The sessions table.
+              - Sid: DynamoDb
+                Effect: Allow
+                Action: dynamodb:*
+                Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${StackName}-*
+              # A key does not exist before it is created, so creating keys cannot be
+              # limited by resource. Only the actions the stack needs are listed.
+              - Sid: Kms
+                Effect: Allow
+                Action:
+                  - kms:CreateKey
+                  - kms:CreateAlias
+                  - kms:UpdateAlias
+                  - kms:DeleteAlias
+                  - kms:DescribeKey
+                  - kms:EnableKeyRotation
+                  - kms:GetKeyRotationStatus
+                  - kms:GetKeyPolicy
+                  - kms:PutKeyPolicy
+                  - kms:ListResourceTags
+                  - kms:TagResource
+                  - kms:UntagResource
+                  - kms:ScheduleKeyDeletion
+                Resource: "*"
+              # The stack's log groups (Lambda and API access logs).
+              - Sid: LogGroups
+                Effect: Allow
+                Action: logs:*
+                Resource:
+                  - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${StackName}-*
+                  - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${StackName}-*:*
+                  - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/apigateway/${StackName}-*
+                  - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/apigateway/${StackName}-*:*
+              # API Gateway access logging is set up through CloudWatch Logs
+              # "log delivery" calls, which do not support resource-level limits.
+              - Sid: LogDelivery
+                Effect: Allow
+                Action:
+                  - logs:CreateLogDelivery
+                  - logs:GetLogDelivery
+                  - logs:UpdateLogDelivery
+                  - logs:DeleteLogDelivery
+                  - logs:ListLogDeliveries
+                  - logs:PutResourcePolicy
+                  - logs:DescribeResourcePolicies
+                  - logs:DescribeLogGroups
+                Resource: "*"
+              # The site bucket and its policy (the stack's generated names start with the stack name).
+              - Sid: WebBucket
+                Effect: Allow
+                Action: s3:*
+                Resource:
+                  - !Sub arn:${AWS::Partition}:s3:::${StackName}-webbucket-*
+                  - !Sub arn:${AWS::Partition}:s3:::${StackName}-webbucket-*/*
+              # CloudFront has no resource-level permissions for creating
+              # distributions, policies, functions or access controls.
+              - Sid: CloudFront
+                Effect: Allow
+                Action:
+                  - cloudfront:*Distribution*
+                  - cloudfront:*OriginAccessControl*
+                  - cloudfront:*ResponseHeadersPolicy*
+                  - cloudfront:*Function*
+                  - cloudfront:TagResource
+                  - cloudfront:UntagResource
+                  - cloudfront:ListTagsForResource
+                Resource: "*"
+              # Alarm topic and alarms.
+              - Sid: Alarms
+                Effect: Allow
+                Action:
+                  - sns:*
+                Resource: !Sub arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:${StackName}-*
+              - Sid: CloudWatchAlarms
+                Effect: Allow
+                Action:
+                  - cloudwatch:PutMetricAlarm
+                  - cloudwatch:DeleteAlarms
+                  - cloudwatch:DescribeAlarms
+                  - cloudwatch:TagResource
+                  - cloudwatch:UntagResource
+                  - cloudwatch:ListTagsForResource
+                Resource: !Sub arn:${AWS::Partition}:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:${StackName}-*
+              # IAM only for roles whose name starts with the stack name, so
+              # this role cannot be used to mint arbitrary roles (the
+              # function's own role is the only one the stack creates).
+              - Sid: StackRoles
+                Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:DeleteRole
+                  - iam:GetRole
+                  - iam:UpdateRole
+                  - iam:TagRole
+                  - iam:UntagRole
+                  - iam:PutRolePolicy
+                  - iam:GetRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:AttachRolePolicy
+                  - iam:DetachRolePolicy
+                  - iam:ListRolePolicies
+                  - iam:ListAttachedRolePolicies
+                  - iam:UpdateAssumeRolePolicy
+                  - iam:PassRole
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${StackName}-*
+
+  # The only identity GitHub Actions can become.
+  GitHubDeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub ${StackName}-github-deploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !GetAtt GitHubOidcProvider.Arn
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              # StringEquals, not StringLike: exactly this repository and exactly
+              # the main branch. A pull request, a fork or another branch gets a
+              # different "sub" and is refused.
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepository}:ref:refs/heads/main
+      Policies:
+        - PolicyName: deploy-only
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # GitHub can only ASK CloudFormation to deploy the one named
+              # stack (through change sets); it cannot create resources itself.
+              - Sid: StackAndChangeSets
+                Effect: Allow
+                Action:
+                  - cloudformation:CreateChangeSet
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:ExecuteChangeSet
+                  - cloudformation:DeleteChangeSet
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:GetTemplateSummary
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${StackName}/*
+              # The SAM transform runs when a change set is created, and the
+              # caller must be allowed to use it.
+              - Sid: SamTransform
+                Effect: Allow
+                Action: cloudformation:CreateChangeSet
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:aws:transform/Serverless-2016-10-31
+              # DescribeStacks without a stack id (SAM looks the stack up by
+              # name, and a not-yet-existing stack has no ARN to match).
+              - Sid: LookUpStackByName
+                Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: "*"
+              # Hand the build job to CloudFormation, and ONLY with this role.
+              - Sid: PassTheExecutionRoleOnly
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt CfnExecutionRole.Arn
+                Condition:
+                  StringEquals:
+                    iam:PassedToService: cloudformation.amazonaws.com
+              - Sid: Packages
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                Resource: !Sub ${ArtifactsBucket.Arn}/*
+              - Sid: PackagesBucket
+                Effect: Allow
+                Action:
+                  - s3:ListBucket
+                  - s3:GetBucketLocation
+                Resource: !GetAtt ArtifactsBucket.Arn
+              # Upload the site (sync with --delete). Matches the stack's generated bucket name.
+              - Sid: SiteBucket
+                Effect: Allow
+                Action:
+                  - s3:ListBucket
+                  - s3:GetBucketLocation
+                Resource: !Sub arn:${AWS::Partition}:s3:::${StackName}-webbucket-*
+              - Sid: SiteObjects
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:DeleteObject
+                Resource: !Sub arn:${AWS::Partition}:s3:::${StackName}-webbucket-*/*
+              # Clear the CDN cache after an upload.
+              - Sid: Invalidate
+                Effect: Allow
+                Action: cloudfront:CreateInvalidation
+                Resource: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/*
+
+Outputs:
+  DeployRoleArn:
+    Description: Set as the AWS_DEPLOY_ROLE_ARN repository variable
+    Value: !GetAtt GitHubDeployRole.Arn
+  CfnExecutionRoleArn:
+    Description: Set as the CFN_EXECUTION_ROLE_ARN repository variable
+    Value: !GetAtt CfnExecutionRole.Arn
+  ArtifactsBucketName:
+    Description: Set as the ARTIFACTS_BUCKET repository variable
+    Value: !Ref ArtifactsBucket

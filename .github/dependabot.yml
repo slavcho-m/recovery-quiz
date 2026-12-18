@@ -1,0 +1,12 @@
+# Weekly pull requests for outdated dependencies (security fixes come
+# separately and sooner).
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /backend
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

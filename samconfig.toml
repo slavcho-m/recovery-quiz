@@ -1,0 +1,23 @@
+# Defaults for `sam build` / `sam deploy`, so the PC and CI run the same command.
+#
+# Nothing private lives here (no email address, no account id, no ARNs): this
+# repository is public. The values come in at deploy time as parameter
+# overrides (CI: GitHub repository variables; first deploy: the command line,
+# see infra/README.md).
+version = 0.1
+
+[default.global.parameters]
+stack_name = "recovery-quiz"
+
+[default.build.parameters]
+template_file = "infra/template.yaml"
+
+[default.deploy.parameters]
+template_file = "infra/template.yaml"
+region = "eu-central-1"
+# CAPABILITY_IAM is enough: the roles in the stack get generated names.
+capabilities = "CAPABILITY_IAM"
+# The CI pipeline is not interactive, and the change set is reviewed in the pull request.
+confirm_changeset = false
+# Deploying an unchanged stack is not a failure.
+fail_on_empty_changeset = false

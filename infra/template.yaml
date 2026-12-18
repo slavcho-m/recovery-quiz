@@ -1,0 +1,512 @@
+# Recovery Quiz: the whole production stack as code (AWS SAM, eu-central-1).
+#
+#   CloudFront --/v1/*--> HTTP API --> Lambda (Go) --> DynamoDB (KMS key)
+#        |
+#        +--everything else--> private S3 bucket (the static site)
+#
+# One stack, one command to build it, one to tear it down. The CI role and
+# the role CloudFormation uses live in infra/bootstrap.yaml (deployed once).
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Recovery Quiz - static site on CloudFront, Go API on Lambda, sessions in DynamoDB
+
+Parameters:
+  AlarmEmail:
+    Type: String
+    # No default on purpose: the address is not committed to a public repo.
+    Description: Where alarm emails go (you must confirm the SNS subscription once)
+    AllowedPattern: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+    ConstraintDescription: must be an email address
+  DomainName:
+    Type: String
+    Default: quiz.mickovski.com
+    Description: Public host name served by CloudFront (used only when CertificateArn is set)
+  CertificateArn:
+    Type: String
+    Default: ""
+    # CloudFront only accepts certificates from us-east-1, whatever region the stack is in.
+    Description: ACM certificate ARN in us-east-1 for DomainName. Leave empty to use the default *.cloudfront.net domain only.
+    AllowedPattern: "^$|^arn:aws:acm:us-east-1:\\d{12}:certificate/[A-Za-z0-9-]+$"
+    ConstraintDescription: must be empty or an ACM certificate ARN in us-east-1
+
+Conditions:
+  # Aliases and the custom certificate may only be set together; one switch keeps them in step.
+  HasCertificate: !Not [!Equals [!Ref CertificateArn, ""]]
+
+Resources:
+  # ---------------------------------------------------------------- data ---
+
+  # Customer-managed key (not the AWS-owned default) so that access to the data
+  # is a decision we control and can audit in CloudTrail, and can revoke.
+  DataKey:
+    Type: AWS::KMS::Key
+    # A deleted key makes the table unreadable; keep it even if the stack goes.
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Description: Recovery Quiz - encrypts the sessions table
+      EnableKeyRotation: true # yearly automatic rotation, no downtime
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          # Without this statement nobody could ever administer the key (IAM
+          # policies only work on a key that delegates to IAM like this).
+          - Sid: AccountRootAdministers
+            Effect: Allow
+            Principal:
+              AWS: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:root
+            Action: kms:*
+            Resource: "*"
+          # AWS's documented policy for a customer-managed key used by
+          # DynamoDB: identities of THIS account may use the key, but only when
+          # the call comes through DynamoDB, never directly.
+          - Sid: AllowUseThroughDynamoDB
+            Effect: Allow
+            Principal:
+              AWS: "*"
+            Action:
+              - kms:Encrypt
+              - kms:Decrypt
+              - kms:ReEncrypt*
+              - kms:GenerateDataKey*
+              - kms:CreateGrant
+              - kms:DescribeKey
+            Resource: "*"
+            Condition:
+              StringEquals:
+                kms:CallerAccount: !Ref AWS::AccountId
+                kms:ViaService: !Sub dynamodb.${AWS::Region}.amazonaws.com
+          # DynamoDB itself needs to read the key's metadata to validate it.
+          - Sid: AllowDynamoDBToDescribeKey
+            Effect: Allow
+            Principal:
+              Service: dynamodb.amazonaws.com
+            Action:
+              - kms:Describe*
+              - kms:Get*
+              - kms:List*
+            Resource: "*"
+
+  # A readable name instead of a key id in the console and in policies.
+  DataKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: alias/recovery-quiz
+      TargetKeyId: !Ref DataKey
+
+  SessionsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain # session data survives an accidental stack delete
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST # no capacity to size; idle cost is zero
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      TimeToLiveSpecification: # sessions and idempotency keys expire by themselves
+        AttributeName: ttl
+        Enabled: true
+      PointInTimeRecoverySpecification: # restore to any second of the last 35 days
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !GetAtt DataKey.Arn
+      StreamSpecification: # for the later FHIR exporter; costs nothing until read
+        StreamViewType: NEW_IMAGE
+      DeletionProtectionEnabled: true # delete needs a deliberate extra step
+
+  # ------------------------------------------------------------------ API ---
+
+  # Explicit log group so retention is bounded (the automatic one keeps logs
+  # forever and is not owned by the stack).
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-api
+      RetentionInDays: 14
+
+  # Our own role instead of SAM's generated one, so the function gets exactly
+  # what it uses and nothing else (SAM's default adds a broad logs policy).
+  ApiFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: api
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # The store only reads an item, writes an item, and writes two
+              # items in one transaction (which needs ConditionCheckItem
+              # permission too). No scan, delete or table administration.
+              - Sid: SessionsTableData
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:ConditionCheckItem
+                Resource: !GetAtt SessionsTable.Arn
+              # A table encrypted with a customer-managed key can only be used
+              # by callers who may use that key, and only through DynamoDB.
+              - Sid: UseDataKeyThroughDynamoDB
+                Effect: Allow
+                Action:
+                  - kms:Decrypt
+                  - kms:Encrypt
+                  - kms:GenerateDataKey*
+                  - kms:DescribeKey
+                  - kms:ReEncrypt*
+                  - kms:CreateGrant
+                Resource: !GetAtt DataKey.Arn
+                Condition:
+                  StringEquals:
+                    kms:ViaService: !Sub dynamodb.${AWS::Region}.amazonaws.com
+              # Only this function's own log group (its ARN already ends in ":*").
+              - Sid: WriteOwnLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt ApiLogGroup.Arn
+              # X-Ray's write actions do not support resource-level limits.
+              - Sid: WriteTraces
+                Effect: Allow
+                Action:
+                  - xray:PutTraceSegments
+                  - xray:PutTelemetryRecords
+                Resource: "*"
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    # Build is done by backend/Makefile (target build-ApiFunction): the main
+    # package is cmd/api, a subpackage of the module, which SAM's built-in Go
+    # builder does not support.
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-api
+      CodeUri: ../backend
+      Handler: bootstrap # the binary name the custom runtime executes
+      Runtime: provided.al2023 # Go has no managed runtime any more; this is the supported way
+      Architectures: [arm64] # cheaper and faster than x86_64
+      MemorySize: 256 # enough for a small JSON API; more memory only buys CPU it does not need
+      Timeout: 10 # API Gateway gives up at 30 s anyway; a quiz call should take milliseconds
+      Role: !GetAtt ApiFunctionRole.Arn
+      Tracing: Active # X-Ray traces show where time goes (Lambda, DynamoDB)
+      LoggingConfig:
+        LogGroup: !Ref ApiLogGroup
+        LogFormat: JSON
+      # No reserved concurrency: a new account's concurrency cap can be as low
+      # as 10, and reserving any would fail the deploy. API throttling below is
+      # the abuse protection instead.
+      Environment:
+        Variables:
+          STORE: dynamodb
+          TABLE_NAME: !Ref SessionsTable
+      Events:
+        # One Lambda, internal router: the Go mux owns the routes, so adding
+        # an endpoint never needs an infrastructure change.
+        CatchAll:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: ANY
+
+  ApiAccessLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/apigateway/${AWS::StackName}-http-api
+      RetentionInDays: 14
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      # Abuse protection, far above the predicted load. It caps the cost of a
+      # flood and the pressure on DynamoDB.
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 50
+        ThrottlingBurstLimit: 100
+      AccessLogSettings:
+        DestinationArn: !GetAtt ApiAccessLogGroup.Arn
+        # Deliberately NOT logged: the request path, because it contains the
+        # session ID (the only credential for a session), and the client IP,
+        # which is personal data we have no need for. routeKey is the route
+        # pattern ("ANY /{proxy+}"), not the path.
+        Format: >-
+          {"requestId":"$context.requestId","routeKey":"$context.routeKey","status":"$context.status","responseLatency":"$context.responseLatency","integrationLatency":"$context.integrationLatency"}
+
+  # ----------------------------------------------------------------- site ---
+
+  WebBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain # CloudFormation cannot delete a non-empty bucket anyway; make it explicit
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration: # the bucket is never public; CloudFront reads it through OAC
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          # SSE-S3, not the CMK: these are public static assets, nothing secret
+          # to protect. The CMK is reserved for the data (the sessions table).
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      VersioningConfiguration: # a bad deploy can be rolled back by restoring versions
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-old-versions # versioning must not grow the bucket forever
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 30
+
+  WebBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          # Only THIS distribution may read objects: AWS:SourceArn pins the
+          # CloudFront service principal to one distribution, so no other
+          # CloudFront distribution (in any account) can use the bucket.
+          - Sid: AllowCloudFrontRead
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub ${WebBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}
+          # Refuse plain HTTP to the bucket.
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource:
+              - !GetAtt WebBucket.Arn
+              - !Sub ${WebBucket.Arn}/*
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  # OAC (Origin Access Control) signs CloudFront's requests to S3 with SigV4.
+  # It replaces the legacy OAI and supports encrypted buckets and all regions.
+  WebOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub ${AWS::StackName}-web
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # Viewer-request function for single-page-app routing: a deep link such as
+  # /quiz/3 has no file in S3, so any path without a file extension is served
+  # as /index.html and the app's router takes over.
+  # Why a function and not custom error responses (403/404 -> index.html):
+  # those apply to the whole distribution, so a real 404 from the API would
+  # also come back as HTML with status 200. The function only touches the
+  # default (site) behavior; /v1/* never goes through it.
+  SpaRewriteFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub ${AWS::StackName}-spa-rewrite
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Serve /index.html for paths that are not files
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var request = event.request;
+          var lastSegment = request.uri.split('/').pop();
+          // "app.3f9a.js", "favicon.ico": a file, leave it. Anything else is an app route.
+          if (lastSegment.indexOf('.') === -1) {
+            request.uri = '/index.html';
+          }
+          return request;
+        }
+
+  # Security headers added by CloudFront to every response, so they hold no
+  # matter which origin answered. Override: true makes them win over an origin's.
+  SecurityHeadersPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub ${AWS::StackName}-security-headers
+        SecurityHeadersConfig:
+          StrictTransportSecurity: # browsers refuse plain HTTP for 2 years
+            AccessControlMaxAgeSec: 63072000
+            IncludeSubdomains: true
+            Override: true
+          ContentTypeOptions: # no MIME sniffing
+            Override: true
+          FrameOptions: # nobody may frame the site (clickjacking)
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: strict-origin-when-cross-origin
+            Override: true
+          # Everything from our own origin only: the app is one bundle plus
+          # one API on the same host (/v1/*), so nothing external is needed.
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: >-
+              default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+            Override: true
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub ${AWS::StackName} site and API
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        PriceClass: PriceClass_100 # Europe and North America edges only: cheapest, fine for this audience
+        Aliases: !If [HasCertificate, [!Ref DomainName], !Ref "AWS::NoValue"]
+        ViewerCertificate: !If
+          - HasCertificate
+          - AcmCertificateArn: !Ref CertificateArn
+            SslSupportMethod: sni-only # no dedicated-IP fee
+            MinimumProtocolVersion: TLSv1.2_2021
+          # CloudFront's own domain: AWS fixes the minimum protocol for it, so
+          # TLSv1.2_2021 can only be enforced once a custom certificate is set.
+          - CloudFrontDefaultCertificate: true
+        Origins:
+          - Id: web
+            DomainName: !GetAtt WebBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt WebOriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: "" # required empty when OAC is used
+          - Id: api
+            DomainName: !Sub ${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+        # Default: the static site. CachingOptimized is AWS's managed policy
+        # (compression, long TTL); deploys invalidate the cache.
+        DefaultCacheBehavior:
+          TargetOriginId: web
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
+          ResponseHeadersPolicyId: !Ref SecurityHeadersPolicy
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt SpaRewriteFunction.FunctionMetadata.FunctionARN
+        CacheBehaviors:
+          # The API: never cached (every answer is per-session), all methods,
+          # and everything the client sent is forwarded except Host (API
+          # Gateway rejects a Host that is not its own).
+          - PathPattern: /v1/*
+            TargetOriginId: api
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # Managed-CachingDisabled
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # Managed-AllViewerExceptHostHeader
+            ResponseHeadersPolicyId: !Ref SecurityHeadersPolicy
+          # /healthz is reachable through the same API origin so the smoke test
+          # can check the Lambda through the public host.
+          - PathPattern: /healthz
+            TargetOriginId: api
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # Managed-CachingDisabled
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # Managed-AllViewerExceptHostHeader
+            ResponseHeadersPolicyId: !Ref SecurityHeadersPolicy
+
+  # --------------------------------------------------------------- alarms ---
+
+  # Not encrypted with a KMS key: CloudWatch alarms cannot publish to a topic
+  # that uses the AWS-managed key, and the messages hold no personal data.
+  AlarmTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlarmEmail
+
+  # Any server error from the API in 5 minutes. A healthy quiz returns none.
+  Api5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The API answered with a 5xx
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref HttpApi
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching # no traffic is not an error
+      AlarmActions: [!Ref AlarmTopic]
+
+  # The function crashed or timed out (before API Gateway could turn it into a 5xx metric).
+  LambdaErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The API function reported errors
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ApiFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlarmTopic]
+
+  # Requests were refused because the account's concurrency ran out.
+  LambdaThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The API function was throttled
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ApiFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlarmTopic]
+
+Outputs:
+  DistributionDomainName:
+    Description: Point the DNS CNAME at this
+    Value: !GetAtt Distribution.DomainName
+  DistributionId:
+    Description: Used by CI to invalidate the cache
+    Value: !Ref Distribution
+  WebBucketName:
+    Description: Where CI uploads the site
+    Value: !Ref WebBucket
+  ApiEndpoint:
+    Description: The HTTP API's own URL (the public path is through CloudFront)
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  TableName:
+    Value: !Ref SessionsTable

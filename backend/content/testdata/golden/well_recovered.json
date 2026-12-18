@@ -1,0 +1,163 @@
+{
+  "asked": [
+    "sleep_duration",
+    "training_vs_usual",
+    "wellbeing_energy",
+    "stress_level",
+    "sleep_rested",
+    "sleep_regularity",
+    "training_ready",
+    "training_progression",
+    "wellbeing_enjoyment",
+    "wellbeing_connected",
+    "stress_unwind",
+    "stress_support"
+  ],
+  "result": {
+    "questionnaireUrl": "https://quiz.mickovski.com/fhir/Questionnaire/recovery",
+    "questionnaireVersion": "1.0.0",
+    "scoringVersion": "1.0.0",
+    "overall": 100,
+    "band": "Well recovered",
+    "domains": [
+      {
+        "domain": "sleep",
+        "score": 100
+      },
+      {
+        "domain": "training",
+        "score": 100
+      },
+      {
+        "domain": "wellbeing",
+        "score": 100
+      },
+      {
+        "domain": "stress",
+        "score": 100
+      }
+    ],
+    "suggestions": [
+      {
+        "ruleId": "sleep_maintain",
+        "domain": "sleep",
+        "text": "Your sleep answers look steady. Keeping your current routine is the best way to protect it.",
+        "triggeredBy": [
+          {
+            "linkId": "sleep_duration",
+            "questionText": "On most nights, about how long do you sleep?",
+            "answerDisplay": "7 to 9 hours"
+          },
+          {
+            "linkId": "sleep_rested",
+            "questionText": "How rested do you usually feel when you wake up?",
+            "answerDisplay": "Fully"
+          },
+          {
+            "linkId": "sleep_regularity",
+            "questionText": "How much do your bedtime and wake-up time vary from day to day, weekends included?",
+            "answerDisplay": "Within about an hour"
+          }
+        ],
+        "evidence": []
+      },
+      {
+        "ruleId": "training_maintain",
+        "domain": "training",
+        "text": "Your training load sounds balanced. Keeping changes gradual will help it stay that way.",
+        "triggeredBy": [
+          {
+            "linkId": "training_vs_usual",
+            "questionText": "Compared with your usual, how hard was your training this week?",
+            "answerDisplay": "Easier"
+          },
+          {
+            "linkId": "training_ready",
+            "questionText": "How ready do you feel at the start of your training sessions?",
+            "answerDisplay": "Fully"
+          },
+          {
+            "linkId": "training_progression",
+            "questionText": "When you increase your training, how do you usually do it?",
+            "answerDisplay": "Gradually, week by week"
+          }
+        ],
+        "evidence": []
+      }
+    ],
+    "breakdown": [
+      {
+        "linkId": "sleep_duration",
+        "domain": "sleep",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "training_vs_usual",
+        "domain": "training",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "wellbeing_energy",
+        "domain": "wellbeing",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "stress_level",
+        "domain": "stress",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "sleep_rested",
+        "domain": "sleep",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "sleep_regularity",
+        "domain": "sleep",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "training_ready",
+        "domain": "training",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "training_progression",
+        "domain": "training",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "wellbeing_enjoyment",
+        "domain": "wellbeing",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "wellbeing_connected",
+        "domain": "wellbeing",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "stress_unwind",
+        "domain": "stress",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "stress_support",
+        "domain": "stress",
+        "points": 4,
+        "maxPoints": 4
+      }
+    ]
+  }
+}

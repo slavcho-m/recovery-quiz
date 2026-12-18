@@ -1,0 +1,711 @@
+{
+  "version": "1.0.0",
+  "questionnaire": {
+    "url": "https://quiz.mickovski.com/fhir/Questionnaire/recovery",
+    "version": "1.0.0"
+  },
+  "weights": {
+    "sleep": 1,
+    "training": 1,
+    "wellbeing": 1,
+    "stress": 1
+  },
+  "bands": [
+    {
+      "min": 80,
+      "label": "Well recovered"
+    },
+    {
+      "min": 60,
+      "label": "Mostly recovered"
+    },
+    {
+      "min": 40,
+      "label": "Under-recovered"
+    },
+    {
+      "min": 0,
+      "label": "Recovery needs attention"
+    }
+  ],
+  "rules": [
+    {
+      "id": "sleep_short",
+      "domain": "sleep",
+      "priority": 3,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "sleep_duration",
+          "operator": "=",
+          "answerCode": "under_6"
+        },
+        {
+          "question": "sleep_duration",
+          "operator": "=",
+          "answerCode": "6_to_7"
+        }
+      ],
+      "text": "You reported under 7 hours. Adults are generally advised to aim for 7 hours or more on a regular basis. Going to bed a little earlier is often the easiest place to start.",
+      "evidence": [
+        "E S12"
+      ]
+    },
+    {
+      "id": "sleep_onset",
+      "domain": "sleep",
+      "priority": 2,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "sleep_onset",
+          "operator": "=",
+          "answerCode": "often"
+        },
+        {
+          "question": "sleep_onset",
+          "operator": "=",
+          "answerCode": "most_nights"
+        }
+      ],
+      "text": "Falling asleep takes you a while on many nights. A regular wind-down routine and a consistent bedtime are common habits that help.",
+      "evidence": [
+        "E S2"
+      ]
+    },
+    {
+      "id": "sleep_late_bedtime",
+      "domain": "sleep",
+      "priority": 2,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "sleep_late_bedtime",
+          "operator": "=",
+          "answerCode": "often"
+        },
+        {
+          "question": "sleep_late_bedtime",
+          "operator": "=",
+          "answerCode": "most_nights"
+        }
+      ],
+      "text": "You often go to bed later than you meant to. Setting a fixed \"start winding down\" time in the evening is a simple habit many people find useful.",
+      "evidence": [
+        "E S12",
+        "B S12"
+      ]
+    },
+    {
+      "id": "sleep_unrested",
+      "domain": "sleep",
+      "priority": 2,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "sleep_rested",
+          "operator": "=",
+          "answerCode": "not_at_all"
+        },
+        {
+          "question": "sleep_rested",
+          "operator": "=",
+          "answerCode": "slightly"
+        }
+      ],
+      "text": "You often wake up feeling unrested. Regular sleep times and a calm, dark bedroom are common first steps.",
+      "evidence": [
+        "E S5"
+      ]
+    },
+    {
+      "id": "sleep_caffeine",
+      "domain": "sleep",
+      "priority": 2,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "sleep_caffeine",
+          "operator": "=",
+          "answerCode": "6_to_9_hours"
+        },
+        {
+          "question": "sleep_caffeine",
+          "operator": "=",
+          "answerCode": "under_6_hours"
+        }
+      ],
+      "text": "Caffeine later in the day can cut into sleep without you noticing. Consider having your last caffeinated drink earlier in the day.",
+      "evidence": [
+        "B S1"
+      ]
+    },
+    {
+      "id": "sleep_alcohol",
+      "domain": "sleep",
+      "priority": 2,
+      "when": [
+        {
+          "question": "sleep_alcohol",
+          "operator": "=",
+          "answerCode": "often_late"
+        }
+      ],
+      "text": "Alcohol in the evening can disturb sleep later in the night, even if it helps you drop off. If you drink, earlier in the evening is usually kinder to sleep.",
+      "evidence": [
+        "B S2"
+      ]
+    },
+    {
+      "id": "sleep_screens",
+      "domain": "sleep",
+      "priority": 1,
+      "when": [
+        {
+          "question": "sleep_screens",
+          "operator": "=",
+          "answerCode": "most_nights"
+        }
+      ],
+      "text": "Phones in bed can push bedtime later. Some people find it helps to leave the phone out of reach once they get into bed.",
+      "evidence": [
+        "B S5",
+        "B S6"
+      ]
+    },
+    {
+      "id": "sleep_regularity",
+      "domain": "sleep",
+      "priority": 2,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "sleep_regularity",
+          "operator": "=",
+          "answerCode": "1_to_2h"
+        },
+        {
+          "question": "sleep_regularity",
+          "operator": "=",
+          "answerCode": "over_2h"
+        }
+      ],
+      "text": "Your sleep times vary from day to day. Keeping a similar bedtime and wake-up time, weekends included, is a widely recommended habit.",
+      "evidence": [
+        "B S12"
+      ]
+    },
+    {
+      "id": "sleep_night_waking",
+      "domain": "sleep",
+      "priority": 2,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "sleep_night_waking",
+          "operator": "=",
+          "answerCode": "often"
+        },
+        {
+          "question": "sleep_night_waking",
+          "operator": "=",
+          "answerCode": "most_nights"
+        }
+      ],
+      "text": "Waking in the night is frequent for you. A cool, dark, quiet bedroom and a regular routine are common habits that help.",
+      "evidence": [
+        "E S2"
+      ]
+    },
+    {
+      "id": "training_spike",
+      "domain": "training",
+      "priority": 3,
+      "when": [
+        {
+          "question": "training_vs_usual",
+          "operator": "=",
+          "answerCode": "much_harder"
+        }
+      ],
+      "text": "This week was much harder than usual. Many programmes raise training gradually rather than in sudden jumps, so consider easing back towards your usual level.",
+      "evidence": [
+        "E S10",
+        "E S16"
+      ]
+    },
+    {
+      "id": "training_no_rest",
+      "domain": "training",
+      "priority": 3,
+      "when": [
+        {
+          "question": "training_rest_days",
+          "operator": "=",
+          "answerCode": "none"
+        }
+      ],
+      "text": "You had no full rest days this week. Most training plans build in regular rest, so consider planning at least one easier day.",
+      "evidence": [
+        "E S18",
+        "A 1.5"
+      ]
+    },
+    {
+      "id": "training_lighter_week",
+      "domain": "training",
+      "priority": 2,
+      "when": [
+        {
+          "question": "training_lighter_week",
+          "operator": "=",
+          "answerCode": "no"
+        }
+      ],
+      "text": "Many coaches plan a lighter week every few weeks. It may be worth building one into your plan.",
+      "evidence": [
+        "E S18",
+        "E S19"
+      ]
+    },
+    {
+      "id": "training_overlap",
+      "domain": "training",
+      "priority": 2,
+      "when": [
+        {
+          "question": "training_overlap",
+          "operator": "=",
+          "answerCode": "both"
+        }
+      ],
+      "text": "A harder week combined with less sleep and more stress adds up. Consider keeping the next few sessions lighter.",
+      "evidence": [
+        "E S21"
+      ]
+    },
+    {
+      "id": "training_sore",
+      "domain": "training",
+      "priority": 2,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "training_soreness",
+          "operator": "=",
+          "answerCode": "quite_a_lot"
+        },
+        {
+          "question": "training_soreness",
+          "operator": "=",
+          "answerCode": "very"
+        }
+      ],
+      "text": "You're quite sore at the moment. A lighter or more relaxed session while it settles is a common approach.",
+      "evidence": [
+        "E S5",
+        "E S21"
+      ]
+    },
+    {
+      "id": "training_sore_lasting",
+      "domain": "training",
+      "priority": 2,
+      "when": [
+        {
+          "question": "training_soreness_lasting",
+          "operator": "=",
+          "answerCode": "much_longer"
+        }
+      ],
+      "text": "Soreness has been lingering. Giving yourself extra easy days before the next hard session is a common approach.",
+      "evidence": [
+        "E S5"
+      ]
+    },
+    {
+      "id": "training_not_ready",
+      "domain": "training",
+      "priority": 2,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "training_ready",
+          "operator": "=",
+          "answerCode": "not_at_all"
+        },
+        {
+          "question": "training_ready",
+          "operator": "=",
+          "answerCode": "slightly"
+        }
+      ],
+      "text": "You often start sessions not feeling ready. Easier days between hard ones can help you arrive fresher.",
+      "evidence": [
+        "E S7",
+        "E S21"
+      ]
+    },
+    {
+      "id": "training_fuel",
+      "domain": "training",
+      "priority": 1,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "training_fuel",
+          "operator": "=",
+          "answerCode": "sometimes"
+        },
+        {
+          "question": "training_fuel",
+          "operator": "=",
+          "answerCode": "rarely"
+        }
+      ],
+      "text": "Regular meals and drinking through the day, including around training, support recovery.",
+      "evidence": [
+        "E S22-S24"
+      ]
+    },
+    {
+      "id": "training_jumps",
+      "domain": "training",
+      "priority": 2,
+      "when": [
+        {
+          "question": "training_progression",
+          "operator": "=",
+          "answerCode": "big_jumps"
+        }
+      ],
+      "text": "Big jumps in training are hard to recover from. Raising load gradually from week to week is the usual advice.",
+      "evidence": [
+        "E S10",
+        "E S16"
+      ]
+    },
+    {
+      "id": "wellbeing_low_energy",
+      "domain": "wellbeing",
+      "priority": 3,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "wellbeing_energy",
+          "operator": "=",
+          "answerCode": "very_low"
+        },
+        {
+          "question": "wellbeing_energy",
+          "operator": "=",
+          "answerCode": "low"
+        }
+      ],
+      "text": "Your energy has been low lately. Easier training days and extra rest are common ways to give yourself room to recover.",
+      "evidence": [
+        "E S21"
+      ]
+    },
+    {
+      "id": "wellbeing_motivation",
+      "domain": "wellbeing",
+      "priority": 2,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "wellbeing_motivation",
+          "operator": "=",
+          "answerCode": "lower"
+        },
+        {
+          "question": "wellbeing_motivation",
+          "operator": "=",
+          "answerCode": "much_lower"
+        }
+      ],
+      "text": "Lower motivation can be a sign you need a lighter spell. Varying your sessions or taking an easier week can help.",
+      "evidence": [
+        "E S21"
+      ]
+    },
+    {
+      "id": "wellbeing_focus",
+      "domain": "wellbeing",
+      "priority": 2,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "wellbeing_focus",
+          "operator": "=",
+          "answerCode": "very_poorly"
+        },
+        {
+          "question": "wellbeing_focus",
+          "operator": "=",
+          "answerCode": "poorly"
+        }
+      ],
+      "text": "Focus has been hard lately. Regular breaks and a steady sleep routine are habits many people find helpful.",
+      "evidence": [
+        "A 1.4"
+      ]
+    },
+    {
+      "id": "wellbeing_enjoyment",
+      "domain": "wellbeing",
+      "priority": 2,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "wellbeing_enjoyment",
+          "operator": "=",
+          "answerCode": "not_at_all"
+        },
+        {
+          "question": "wellbeing_enjoyment",
+          "operator": "=",
+          "answerCode": "a_little"
+        }
+      ],
+      "text": "Training feels less enjoyable at the moment. Trying a different session or activity for a while can bring some freshness back.",
+      "evidence": [
+        "E S21"
+      ]
+    },
+    {
+      "id": "wellbeing_outside",
+      "domain": "wellbeing",
+      "priority": 1,
+      "when": [
+        {
+          "question": "wellbeing_outside",
+          "operator": "=",
+          "answerCode": "rarely"
+        }
+      ],
+      "text": "Making time for things you enjoy outside training is a simple way to recharge.",
+      "evidence": [
+        "E S20"
+      ]
+    },
+    {
+      "id": "wellbeing_mood",
+      "domain": "wellbeing",
+      "priority": 2,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "wellbeing_mood",
+          "operator": "=",
+          "answerCode": "very_low"
+        },
+        {
+          "question": "wellbeing_mood",
+          "operator": "=",
+          "answerCode": "low"
+        }
+      ],
+      "text": "Your mood has been low lately. Time for things you enjoy and with people you trust are common habits that help. If low mood persists, talking to someone you trust or a professional can help.",
+      "evidence": [
+        "E S21"
+      ]
+    },
+    {
+      "id": "wellbeing_tired",
+      "domain": "wellbeing",
+      "priority": 2,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "wellbeing_daytime_tired",
+          "operator": "=",
+          "answerCode": "often"
+        },
+        {
+          "question": "wellbeing_daytime_tired",
+          "operator": "=",
+          "answerCode": "most_days"
+        }
+      ],
+      "text": "Feeling drained during the day is common when sleep or recovery is short. Protecting your sleep is a good place to start.",
+      "evidence": [
+        "E S13"
+      ]
+    },
+    {
+      "id": "wellbeing_connected",
+      "domain": "wellbeing",
+      "priority": 1,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "wellbeing_connected",
+          "operator": "=",
+          "answerCode": "not_at_all"
+        },
+        {
+          "question": "wellbeing_connected",
+          "operator": "=",
+          "answerCode": "a_little"
+        }
+      ],
+      "text": "Time with friends, family or teammates is a simple way to recharge.",
+      "evidence": [
+        "E S20"
+      ]
+    },
+    {
+      "id": "stress_high",
+      "domain": "stress",
+      "priority": 3,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "stress_level",
+          "operator": "=",
+          "answerCode": "quite_a_lot"
+        },
+        {
+          "question": "stress_level",
+          "operator": "=",
+          "answerCode": "very"
+        }
+      ],
+      "text": "Your stress rating was high this week. Making time for something you find relaxing, or talking with someone you trust, are common habits that help.",
+      "evidence": [
+        "E S20"
+      ]
+    },
+    {
+      "id": "stress_on_top",
+      "domain": "stress",
+      "priority": 2,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "stress_on_top",
+          "operator": "=",
+          "answerCode": "rarely"
+        },
+        {
+          "question": "stress_on_top",
+          "operator": "=",
+          "answerCode": "hardly_ever"
+        }
+      ],
+      "text": "It's been hard to feel on top of things. Breaking tasks into smaller steps and planning a few easier days are common ways to ease the load.",
+      "evidence": [
+        "E S3"
+      ]
+    },
+    {
+      "id": "stress_switch_off",
+      "domain": "stress",
+      "priority": 2,
+      "behavior": "any",
+      "when": [
+        {
+          "question": "stress_switch_off",
+          "operator": "=",
+          "answerCode": "rarely"
+        },
+        {
+          "question": "stress_switch_off",
+          "operator": "=",
+          "answerCode": "hardly_ever"
+        }
+      ],
+      "text": "Switching off is hard for you at the moment. A short wind-down routine in the evening is a habit many people find useful.",
+      "evidence": [
+        "E S20"
+      ]
+    },
+    {
+      "id": "stress_unwind",
+      "domain": "stress",
+      "priority": 2,
+      "when": [
+        {
+          "question": "stress_unwind",
+          "operator": "=",
+          "answerCode": "rarely"
+        }
+      ],
+      "text": "You rarely get time to unwind. Even a short daily slot for something relaxing is a common habit that helps.",
+      "evidence": [
+        "E S20"
+      ]
+    },
+    {
+      "id": "stress_training_adjust",
+      "domain": "stress",
+      "priority": 2,
+      "when": [
+        {
+          "question": "stress_training_adjust",
+          "operator": "=",
+          "answerCode": "rarely"
+        }
+      ],
+      "text": "On high-stress days, an easier session can help keep your overall load manageable.",
+      "evidence": [
+        "E S20"
+      ]
+    },
+    {
+      "id": "stress_support",
+      "domain": "stress",
+      "priority": 1,
+      "when": [
+        {
+          "question": "stress_support",
+          "operator": "=",
+          "answerCode": "not_really"
+        }
+      ],
+      "text": "Having someone to talk to when things are busy helps many people. Reaching out to a friend, family member or teammate is a good start.",
+      "evidence": [
+        "E S20"
+      ]
+    },
+    {
+      "id": "stress_breaks",
+      "domain": "stress",
+      "priority": 1,
+      "when": [
+        {
+          "question": "stress_breaks",
+          "operator": "=",
+          "answerCode": "rarely"
+        }
+      ],
+      "text": "Short breaks during busy days are a simple way to let stress settle.",
+      "evidence": [
+        "E S20"
+      ]
+    }
+  ],
+  "maintainRules": [
+    {
+      "id": "sleep_maintain",
+      "domain": "sleep",
+      "text": "Your sleep answers look steady. Keeping your current routine is the best way to protect it."
+    },
+    {
+      "id": "training_maintain",
+      "domain": "training",
+      "text": "Your training load sounds balanced. Keeping changes gradual will help it stay that way."
+    },
+    {
+      "id": "wellbeing_maintain",
+      "domain": "wellbeing",
+      "text": "Your energy and motivation look good. Keep doing what's working."
+    },
+    {
+      "id": "stress_maintain",
+      "domain": "stress",
+      "text": "Your stress levels sound manageable. Keep protecting the habits that help you unwind."
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-.PHONY: test lint fuzz validate
+.PHONY: test lint fuzz validate validate-fixtures
 
 # All targets run from backend/, where the Go module lives.
 BACKEND := backend
@@ -14,8 +14,14 @@ lint:
 fuzz:
 	cd $(BACKEND) && go test -run '^$$' -fuzz FuzzApply -fuzztime 20s ./internal/questionnaire/
 
-# validate checks the fixture questionnaire and scoring config with the CLI.
+# validate checks the real questionnaire and scoring files with the CLI.
 validate:
+	cd $(BACKEND) && go run ./cmd/validate \
+		-questionnaire content/questionnaire.v1.json \
+		-scoring content/scoring.v1.json
+
+# validate-fixtures checks the synthetic fixtures the tests run on.
+validate-fixtures:
 	cd $(BACKEND) && go run ./cmd/validate \
 		-questionnaire internal/questionnaire/testdata/fixture.questionnaire.json \
 		-scoring internal/scoring/testdata/fixture.scoring.json

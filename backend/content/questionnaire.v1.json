@@ -1,0 +1,1496 @@
+{
+  "resourceType": "Questionnaire",
+  "url": "https://quiz.mickovski.com/fhir/Questionnaire/recovery",
+  "version": "1.0.0",
+  "name": "RecoveryQuiz",
+  "title": "Recovery Quiz",
+  "status": "active",
+  "domains": [
+    "sleep",
+    "training",
+    "wellbeing",
+    "stress"
+  ],
+  "followUps": {
+    "perDomain": 2
+  },
+  "pathBounds": {
+    "min": 12,
+    "max": 12
+  },
+  "item": [
+    {
+      "linkId": "sleep_duration",
+      "text": "On most nights, about how long do you sleep?",
+      "type": "choice",
+      "domain": "sleep",
+      "role": "base",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "under_6",
+          "display": "Under 6 hours",
+          "ordinalValue": 0
+        },
+        {
+          "code": "6_to_7",
+          "display": "6 to 7 hours",
+          "ordinalValue": 2
+        },
+        {
+          "code": "7_to_9",
+          "display": "7 to 9 hours",
+          "ordinalValue": 4
+        },
+        {
+          "code": "over_9",
+          "display": "More than 9 hours",
+          "ordinalValue": 3
+        }
+      ]
+    },
+    {
+      "linkId": "training_vs_usual",
+      "text": "Compared with your usual, how hard was your training this week?",
+      "type": "choice",
+      "domain": "training",
+      "role": "base",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "easier",
+          "display": "Easier",
+          "ordinalValue": 4
+        },
+        {
+          "code": "about_the_same",
+          "display": "About the same",
+          "ordinalValue": 4
+        },
+        {
+          "code": "somewhat_harder",
+          "display": "Somewhat harder",
+          "ordinalValue": 2
+        },
+        {
+          "code": "much_harder",
+          "display": "Much harder",
+          "ordinalValue": 0
+        }
+      ]
+    },
+    {
+      "linkId": "wellbeing_energy",
+      "text": "Over the last two weeks, how have your energy and general wellbeing been?",
+      "type": "choice",
+      "domain": "wellbeing",
+      "role": "base",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "very_low",
+          "display": "Very low",
+          "ordinalValue": 0
+        },
+        {
+          "code": "low",
+          "display": "Low",
+          "ordinalValue": 1
+        },
+        {
+          "code": "okay",
+          "display": "Okay",
+          "ordinalValue": 2
+        },
+        {
+          "code": "good",
+          "display": "Good",
+          "ordinalValue": 3
+        },
+        {
+          "code": "very_good",
+          "display": "Very good",
+          "ordinalValue": 4
+        }
+      ]
+    },
+    {
+      "linkId": "stress_level",
+      "text": "How stressed have you felt this week overall?",
+      "type": "choice",
+      "domain": "stress",
+      "role": "base",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "not_at_all",
+          "display": "Not at all",
+          "ordinalValue": 4
+        },
+        {
+          "code": "a_little",
+          "display": "A little",
+          "ordinalValue": 3
+        },
+        {
+          "code": "moderately",
+          "display": "Moderately",
+          "ordinalValue": 2
+        },
+        {
+          "code": "quite_a_lot",
+          "display": "Quite a lot",
+          "ordinalValue": 1
+        },
+        {
+          "code": "very",
+          "display": "Very",
+          "ordinalValue": 0
+        }
+      ]
+    },
+    {
+      "linkId": "sleep_onset",
+      "text": "How often does it take you more than about half an hour to fall asleep?",
+      "type": "choice",
+      "domain": "sleep",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "never",
+          "display": "Never",
+          "ordinalValue": 4
+        },
+        {
+          "code": "rarely",
+          "display": "Rarely",
+          "ordinalValue": 3
+        },
+        {
+          "code": "sometimes",
+          "display": "Sometimes",
+          "ordinalValue": 2
+        },
+        {
+          "code": "often",
+          "display": "Often",
+          "ordinalValue": 1
+        },
+        {
+          "code": "most_nights",
+          "display": "Most nights",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_duration",
+          "operator": "=",
+          "answerCode": "under_6"
+        }
+      ]
+    },
+    {
+      "linkId": "sleep_late_bedtime",
+      "text": "How often do you go to bed later than you meant to?",
+      "type": "choice",
+      "domain": "sleep",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "never",
+          "display": "Never",
+          "ordinalValue": 4
+        },
+        {
+          "code": "rarely",
+          "display": "Rarely",
+          "ordinalValue": 3
+        },
+        {
+          "code": "sometimes",
+          "display": "Sometimes",
+          "ordinalValue": 2
+        },
+        {
+          "code": "often",
+          "display": "Often",
+          "ordinalValue": 1
+        },
+        {
+          "code": "most_nights",
+          "display": "Most nights",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_duration",
+          "operator": "=",
+          "answerCode": "6_to_7"
+        }
+      ]
+    },
+    {
+      "linkId": "sleep_rested",
+      "text": "How rested do you usually feel when you wake up?",
+      "type": "choice",
+      "domain": "sleep",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "not_at_all",
+          "display": "Not at all",
+          "ordinalValue": 0
+        },
+        {
+          "code": "slightly",
+          "display": "Slightly",
+          "ordinalValue": 1
+        },
+        {
+          "code": "moderately",
+          "display": "Moderately",
+          "ordinalValue": 2
+        },
+        {
+          "code": "mostly",
+          "display": "Mostly",
+          "ordinalValue": 3
+        },
+        {
+          "code": "fully",
+          "display": "Fully",
+          "ordinalValue": 4
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_duration",
+          "operator": "=",
+          "answerCode": "7_to_9"
+        },
+        {
+          "question": "sleep_duration",
+          "operator": "=",
+          "answerCode": "over_9"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "sleep_caffeine",
+      "text": "How long before bed is your last caffeinated drink (coffee, tea, energy drinks)?",
+      "type": "choice",
+      "domain": "sleep",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "no_caffeine",
+          "display": "I don't have caffeine",
+          "ordinalValue": 4
+        },
+        {
+          "code": "9_plus_hours",
+          "display": "9 hours or more",
+          "ordinalValue": 4
+        },
+        {
+          "code": "6_to_9_hours",
+          "display": "About 6 to 9 hours",
+          "ordinalValue": 2
+        },
+        {
+          "code": "under_6_hours",
+          "display": "Less than 6 hours",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_onset",
+          "operator": "=",
+          "answerCode": "often"
+        },
+        {
+          "question": "sleep_onset",
+          "operator": "=",
+          "answerCode": "most_nights"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "sleep_alcohol",
+      "text": "Do you drink alcohol in the evening, close to bedtime?",
+      "type": "choice",
+      "domain": "sleep",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "rarely_or_never",
+          "display": "Rarely or never",
+          "ordinalValue": 4
+        },
+        {
+          "code": "sometimes_earlier",
+          "display": "Sometimes, earlier in the evening",
+          "ordinalValue": 2
+        },
+        {
+          "code": "often_late",
+          "display": "Often, shortly before bed",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_onset",
+          "operator": "=",
+          "answerCode": "never"
+        },
+        {
+          "question": "sleep_onset",
+          "operator": "=",
+          "answerCode": "rarely"
+        },
+        {
+          "question": "sleep_onset",
+          "operator": "=",
+          "answerCode": "sometimes"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "sleep_screens",
+      "text": "How often do you use your phone or another screen in bed before you fall asleep?",
+      "type": "choice",
+      "domain": "sleep",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "rarely",
+          "display": "Rarely",
+          "ordinalValue": 4
+        },
+        {
+          "code": "sometimes",
+          "display": "Sometimes",
+          "ordinalValue": 2
+        },
+        {
+          "code": "most_nights",
+          "display": "Most nights",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_late_bedtime",
+          "operator": "=",
+          "answerCode": "often"
+        },
+        {
+          "question": "sleep_late_bedtime",
+          "operator": "=",
+          "answerCode": "most_nights"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "sleep_regularity",
+      "text": "How much do your bedtime and wake-up time vary from day to day, weekends included?",
+      "type": "choice",
+      "domain": "sleep",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "within_1h",
+          "display": "Within about an hour",
+          "ordinalValue": 4
+        },
+        {
+          "code": "1_to_2h",
+          "display": "1 to 2 hours",
+          "ordinalValue": 2
+        },
+        {
+          "code": "over_2h",
+          "display": "More than 2 hours",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_late_bedtime",
+          "operator": "=",
+          "answerCode": "never"
+        },
+        {
+          "question": "sleep_late_bedtime",
+          "operator": "=",
+          "answerCode": "rarely"
+        },
+        {
+          "question": "sleep_late_bedtime",
+          "operator": "=",
+          "answerCode": "sometimes"
+        },
+        {
+          "question": "sleep_rested",
+          "operator": "=",
+          "answerCode": "moderately"
+        },
+        {
+          "question": "sleep_rested",
+          "operator": "=",
+          "answerCode": "mostly"
+        },
+        {
+          "question": "sleep_rested",
+          "operator": "=",
+          "answerCode": "fully"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "sleep_night_waking",
+      "text": "How often do you wake during the night and find it hard to get back to sleep?",
+      "type": "choice",
+      "domain": "sleep",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "never",
+          "display": "Never",
+          "ordinalValue": 4
+        },
+        {
+          "code": "rarely",
+          "display": "Rarely",
+          "ordinalValue": 3
+        },
+        {
+          "code": "sometimes",
+          "display": "Sometimes",
+          "ordinalValue": 2
+        },
+        {
+          "code": "often",
+          "display": "Often",
+          "ordinalValue": 1
+        },
+        {
+          "code": "most_nights",
+          "display": "Most nights",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "sleep_rested",
+          "operator": "=",
+          "answerCode": "not_at_all"
+        },
+        {
+          "question": "sleep_rested",
+          "operator": "=",
+          "answerCode": "slightly"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "training_rest_days",
+      "text": "In the last 7 days, how many full rest days did you have?",
+      "type": "choice",
+      "domain": "training",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "two_or_more",
+          "display": "2 or more",
+          "ordinalValue": 4
+        },
+        {
+          "code": "one",
+          "display": "1",
+          "ordinalValue": 2
+        },
+        {
+          "code": "none",
+          "display": "None",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_vs_usual",
+          "operator": "=",
+          "answerCode": "much_harder"
+        }
+      ]
+    },
+    {
+      "linkId": "training_soreness",
+      "text": "How sore or stiff do your muscles feel right now?",
+      "type": "choice",
+      "domain": "training",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "not_at_all",
+          "display": "Not at all",
+          "ordinalValue": 4
+        },
+        {
+          "code": "a_little",
+          "display": "A little",
+          "ordinalValue": 3
+        },
+        {
+          "code": "moderately",
+          "display": "Moderately",
+          "ordinalValue": 2
+        },
+        {
+          "code": "quite_a_lot",
+          "display": "Quite a lot",
+          "ordinalValue": 1
+        },
+        {
+          "code": "very",
+          "display": "Very",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_vs_usual",
+          "operator": "=",
+          "answerCode": "somewhat_harder"
+        }
+      ]
+    },
+    {
+      "linkId": "training_ready",
+      "text": "How ready do you feel at the start of your training sessions?",
+      "type": "choice",
+      "domain": "training",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "not_at_all",
+          "display": "Not at all",
+          "ordinalValue": 0
+        },
+        {
+          "code": "slightly",
+          "display": "Slightly",
+          "ordinalValue": 1
+        },
+        {
+          "code": "moderately",
+          "display": "Moderately",
+          "ordinalValue": 2
+        },
+        {
+          "code": "mostly",
+          "display": "Mostly",
+          "ordinalValue": 3
+        },
+        {
+          "code": "fully",
+          "display": "Fully",
+          "ordinalValue": 4
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_vs_usual",
+          "operator": "=",
+          "answerCode": "easier"
+        },
+        {
+          "question": "training_vs_usual",
+          "operator": "=",
+          "answerCode": "about_the_same"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "training_lighter_week",
+      "text": "In the last 4 to 6 weeks, have you had a planned lighter week or lighter days?",
+      "type": "choice",
+      "domain": "training",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "yes",
+          "display": "Yes",
+          "ordinalValue": 4
+        },
+        {
+          "code": "not_sure",
+          "display": "Not sure",
+          "ordinalValue": 2
+        },
+        {
+          "code": "no",
+          "display": "No",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_rest_days",
+          "operator": "=",
+          "answerCode": "one"
+        },
+        {
+          "question": "training_rest_days",
+          "operator": "=",
+          "answerCode": "none"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "training_overlap",
+      "text": "Has this harder week also come with less sleep or more stress?",
+      "type": "choice",
+      "domain": "training",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "neither",
+          "display": "Neither",
+          "ordinalValue": 4
+        },
+        {
+          "code": "one_of_them",
+          "display": "One of them",
+          "ordinalValue": 2
+        },
+        {
+          "code": "both",
+          "display": "Yes, both",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_rest_days",
+          "operator": "=",
+          "answerCode": "two_or_more"
+        }
+      ]
+    },
+    {
+      "linkId": "training_soreness_lasting",
+      "text": "Has the soreness lasted longer than usual after your sessions?",
+      "type": "choice",
+      "domain": "training",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "no",
+          "display": "No",
+          "ordinalValue": 4
+        },
+        {
+          "code": "a_bit_longer",
+          "display": "A bit longer",
+          "ordinalValue": 2
+        },
+        {
+          "code": "much_longer",
+          "display": "Much longer",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_soreness",
+          "operator": "=",
+          "answerCode": "quite_a_lot"
+        },
+        {
+          "question": "training_soreness",
+          "operator": "=",
+          "answerCode": "very"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "training_fuel",
+      "text": "Do you eat regular meals and drink through the day, including around training?",
+      "type": "choice",
+      "domain": "training",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "usually",
+          "display": "Usually",
+          "ordinalValue": 4
+        },
+        {
+          "code": "sometimes",
+          "display": "Sometimes",
+          "ordinalValue": 2
+        },
+        {
+          "code": "rarely",
+          "display": "Rarely",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_soreness",
+          "operator": "=",
+          "answerCode": "not_at_all"
+        },
+        {
+          "question": "training_soreness",
+          "operator": "=",
+          "answerCode": "a_little"
+        },
+        {
+          "question": "training_soreness",
+          "operator": "=",
+          "answerCode": "moderately"
+        },
+        {
+          "question": "training_ready",
+          "operator": "=",
+          "answerCode": "not_at_all"
+        },
+        {
+          "question": "training_ready",
+          "operator": "=",
+          "answerCode": "slightly"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "training_progression",
+      "text": "When you increase your training, how do you usually do it?",
+      "type": "choice",
+      "domain": "training",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "gradually",
+          "display": "Gradually, week by week",
+          "ordinalValue": 4
+        },
+        {
+          "code": "bigger_steps",
+          "display": "In bigger steps now and then",
+          "ordinalValue": 2
+        },
+        {
+          "code": "big_jumps",
+          "display": "Often in big jumps",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "training_ready",
+          "operator": "=",
+          "answerCode": "moderately"
+        },
+        {
+          "question": "training_ready",
+          "operator": "=",
+          "answerCode": "mostly"
+        },
+        {
+          "question": "training_ready",
+          "operator": "=",
+          "answerCode": "fully"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "wellbeing_motivation",
+      "text": "How is your motivation to train compared with usual?",
+      "type": "choice",
+      "domain": "wellbeing",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "higher",
+          "display": "Higher",
+          "ordinalValue": 4
+        },
+        {
+          "code": "about_the_same",
+          "display": "About the same",
+          "ordinalValue": 4
+        },
+        {
+          "code": "lower",
+          "display": "Lower",
+          "ordinalValue": 1
+        },
+        {
+          "code": "much_lower",
+          "display": "Much lower",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "wellbeing_energy",
+          "operator": "=",
+          "answerCode": "very_low"
+        },
+        {
+          "question": "wellbeing_energy",
+          "operator": "=",
+          "answerCode": "low"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "wellbeing_focus",
+      "text": "How well have you been able to focus on work, study or daily tasks?",
+      "type": "choice",
+      "domain": "wellbeing",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "very_poorly",
+          "display": "Very poorly",
+          "ordinalValue": 0
+        },
+        {
+          "code": "poorly",
+          "display": "Poorly",
+          "ordinalValue": 1
+        },
+        {
+          "code": "okay",
+          "display": "Okay",
+          "ordinalValue": 2
+        },
+        {
+          "code": "well",
+          "display": "Well",
+          "ordinalValue": 3
+        },
+        {
+          "code": "very_well",
+          "display": "Very well",
+          "ordinalValue": 4
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "wellbeing_energy",
+          "operator": "=",
+          "answerCode": "okay"
+        }
+      ]
+    },
+    {
+      "linkId": "wellbeing_enjoyment",
+      "text": "How much are you enjoying your training at the moment?",
+      "type": "choice",
+      "domain": "wellbeing",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "not_at_all",
+          "display": "Not at all",
+          "ordinalValue": 0
+        },
+        {
+          "code": "a_little",
+          "display": "A little",
+          "ordinalValue": 1
+        },
+        {
+          "code": "somewhat",
+          "display": "Somewhat",
+          "ordinalValue": 2
+        },
+        {
+          "code": "quite_a_lot",
+          "display": "Quite a lot",
+          "ordinalValue": 3
+        },
+        {
+          "code": "a_lot",
+          "display": "A lot",
+          "ordinalValue": 4
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "wellbeing_energy",
+          "operator": "=",
+          "answerCode": "good"
+        },
+        {
+          "question": "wellbeing_energy",
+          "operator": "=",
+          "answerCode": "very_good"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "wellbeing_outside",
+      "text": "Do you make time for things you enjoy outside training?",
+      "type": "choice",
+      "domain": "wellbeing",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "most_weeks",
+          "display": "Most weeks",
+          "ordinalValue": 4
+        },
+        {
+          "code": "now_and_then",
+          "display": "Now and then",
+          "ordinalValue": 2
+        },
+        {
+          "code": "rarely",
+          "display": "Rarely",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "wellbeing_motivation",
+          "operator": "=",
+          "answerCode": "lower"
+        },
+        {
+          "question": "wellbeing_motivation",
+          "operator": "=",
+          "answerCode": "much_lower"
+        },
+        {
+          "question": "wellbeing_enjoyment",
+          "operator": "=",
+          "answerCode": "not_at_all"
+        },
+        {
+          "question": "wellbeing_enjoyment",
+          "operator": "=",
+          "answerCode": "a_little"
+        },
+        {
+          "question": "wellbeing_enjoyment",
+          "operator": "=",
+          "answerCode": "somewhat"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "wellbeing_mood",
+      "text": "How has your general mood been over the last week?",
+      "type": "choice",
+      "domain": "wellbeing",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "very_low",
+          "display": "Very low",
+          "ordinalValue": 0
+        },
+        {
+          "code": "low",
+          "display": "Low",
+          "ordinalValue": 1
+        },
+        {
+          "code": "okay",
+          "display": "Okay",
+          "ordinalValue": 2
+        },
+        {
+          "code": "good",
+          "display": "Good",
+          "ordinalValue": 3
+        },
+        {
+          "code": "very_good",
+          "display": "Very good",
+          "ordinalValue": 4
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "wellbeing_motivation",
+          "operator": "=",
+          "answerCode": "higher"
+        },
+        {
+          "question": "wellbeing_motivation",
+          "operator": "=",
+          "answerCode": "about_the_same"
+        },
+        {
+          "question": "wellbeing_focus",
+          "operator": "=",
+          "answerCode": "okay"
+        },
+        {
+          "question": "wellbeing_focus",
+          "operator": "=",
+          "answerCode": "well"
+        },
+        {
+          "question": "wellbeing_focus",
+          "operator": "=",
+          "answerCode": "very_well"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "wellbeing_daytime_tired",
+      "text": "How often do you feel sleepy or drained during the day?",
+      "type": "choice",
+      "domain": "wellbeing",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "never",
+          "display": "Never",
+          "ordinalValue": 4
+        },
+        {
+          "code": "rarely",
+          "display": "Rarely",
+          "ordinalValue": 3
+        },
+        {
+          "code": "sometimes",
+          "display": "Sometimes",
+          "ordinalValue": 2
+        },
+        {
+          "code": "often",
+          "display": "Often",
+          "ordinalValue": 1
+        },
+        {
+          "code": "most_days",
+          "display": "Most days",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "wellbeing_focus",
+          "operator": "=",
+          "answerCode": "very_poorly"
+        },
+        {
+          "question": "wellbeing_focus",
+          "operator": "=",
+          "answerCode": "poorly"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "wellbeing_connected",
+      "text": "How connected have you felt to friends, family or teammates lately?",
+      "type": "choice",
+      "domain": "wellbeing",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "not_at_all",
+          "display": "Not at all",
+          "ordinalValue": 0
+        },
+        {
+          "code": "a_little",
+          "display": "A little",
+          "ordinalValue": 1
+        },
+        {
+          "code": "somewhat",
+          "display": "Somewhat",
+          "ordinalValue": 2
+        },
+        {
+          "code": "quite",
+          "display": "Quite",
+          "ordinalValue": 3
+        },
+        {
+          "code": "very",
+          "display": "Very",
+          "ordinalValue": 4
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "wellbeing_enjoyment",
+          "operator": "=",
+          "answerCode": "quite_a_lot"
+        },
+        {
+          "question": "wellbeing_enjoyment",
+          "operator": "=",
+          "answerCode": "a_lot"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "stress_on_top",
+      "text": "How often have you felt on top of things this week?",
+      "type": "choice",
+      "domain": "stress",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "most_of_the_time",
+          "display": "Most of the time",
+          "ordinalValue": 4
+        },
+        {
+          "code": "often",
+          "display": "Often",
+          "ordinalValue": 3
+        },
+        {
+          "code": "sometimes",
+          "display": "Sometimes",
+          "ordinalValue": 2
+        },
+        {
+          "code": "rarely",
+          "display": "Rarely",
+          "ordinalValue": 1
+        },
+        {
+          "code": "hardly_ever",
+          "display": "Hardly ever",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "stress_level",
+          "operator": "=",
+          "answerCode": "quite_a_lot"
+        },
+        {
+          "question": "stress_level",
+          "operator": "=",
+          "answerCode": "very"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "stress_switch_off",
+      "text": "How easily can you switch off and relax at the end of the day?",
+      "type": "choice",
+      "domain": "stress",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "easily",
+          "display": "Easily",
+          "ordinalValue": 4
+        },
+        {
+          "code": "usually",
+          "display": "Usually",
+          "ordinalValue": 3
+        },
+        {
+          "code": "sometimes",
+          "display": "Sometimes",
+          "ordinalValue": 2
+        },
+        {
+          "code": "rarely",
+          "display": "Rarely",
+          "ordinalValue": 1
+        },
+        {
+          "code": "hardly_ever",
+          "display": "Hardly ever",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "stress_level",
+          "operator": "=",
+          "answerCode": "moderately"
+        }
+      ]
+    },
+    {
+      "linkId": "stress_unwind",
+      "text": "How often do you make time for something that helps you unwind?",
+      "type": "choice",
+      "domain": "stress",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "most_days",
+          "display": "Most days",
+          "ordinalValue": 4
+        },
+        {
+          "code": "some_days",
+          "display": "Some days",
+          "ordinalValue": 2
+        },
+        {
+          "code": "rarely",
+          "display": "Rarely",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "stress_level",
+          "operator": "=",
+          "answerCode": "not_at_all"
+        },
+        {
+          "question": "stress_level",
+          "operator": "=",
+          "answerCode": "a_little"
+        },
+        {
+          "question": "stress_switch_off",
+          "operator": "=",
+          "answerCode": "easily"
+        },
+        {
+          "question": "stress_switch_off",
+          "operator": "=",
+          "answerCode": "usually"
+        },
+        {
+          "question": "stress_switch_off",
+          "operator": "=",
+          "answerCode": "sometimes"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "stress_training_adjust",
+      "text": "On high-stress days, do you adjust your training?",
+      "type": "choice",
+      "domain": "stress",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "often",
+          "display": "Often",
+          "ordinalValue": 4
+        },
+        {
+          "code": "sometimes",
+          "display": "Sometimes",
+          "ordinalValue": 2
+        },
+        {
+          "code": "rarely",
+          "display": "Rarely",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "stress_on_top",
+          "operator": "=",
+          "answerCode": "rarely"
+        },
+        {
+          "question": "stress_on_top",
+          "operator": "=",
+          "answerCode": "hardly_ever"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "stress_support",
+      "text": "Do you have someone you can talk to when things get busy or difficult?",
+      "type": "choice",
+      "domain": "stress",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "yes_easily",
+          "display": "Yes, easily",
+          "ordinalValue": 4
+        },
+        {
+          "code": "sometimes",
+          "display": "Sometimes",
+          "ordinalValue": 2
+        },
+        {
+          "code": "not_really",
+          "display": "Not really",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "stress_on_top",
+          "operator": "=",
+          "answerCode": "most_of_the_time"
+        },
+        {
+          "question": "stress_on_top",
+          "operator": "=",
+          "answerCode": "often"
+        },
+        {
+          "question": "stress_on_top",
+          "operator": "=",
+          "answerCode": "sometimes"
+        },
+        {
+          "question": "stress_unwind",
+          "operator": "=",
+          "answerCode": "most_days"
+        },
+        {
+          "question": "stress_unwind",
+          "operator": "=",
+          "answerCode": "some_days"
+        }
+      ],
+      "enableBehavior": "any"
+    },
+    {
+      "linkId": "stress_breaks",
+      "text": "On busy days, do you take short breaks?",
+      "type": "choice",
+      "domain": "stress",
+      "role": "followUp",
+      "required": true,
+      "scored": true,
+      "answerOption": [
+        {
+          "code": "usually",
+          "display": "Usually",
+          "ordinalValue": 4
+        },
+        {
+          "code": "sometimes",
+          "display": "Sometimes",
+          "ordinalValue": 2
+        },
+        {
+          "code": "rarely",
+          "display": "Rarely",
+          "ordinalValue": 0
+        }
+      ],
+      "enableWhen": [
+        {
+          "question": "stress_switch_off",
+          "operator": "=",
+          "answerCode": "rarely"
+        },
+        {
+          "question": "stress_switch_off",
+          "operator": "=",
+          "answerCode": "hardly_ever"
+        },
+        {
+          "question": "stress_unwind",
+          "operator": "=",
+          "answerCode": "rarely"
+        }
+      ],
+      "enableBehavior": "any"
+    }
+  ]
+}

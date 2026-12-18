@@ -1,0 +1,162 @@
+{
+  "asked": [
+    "sleep_duration",
+    "training_vs_usual",
+    "wellbeing_energy",
+    "stress_level",
+    "stress_on_top",
+    "stress_training_adjust",
+    "wellbeing_motivation",
+    "wellbeing_outside",
+    "sleep_rested",
+    "sleep_regularity",
+    "training_ready",
+    "training_progression"
+  ],
+  "result": {
+    "questionnaireUrl": "https://quiz.mickovski.com/fhir/Questionnaire/recovery",
+    "questionnaireVersion": "1.0.0",
+    "scoringVersion": "1.0.0",
+    "overall": 58,
+    "band": "Under-recovered",
+    "domains": [
+      {
+        "domain": "sleep",
+        "score": 100
+      },
+      {
+        "domain": "training",
+        "score": 100
+      },
+      {
+        "domain": "wellbeing",
+        "score": 33
+      },
+      {
+        "domain": "stress",
+        "score": 0
+      }
+    ],
+    "suggestions": [
+      {
+        "ruleId": "stress_high",
+        "domain": "stress",
+        "text": "Your stress rating was high this week. Making time for something you find relaxing, or talking with someone you trust, are common habits that help.",
+        "triggeredBy": [
+          {
+            "linkId": "stress_level",
+            "questionText": "How stressed have you felt this week overall?",
+            "answerDisplay": "Very"
+          }
+        ],
+        "evidence": [
+          "E S20"
+        ]
+      },
+      {
+        "ruleId": "stress_on_top",
+        "domain": "stress",
+        "text": "It's been hard to feel on top of things. Breaking tasks into smaller steps and planning a few easier days are common ways to ease the load.",
+        "triggeredBy": [
+          {
+            "linkId": "stress_on_top",
+            "questionText": "How often have you felt on top of things this week?",
+            "answerDisplay": "Hardly ever"
+          }
+        ],
+        "evidence": [
+          "E S3"
+        ]
+      },
+      {
+        "ruleId": "wellbeing_low_energy",
+        "domain": "wellbeing",
+        "text": "Your energy has been low lately. Easier training days and extra rest are common ways to give yourself room to recover.",
+        "triggeredBy": [
+          {
+            "linkId": "wellbeing_energy",
+            "questionText": "Over the last two weeks, how have your energy and general wellbeing been?",
+            "answerDisplay": "Low"
+          }
+        ],
+        "evidence": [
+          "E S21"
+        ]
+      }
+    ],
+    "breakdown": [
+      {
+        "linkId": "sleep_duration",
+        "domain": "sleep",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "training_vs_usual",
+        "domain": "training",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "wellbeing_energy",
+        "domain": "wellbeing",
+        "points": 1,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "stress_level",
+        "domain": "stress",
+        "points": 0,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "stress_on_top",
+        "domain": "stress",
+        "points": 0,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "stress_training_adjust",
+        "domain": "stress",
+        "points": 0,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "wellbeing_motivation",
+        "domain": "wellbeing",
+        "points": 1,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "wellbeing_outside",
+        "domain": "wellbeing",
+        "points": 2,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "sleep_rested",
+        "domain": "sleep",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "sleep_regularity",
+        "domain": "sleep",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "training_ready",
+        "domain": "training",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "training_progression",
+        "domain": "training",
+        "points": 4,
+        "maxPoints": 4
+      }
+    ]
+  }
+}

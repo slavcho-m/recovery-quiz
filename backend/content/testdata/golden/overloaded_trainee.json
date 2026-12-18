@@ -1,0 +1,164 @@
+{
+  "asked": [
+    "sleep_duration",
+    "training_vs_usual",
+    "wellbeing_energy",
+    "stress_level",
+    "training_rest_days",
+    "training_lighter_week",
+    "sleep_late_bedtime",
+    "sleep_screens",
+    "wellbeing_focus",
+    "wellbeing_daytime_tired",
+    "stress_switch_off",
+    "stress_breaks"
+  ],
+  "result": {
+    "questionnaireUrl": "https://quiz.mickovski.com/fhir/Questionnaire/recovery",
+    "questionnaireVersion": "1.0.0",
+    "scoringVersion": "1.0.0",
+    "overall": 21,
+    "band": "Recovery needs attention",
+    "domains": [
+      {
+        "domain": "sleep",
+        "score": 25
+      },
+      {
+        "domain": "training",
+        "score": 0
+      },
+      {
+        "domain": "wellbeing",
+        "score": 33
+      },
+      {
+        "domain": "stress",
+        "score": 25
+      }
+    ],
+    "suggestions": [
+      {
+        "ruleId": "training_no_rest",
+        "domain": "training",
+        "text": "You had no full rest days this week. Most training plans build in regular rest, so consider planning at least one easier day.",
+        "triggeredBy": [
+          {
+            "linkId": "training_rest_days",
+            "questionText": "In the last 7 days, how many full rest days did you have?",
+            "answerDisplay": "None"
+          }
+        ],
+        "evidence": [
+          "E S18",
+          "A 1.5"
+        ]
+      },
+      {
+        "ruleId": "training_spike",
+        "domain": "training",
+        "text": "This week was much harder than usual. Many programmes raise training gradually rather than in sudden jumps, so consider easing back towards your usual level.",
+        "triggeredBy": [
+          {
+            "linkId": "training_vs_usual",
+            "questionText": "Compared with your usual, how hard was your training this week?",
+            "answerDisplay": "Much harder"
+          }
+        ],
+        "evidence": [
+          "E S10",
+          "E S16"
+        ]
+      },
+      {
+        "ruleId": "sleep_short",
+        "domain": "sleep",
+        "text": "You reported under 7 hours. Adults are generally advised to aim for 7 hours or more on a regular basis. Going to bed a little earlier is often the easiest place to start.",
+        "triggeredBy": [
+          {
+            "linkId": "sleep_duration",
+            "questionText": "On most nights, about how long do you sleep?",
+            "answerDisplay": "6 to 7 hours"
+          }
+        ],
+        "evidence": [
+          "E S12"
+        ]
+      }
+    ],
+    "breakdown": [
+      {
+        "linkId": "sleep_duration",
+        "domain": "sleep",
+        "points": 2,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "training_vs_usual",
+        "domain": "training",
+        "points": 0,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "wellbeing_energy",
+        "domain": "wellbeing",
+        "points": 2,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "stress_level",
+        "domain": "stress",
+        "points": 2,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "training_rest_days",
+        "domain": "training",
+        "points": 0,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "training_lighter_week",
+        "domain": "training",
+        "points": 0,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "sleep_late_bedtime",
+        "domain": "sleep",
+        "points": 1,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "sleep_screens",
+        "domain": "sleep",
+        "points": 0,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "wellbeing_focus",
+        "domain": "wellbeing",
+        "points": 1,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "wellbeing_daytime_tired",
+        "domain": "wellbeing",
+        "points": 1,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "stress_switch_off",
+        "domain": "stress",
+        "points": 1,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "stress_breaks",
+        "domain": "stress",
+        "points": 0,
+        "maxPoints": 4
+      }
+    ]
+  }
+}

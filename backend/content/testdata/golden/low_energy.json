@@ -1,0 +1,162 @@
+{
+  "asked": [
+    "sleep_duration",
+    "training_vs_usual",
+    "wellbeing_energy",
+    "stress_level",
+    "wellbeing_motivation",
+    "wellbeing_outside",
+    "sleep_rested",
+    "sleep_night_waking",
+    "training_ready",
+    "training_progression",
+    "stress_unwind",
+    "stress_support"
+  ],
+  "result": {
+    "questionnaireUrl": "https://quiz.mickovski.com/fhir/Questionnaire/recovery",
+    "questionnaireVersion": "1.0.0",
+    "scoringVersion": "1.0.0",
+    "overall": 63,
+    "band": "Mostly recovered",
+    "domains": [
+      {
+        "domain": "sleep",
+        "score": 50
+      },
+      {
+        "domain": "training",
+        "score": 100
+      },
+      {
+        "domain": "wellbeing",
+        "score": 0
+      },
+      {
+        "domain": "stress",
+        "score": 100
+      }
+    ],
+    "suggestions": [
+      {
+        "ruleId": "wellbeing_low_energy",
+        "domain": "wellbeing",
+        "text": "Your energy has been low lately. Easier training days and extra rest are common ways to give yourself room to recover.",
+        "triggeredBy": [
+          {
+            "linkId": "wellbeing_energy",
+            "questionText": "Over the last two weeks, how have your energy and general wellbeing been?",
+            "answerDisplay": "Very low"
+          }
+        ],
+        "evidence": [
+          "E S21"
+        ]
+      },
+      {
+        "ruleId": "wellbeing_motivation",
+        "domain": "wellbeing",
+        "text": "Lower motivation can be a sign you need a lighter spell. Varying your sessions or taking an easier week can help.",
+        "triggeredBy": [
+          {
+            "linkId": "wellbeing_motivation",
+            "questionText": "How is your motivation to train compared with usual?",
+            "answerDisplay": "Much lower"
+          }
+        ],
+        "evidence": [
+          "E S21"
+        ]
+      },
+      {
+        "ruleId": "sleep_night_waking",
+        "domain": "sleep",
+        "text": "Waking in the night is frequent for you. A cool, dark, quiet bedroom and a regular routine are common habits that help.",
+        "triggeredBy": [
+          {
+            "linkId": "sleep_night_waking",
+            "questionText": "How often do you wake during the night and find it hard to get back to sleep?",
+            "answerDisplay": "Often"
+          }
+        ],
+        "evidence": [
+          "E S2"
+        ]
+      }
+    ],
+    "breakdown": [
+      {
+        "linkId": "sleep_duration",
+        "domain": "sleep",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "training_vs_usual",
+        "domain": "training",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "wellbeing_energy",
+        "domain": "wellbeing",
+        "points": 0,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "stress_level",
+        "domain": "stress",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "wellbeing_motivation",
+        "domain": "wellbeing",
+        "points": 0,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "wellbeing_outside",
+        "domain": "wellbeing",
+        "points": 0,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "sleep_rested",
+        "domain": "sleep",
+        "points": 1,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "sleep_night_waking",
+        "domain": "sleep",
+        "points": 1,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "training_ready",
+        "domain": "training",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "training_progression",
+        "domain": "training",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "stress_unwind",
+        "domain": "stress",
+        "points": 4,
+        "maxPoints": 4
+      },
+      {
+        "linkId": "stress_support",
+        "domain": "stress",
+        "points": 4,
+        "maxPoints": 4
+      }
+    ]
+  }
+}

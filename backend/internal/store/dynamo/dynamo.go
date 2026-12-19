@@ -121,6 +121,11 @@ func fromItem(raw map[string]types.AttributeValue) (session.Session, error) {
 	if err := attributevalue.UnmarshalMapWithOptions(raw, &item, decodeOptions); err != nil {
 		return session.Session{}, fmt.Errorf("dynamo: decode session: %w", err)
 	}
+	// A stream image can carry any item of the table, so check the key
+	// before slicing it.
+	if err := checkSessionKey(item.PK); err != nil {
+		return session.Session{}, err
+	}
 	s := session.Session{
 		ID:                   item.PK[len(sessionPrefix):],
 		QuestionnaireURL:     item.QuestionnaireURL,

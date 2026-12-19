@@ -71,6 +71,9 @@ func run(ctx context.Context, getenv func(string) string, stdout, stderr io.Writ
 	// behaviour is the deployed behaviour.
 	handler := httpapi.New(svc, logger)
 	if settings.lambda {
+		if settings.store == storeDynamoDB {
+			prime(ctx, repo, logger)
+		}
 		logger.Info("starting on lambda", "store", settings.store, "questionnaire", q.Version, "scoring", s.Version)
 		lambda.StartWithOptions(httpadapter.NewV2(handler).ProxyWithContext, lambda.WithContext(ctx))
 		return 0
@@ -110,4 +113,34 @@ func run(ctx context.Context, getenv func(string) string, stdout, stderr io.Writ
 	}
 	logger.Info("stopped")
 	return 0
+}
+
+// primeTimeout bounds the priming call, so a slow or unreachable DynamoDB can
+// never hold up a cold start by more than this.
+const primeTimeout = 2 * time.Second
+
+// prime makes one cheap DynamoDB read during Lambda's init phase, before the
+// first request arrives.
+//
+// Why: measurements on the deployed function showed the first DynamoDB call
+// of a fresh instance is the slow one (1.5 s at 128 MB, 158 ms at 1024 MB),
+// because it loads credentials and opens the TLS connection, which is CPU
+// work, and request-time CPU scales with memory. Init took about 90 ms at
+// every memory size, so doing that work here keeps the first user request
+// fast without paying for more memory on every warm call.
+//
+// The read asks for a session that cannot exist: "not found" is the expected,
+// successful outcome. Any other error is logged and ignored: priming is an
+// optimisation, and the first request will simply open the connection itself.
+func prime(ctx context.Context, repo session.Repository, logger *slog.Logger) {
+	ctx, cancel := context.WithTimeout(ctx, primeTimeout)
+	defer cancel()
+	start := time.Now()
+	_, err := repo.Get(ctx, "prime-connection")
+	elapsed := float64(time.Since(start).Microseconds()) / 1000
+	if err != nil && !errors.Is(err, session.ErrNotFound) {
+		logger.Warn("priming failed", "duration_ms", elapsed, "error", err.Error())
+		return
+	}
+	logger.Info("primed dynamodb connection", "duration_ms", elapsed)
 }

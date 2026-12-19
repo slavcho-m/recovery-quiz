@@ -1,0 +1,33 @@
+.app {
+  width: 100%;
+  max-width: 640px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: var(--s4) var(--s4) var(--s7);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+}
+
+.brand {
+  font-weight: 700;
+}
+
+.main {
+  padding-top: var(--s2);
+}
+
+@media (min-width: 640px) {
+  .app {
+    padding: var(--s6) var(--s5) var(--s7);
+  }
+}
+
+.loading {
+  padding: var(--s6) var(--s4);
+  color: var(--muted);
+}

@@ -402,7 +402,7 @@ Resources:
       Handler: bootstrap # the binary name the custom runtime executes
       Runtime: provided.al2023 # Go has no managed runtime any more; this is the supported way
       Architectures: [arm64] # cheaper and faster than x86_64
-      MemorySize: 256 # enough for a small JSON API; more memory only buys CPU it does not need
+      MemorySize: 128 # measured with Lambda Power Tuning: I/O-bound, ~4.7 ms warm at 128-1024 MB, so the smallest size is cheapest at the same speed (README, scalability)
       Timeout: 10 # API Gateway gives up at 30 s anyway; a quiz call should take milliseconds
       Role: !GetAtt ApiFunctionRole.Arn
       Tracing: Active # X-Ray traces show where time goes (Lambda, DynamoDB)

@@ -23,7 +23,7 @@ test('an architecture node opens its panel; no violations with it open', async (
   await arch(page).getByRole('button', { name: 'CloudFront' }).click();
   const panel = page.getByRole('complementary', { name: 'Component details' }).or(page.locator('aside[aria-label="Component details"]'));
   await expect(panel.getByRole('heading', { name: 'CloudFront' })).toBeVisible();
-  await expect(panel.getByRole('link', { name: /ADR 0011/ })).toBeVisible();
+  await expect(panel.getByRole('link', { name: /ADR: (one origin|CloudFront as the single origin)/ })).toBeVisible();
   await expectAccessible(page);
 });
 

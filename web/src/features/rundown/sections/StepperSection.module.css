@@ -1,0 +1,15 @@
+/* Styles used only by StepperSection.tsx. Shared rundown styles: ../rundown.module.css */
+
+/* ------------------------------------------------------------ side panel */
+
+.stepCount {
+  font-weight: 700;
+  color: var(--acctext);
+  margin-bottom: var(--s1);
+}
+
+.stepButtons {
+  display: flex;
+  gap: var(--s3);
+  margin-top: var(--s4);
+}

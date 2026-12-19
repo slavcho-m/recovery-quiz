@@ -1,0 +1,8 @@
+/* Styles used only by ResilienceSection.tsx. Shared rundown styles: ../rundown.module.css */
+
+/* ----------------------------------------------------------------- cards */
+
+.proved {
+  font-weight: 700;
+  margin: var(--s3) 0 var(--s1);
+}

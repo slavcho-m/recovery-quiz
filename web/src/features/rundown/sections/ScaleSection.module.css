@@ -1,0 +1,82 @@
+/* Styles used only by ScaleSection.tsx. Shared rundown styles: ../rundown.module.css */
+
+/* ----------------------------------------------------------------- scale */
+
+.bars {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--s3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 170px 1fr 230px;
+  gap: var(--s4);
+  align-items: center;
+  max-width: none;
+}
+
+.barName {
+  font-weight: 700;
+}
+
+.barTrack {
+  position: relative;
+  display: block;
+  height: 20px;
+  border-radius: var(--rpill);
+  background: var(--soft);
+  border: 1px solid var(--ctl);
+}
+
+.barFill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--rpill);
+  background: var(--accent);
+}
+
+.barOver {
+  background: var(--error);
+}
+
+.barCap {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 3px;
+  margin-left: -1px;
+  background: var(--text);
+}
+
+.costList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--s3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+
+.costList li {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--r2);
+  padding: var(--s2) var(--s4);
+}
+
+/* -------------------------------------------------------------- small screens */
+
+@media (max-width: 899px) {
+  .barRow {
+      grid-template-columns: 1fr;
+      gap: var(--s1);
+    }
+}

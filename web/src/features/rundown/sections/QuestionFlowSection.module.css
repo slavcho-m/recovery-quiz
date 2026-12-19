@@ -1,0 +1,76 @@
+/* Styles used only by QuestionFlowSection.tsx. Shared rundown styles: ../rundown.module.css */
+
+/* ---------------------------------------------------------- question flow */
+
+.stat {
+  font-size: 20px;
+  margin-bottom: var(--s4);
+}
+
+.qlist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.qcard {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  box-shadow: 0 2px 0 var(--line);
+  border-radius: var(--r2);
+  padding: var(--s4);
+}
+
+.qcardHot {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+
+.qtext {
+  font-weight: 700;
+  margin: 0 0 var(--s1);
+}
+
+.chips {
+  list-style: none;
+  padding: 0;
+  margin: var(--s3) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.chip,
+.chipStatic {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--s3);
+  border-radius: var(--rpill);
+  border: 1px solid var(--ctl);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 14px var(--font-ui);
+}
+
+.chip {
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--onaccent);
+}
+
+.steps {
+  padding-left: var(--s5);
+}
+
+.steps li {
+  margin-bottom: var(--s3);
+}

@@ -1,0 +1,160 @@
+/* Styles used only by Diagram.tsx. Shared rundown styles: ../rundown.module.css */
+
+/* ---------------------------------------------------------------- diagram */
+
+.canvasWrap {
+  overflow-x: auto;
+}
+
+.canvas {
+  position: relative;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.band {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.bandLabel {
+  fill: var(--muted);
+  font: 700 14px var(--font-ui);
+}
+
+.edge {
+  stroke: var(--ctl);
+  stroke-width: 2;
+  fill: none;
+}
+
+.edgeDashed {
+  stroke-dasharray: 6 5;
+}
+
+.edgeHot {
+  stroke: var(--acctext);
+  stroke-width: 4;
+}
+
+.arrow {
+  fill: var(--ctl);
+}
+
+.arrowHot {
+  fill: var(--acctext);
+}
+
+.edgeLabel {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0 4px;
+  background: var(--bg);
+  color: var(--muted);
+  font: 600 14px/1.3 var(--font-ui);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.node {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--s1) var(--s2);
+  font: 700 15px/1.2 var(--font-ui);
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: var(--r2);
+  box-shadow: 0 2px 0 var(--line);
+  min-height: 44px;
+}
+
+button.node {
+  cursor: pointer;
+}
+
+.canvas > .node {
+  position: absolute;
+}
+
+.kind_request {
+  border-color: var(--accent);
+}
+
+.kind_data {
+  background: var(--soft);
+  border-color: var(--accent);
+}
+
+.kind_ops {
+  border-color: var(--ctl);
+}
+
+.kind_deploy {
+  border-color: var(--ctl);
+  border-bottom-width: 6px;
+}
+
+.designed {
+  border-style: dashed;
+  background: var(--bg);
+  box-shadow: none;
+}
+
+.selected {
+  background: var(--soft);
+  border-color: var(--text);
+  box-shadow: 0 0 0 3px var(--text);
+}
+
+.hot {
+  background: var(--soft);
+  border-color: var(--acctext);
+  box-shadow: 0 0 0 3px var(--acctext);
+}
+
+.stack section {
+  margin-bottom: var(--s4);
+}
+
+.stackList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.stackList .node {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: var(--s2) var(--s4);
+}
+
+.out {
+  list-style: none;
+  margin: var(--s1) 0 0 var(--s4);
+  padding: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.outHot {
+  color: var(--acctext);
+  font-weight: 700;
+}
+
+.textGroup {
+  font-size: 16px;
+  font-weight: 700;
+  margin: var(--s4) 0 var(--s2);
+}

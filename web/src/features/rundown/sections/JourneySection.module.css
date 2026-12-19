@@ -1,0 +1,52 @@
+/* Styles used only by JourneySection.tsx. Shared rundown styles: ../rundown.module.css */
+
+/* --------------------------------------------------------------- journey */
+
+.timeline {
+  list-style: none;
+  margin: 0 0 var(--s5);
+  padding: 0 0 0 var(--s4);
+  border-left: 2px solid var(--ctl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.details {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  box-shadow: 0 2px 0 var(--line);
+  border-radius: var(--r2);
+  padding: 0 var(--s4) var(--s1);
+}
+
+.details[open] {
+  padding-bottom: var(--s3);
+}
+
+.details summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s3);
+  min-height: 48px;
+  padding: var(--s3) 0;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.phaseNo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--rpill);
+  background: var(--accent);
+  color: var(--onaccent);
+  font-size: 14px;
+}
+
+.phaseTitle {
+  font-size: 18px;
+}

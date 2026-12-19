@@ -15,4 +15,4 @@ A small bootstrap stack (`infra/bootstrap.yaml`, deployed once by an administrat
 ## Consequences
 
 - The numeric IDs in the subject are stronger than names. A repository deleted and re-created under the same name gets a new ID, so it can never inherit the trust. CloudTrail showed GitHub's real subject carries these IDs.
-- Changing the bootstrap stack needs an administrator by hand, before the change that needs it merges: the pipeline's role cannot edit its own permissions (`infra/README.md`).
+- Changing the bootstrap stack needs an administrator by hand, before the change that needs it merges: the pipeline's role cannot edit its own permissions.

@@ -33,7 +33,9 @@
             "backgroundColor": "#1c211d"
           }
         }
-      ]
+      ],
+      "expo-web-browser",
+      "expo-sharing"
     ],
     "backgroundColor": "#f4efe6"
   }

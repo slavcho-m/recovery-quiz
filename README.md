@@ -121,6 +121,14 @@ make validate
 
 `make validate-fixtures` runs it on the small synthetic fixtures the tests use.
 
+### Mobile app (Expo)
+
+1. `cd mobile`
+2. `npm install`
+3. `npx expo start`, then scan the QR code with Expo Go on your phone.
+
+It talks to the live API and shares `packages/api-client` with the web app.
+
 ## 3. Architecture
 
 ### The deployed system
@@ -499,7 +507,7 @@ Only a real deploy could reveal these. Each was diagnosed from evidence, not gue
 - **The exporter is a file drop, not an EMR integration.** It writes a valid FHIR QuestionnaireResponse to an encrypted bucket. Nothing reads that bucket, and the pipeline's role deliberately cannot, so the smoke test does not check exports. A real hand-off needs an adapter ([section 14](#14-evolution-path)). The FHIR files are checked by the HL7 validator in CI; the live bucket is not.
 - **The performance targets are partly measured.** The function's warm time (about 4.7 ms) and cold path (about 257 ms) are measured; the memory size was chosen from them ([section 9](#function-size)). End-to-end p95 under 300 ms per answer, as a user sees it, has not been load-tested, and the cold-path figures are one sample each.
 - **Throughput is capped by account settings** (Lambda concurrency 10, the API route throttle). The documented mitigation needs no Go code.
-- **Mobile app: planned, not started.** A React Native client on the same API contract is planned. There is no `mobile/` folder in this repository yet, and nothing here depends on one.
+- **Mobile app: a client exists, with no automated tests yet.** A React Native (Expo) client lives in `mobile/`. It uses the same API contract and the same client package as the web app. It has no automated tests yet.
 - **Automated accessibility checks are not a full audit.** Manual testing with assistive technology has not been done beyond keyboard-only operation, which has an end-to-end test.
 - **Single region** (eu-central-1). No WAF in front of CloudFront.
 - **Nothing is stubbed in the running system.** Everything described above is deployed code, except where this section says otherwise.

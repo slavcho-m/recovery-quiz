@@ -158,6 +158,8 @@ Resources:
                   - kms:TagResource
                   - kms:UntagResource
                   - kms:ScheduleKeyDeletion
+                  - kms:UpdateKeyDescription
+                  - kms:ListAliases
                 Resource: "*"
               # Creating a table encrypted with the key: DynamoDB acts with the
               # caller's rights and creates a grant on the key, so CloudFormation's

@@ -1,12 +1,8 @@
-# ADR 0007: Exactly 12 adaptive questions, proven by the validator
-
-Status: Accepted (18 Dec 2026)
-
-## Context
-
-The first design (10 fixed questions plus up to 2 follow-ups) was rejected on review: 10 of 12 questions were identical for everyone, so the branching barely showed. The brief asks for 8 to 12 questions and at least one conditional. We want a fixed length for everyone, so scores stay fair.
+# Exactly 12 adaptive questions, proven by the validator
 
 ## Decision
+
+The first design (10 fixed questions plus up to 2 follow-ups) was rejected on review: 10 of 12 questions were identical for everyone, so the branching barely showed. The brief asks for 8 to 12 questions and at least one conditional. We want a fixed length for everyone, so scores stay fair.
 
 Four openers, one per domain (sleep, training, wellbeing, stress), then exactly two follow-ups in each domain, chosen by the answers. The deep-dives run weakest domain first, one domain finished before the next. The bank has 33 items (4 openers and 29 follow-ups). A follow-up may only read items of its own domain (validator code `cross_domain_condition`). Because of that, each domain's follow-ups depend only on that domain's answers, and the validator proves the length one domain at a time: it walks every answer path of the domain with the same planning code a live session uses and fails with `dead_end` if any path reaches fewer than 2 follow-ups; `followUps.perDomain` caps it at 2. The questionnaire also states `pathBounds` min 12 and max 12, which the validator checks against `4 + 2 x 4`.
 

@@ -1,12 +1,8 @@
-# ADR 0013: Thirty-day retention: TTL plus an expiry check in the service
-
-Status: Accepted (18 Dec 2026)
-
-## Context
-
-Anonymous sessions should not live forever, and the promise made to the user ("deleted automatically 30 days after your last activity") has to hold in code. DynamoDB TTL deletion is lazy: an expired item can stay readable for days.
+# Thirty-day retention: TTL plus an expiry check in the service
 
 ## Decision
+
+Anonymous sessions should not live forever, and the promise made to the user ("deleted automatically 30 days after your last activity") has to hold in code. DynamoDB TTL deletion is lazy: an expired item can stay readable for days.
 
 A session's lifetime is 30 days after its last write (`session.Lifetime`); every write extends it. The item carries a `ttl` epoch so DynamoDB removes it eventually. The service does not trust that: `load` refuses a session whose `expiresAt` has passed with `410 session_expired`. Idempotency keys live 24 hours and the store ignores an expired key item. The export bucket expires objects after 30 days (and non-current versions after 1 day).
 

@@ -1,12 +1,8 @@
-# ADR 0017: Not raising the Lambda concurrency cap for the demo
-
-Status: Accepted (18 Dec 2026)
-
-## Context
-
-A new AWS account starts with a low Lambda concurrency limit; on this account the quota shows 10 concurrent executions. The predicted campaign spike needs about 12 (see the scalability section of the README).
+# Not raising the Lambda concurrency cap for the demo
 
 ## Decision
+
+A new AWS account starts with a low Lambda concurrency limit; on this account the quota shows 10 concurrent executions. The predicted campaign spike needs about 12 (see the scalability section of the README).
 
 Do not request a quota increase for the demo, and do not reserve concurrency (reserving any would fail the deploy at this cap). Document the prediction and the mitigation instead: request an increase (to 1,000), which needs no code change. The stack already alarms on the function's `Throttles` metric (`LambdaThrottlesAlarm`), and API throttling stays as abuse protection.
 

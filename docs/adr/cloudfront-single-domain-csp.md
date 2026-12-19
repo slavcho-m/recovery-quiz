@@ -1,12 +1,8 @@
-# ADR 0011: CloudFront as the single origin: no CORS, strict CSP
-
-Status: Accepted (18 Dec 2026)
-
-## Context
-
-The browser app and the API should be one origin, TLS must terminate at the edge, and the page must not load anything from third parties.
+# CloudFront as the single origin: no CORS, strict CSP
 
 ## Decision
+
+The browser app and the API should be one origin, TLS must terminate at the edge, and the page must not load anything from third parties.
 
 CloudFront serves `quiz.mickovski.com`. The default behaviour serves the static site from a private S3 bucket through Origin Access Control; `/v1/*` and `/healthz` go to the HTTP API (caching disabled, all viewer headers except Host forwarded). A CloudFront Function rewrites paths without a file extension to `/index.html` so deep links work, and only for the site behaviour, so API errors keep their real status. A response headers policy adds HSTS (2 years), `nosniff`, `X-Frame-Options: DENY`, a referrer policy and this CSP: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`. The DNS record at Cloudflare is DNS-only (not proxied), so nothing can be injected in front of the page.
 

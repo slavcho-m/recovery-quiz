@@ -1,14 +1,10 @@
-# ADR 0003: API Gateway HTTP API in front of the Lambda, not a Function URL
-
-Status: Accepted (18 Dec 2026)
-
-## Context
-
-The Lambda needs an HTTPS front door. It must offer throttling as abuse protection, structured access logs, and a path to authenticated users later.
+# API Gateway HTTP API in front of the Lambda, not a Function URL
 
 ## Decision
 
-An API Gateway HTTP API with a catch-all route, default route throttling (50 requests per second, burst 100) and access logs that contain no paths and no client IPs (`infra/template.yaml`, `HttpApi`). CloudFront forwards `/v1/*` and `/healthz` to it ([ADR 0011](0011-cloudfront-single-domain-csp.md)).
+The Lambda needs an HTTPS front door. It must offer throttling as abuse protection, structured access logs, and a path to authenticated users later.
+
+An API Gateway HTTP API with a catch-all route, default route throttling (50 requests per second, burst 100) and access logs that contain no paths and no client IPs (`infra/template.yaml`, `HttpApi`). CloudFront forwards `/v1/*` and `/healthz` to it ([ADR: single origin](cloudfront-single-domain-csp.md)).
 
 ## Alternatives considered
 

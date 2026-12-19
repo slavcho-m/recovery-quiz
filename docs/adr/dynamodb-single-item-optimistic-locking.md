@@ -1,12 +1,8 @@
-# ADR 0004: DynamoDB: one item per session, optimistic locking
-
-Status: Accepted (18 Dec 2026)
-
-## Context
-
-A session is small (at most 12 answers, a frozen result, a few timestamps) and is always read and written as a whole by one client at a time. We need no accepted answer ever lost, safe concurrent writes (two tabs, a retry racing the original), automatic deletion, and about zero cost when idle.
+# DynamoDB: one item per session, optimistic locking
 
 ## Decision
+
+A session is small (at most 12 answers, a frozen result, a few timestamps) and is always read and written as a whole by one client at a time. We need no accepted answer ever lost, safe concurrent writes (two tabs, a retry racing the original), automatic deletion, and about zero cost when idle.
 
 A single table with a string partition key `pk`. A session is one item, `SESSION#<id>`, holding the versions, the answers, the status, the frozen result and timestamps. Every write replaces the item with a conditional `PutItem` whose condition is `version = :expected`; a failed condition becomes `409 version_conflict` carrying the current state. Reads are strongly consistent, so a client reads its own write. On-demand billing.
 

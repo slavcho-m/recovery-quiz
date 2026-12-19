@@ -1,12 +1,8 @@
-# ADR 0016: Anonymous by design: no identifiers, no longitudinal comparison
-
-Status: Accepted (18 Dec 2026)
-
-## Context
-
-The product this models asks people to come back weekly. The take-home has no accounts, and the less personal data it holds, the smaller the privacy and compliance surface.
+# Anonymous by design: no identifiers, no longitudinal comparison
 
 ## Decision
+
+A recovery check is most useful when it is repeated, and repeating needs an identity. The quiz has no accounts, and the less personal data it holds, the smaller the privacy and compliance surface.
 
 The quiz collects no name, email, IP address (not logged) or any identifier. A session is identified by a random 128-bit ID that is its only credential. Consequently there is no "same person next week": results from different sessions cannot be compared as the same individual. Week-to-week comparability (anchor items, common-item comparison, path stability, IRT calibration) was considered and deliberately not built.
 

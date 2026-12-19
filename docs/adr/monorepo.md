@@ -1,12 +1,8 @@
-# ADR 0001: One monorepo for backend, web, infrastructure and the API contract
-
-Status: Accepted (18 Dec 2026)
-
-## Context
-
-The system has a Go backend, a React web app, a typed API client, the infrastructure as code, a contract (`api/openapi.yaml`) and, later, a mobile client. The brief asks for one repository link. The web and mobile clients must stay in step with the backend through one contract, and one pipeline deploys everything.
+# One monorepo for backend, web, infrastructure and the API contract
 
 ## Decision
+
+The system has a Go backend, a React web app, a typed API client, the infrastructure as code, a contract (`api/openapi.yaml`) and, later, a mobile client. The brief asks for one repository link. The web and mobile clients must stay in step with the backend through one contract, and one pipeline deploys everything.
 
 One repository, `slavcho-m/recovery-quiz`, under the personal GitHub account (not an organisation). Folders: `backend/` (Go module), `web/` and `packages/api-client/` (npm workspace), `infra/` (SAM template and bootstrap stack), `api/` (OpenAPI contract), `docs/`.
 

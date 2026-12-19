@@ -32,16 +32,16 @@ Section 15 is also linked as `#15-evolution-path` from the ADRs; see the note un
 
 Each line below can be checked in the code.
 
-- **Go on Lambda, one function with an internal router.** `backend/cmd/api` runs as a Lambda (`provided.al2023`, arm64, 256 MB) behind an API Gateway HTTP API, and as a plain HTTP server locally, from the same handler ([ADR 0002](docs/adr/0002-one-lambda-internal-router.md)).
+- **Go on Lambda, one function with an internal router.** `backend/cmd/api` runs as a Lambda (`provided.al2023`, arm64, 128 MB, measured) behind an API Gateway HTTP API, and as a plain HTTP server locally, from the same handler ([ADR: one Lambda, internal router](docs/adr/one-lambda-internal-router.md)).
 - **Fully serverless.** CloudFront, S3, API Gateway, Lambda, DynamoDB, KMS, SQS, SNS. Nothing runs, and nothing bills for compute, while nobody uses it. `infra/template.yaml`.
-- **Exactly 12 questions for everyone, with a proof.** The content validator proves that every path through the questionnaire is 12 long, without enumerating the paths ([ADR 0007](docs/adr/0007-exactly-12-adaptive-questions.md)). Run `make validate`. 1,296 distinct question sets exist, and a test runs every one.
-- **Exact, reproducible scoring.** Integer points, exact fractions (`math/big`), one half-up rounding per displayed number. Every result stores the questionnaire and scoring versions and a per-question breakdown ([ADR 0009](docs/adr/0009-exact-arithmetic.md)).
-- **FHIR R4 at the boundary, plus an exporter.** The questionnaire is served as a FHIR Questionnaire, a finished quiz downloads as a QuestionnaireResponse, and an exporter Lambda writes each completed session to an encrypted S3 bucket through DynamoDB Streams, with retries and a dead-letter queue ([ADR 0010](docs/adr/0010-fhir-at-the-boundaries-and-exporter.md)). The official HL7 validator checks the golden FHIR files in CI.
+- **Exactly 12 questions for everyone, with a proof.** The content validator proves that every path through the questionnaire is 12 long, without enumerating the paths ([ADR: exactly 12 questions](docs/adr/exactly-12-adaptive-questions.md)). Run `make validate`. 1,296 distinct question sets exist, and a test runs every one.
+- **Exact, reproducible scoring.** Integer points, exact fractions (`math/big`), one half-up rounding per displayed number. Every result stores the questionnaire and scoring versions and a per-question breakdown ([ADR: exact arithmetic](docs/adr/exact-arithmetic.md)).
+- **FHIR R4 at the boundary, plus an exporter.** The questionnaire is served as a FHIR Questionnaire, a finished quiz downloads as a QuestionnaireResponse, and an exporter Lambda writes each completed session to an encrypted S3 bucket through DynamoDB Streams, with retries and a dead-letter queue ([ADR: FHIR at the boundaries](docs/adr/fhir-at-the-boundaries-and-exporter.md)). The official HL7 validator checks the golden FHIR files in CI.
 - **Resilient by construction.** Refresh resumes from the server, identical writes are no-ops, stale writes get a 409 with the current state, session start is idempotent through a DynamoDB transaction ([section 6](#6-resilience)).
-- **Keyless CI/CD.** GitHub authenticates to AWS with short-lived OIDC tokens; no AWS keys exist in GitHub. Deploys are limited to the `production` environment, which only accepts `main` ([ADR 0015](docs/adr/0015-keyless-oidc-role-split.md)).
+- **Keyless CI/CD.** GitHub authenticates to AWS with short-lived OIDC tokens; no AWS keys exist in GitHub. Deploys are limited to the `production` environment, which only accepts `main` ([ADR: keyless deploys](docs/adr/keyless-oidc-role-split.md)).
 - **Accessibility tested.** The start, question, result and expired screens are checked with axe against the WCAG 2.0, 2.1 and 2.2 A and AA rules, on a phone-size and a desktop-size viewport (`web/e2e/helpers.ts`, `web/e2e/quiz.spec.ts`). Automated checks find only part of the possible problems; this is a floor, not a conformance claim.
 - **Private by design.** No name, email, IP address or other identifier is collected. No third-party scripts, fonts or analytics; the content security policy allows only the site's own origin.
-- **Encrypted with a customer-managed key.** The sessions table and the export bucket use one KMS key that can be used only through DynamoDB and S3 ([ADR 0012](docs/adr/0012-customer-managed-kms-key.md)).
+- **Encrypted with a customer-managed key.** The sessions table and the export bucket use one KMS key that can be used only through DynamoDB and S3 ([ADR: customer-managed key](docs/adr/customer-managed-kms-key.md)).
 
 ## 2. Run it locally
 
@@ -143,7 +143,7 @@ flowchart LR
     DLQ -.-> ALM
 ```
 
-The browser talks to one origin. CloudFront serves the static site from a private bucket and forwards `/v1/*` and `/healthz` to the HTTP API, so there is no CORS ([ADR 0011](docs/adr/0011-cloudfront-single-domain-csp.md)). Logs go to CloudWatch with 14-day retention. Both functions have X-Ray tracing on.
+The browser talks to one origin. CloudFront serves the static site from a private bucket and forwards `/v1/*` and `/healthz` to the HTTP API, so there is no CORS ([ADR: single origin](docs/adr/cloudfront-single-domain-csp.md)). Logs go to CloudWatch with 14-day retention. Both functions have X-Ray tracing on.
 
 ### Answering one question
 
@@ -236,8 +236,8 @@ Users can go back and change an answer. The server re-plans the path from the ne
 ### Scoring
 
 - **Normalisation.** A domain score is `100 x points / maximum points` over the scored questions that were asked: three questions, 12 points at most. Nobody scores higher or lower by being asked more or fewer questions.
-- **Equal weights, and why.** The overall score is the mean of the four domain scores with equal weights. No published study defines how to weight sleep, training, wellbeing and stress into one score, and the composite scores of commercial wearables do not publish theirs; research instruments such as the Hooper Index use equal weights. The weights are data (`weights` in `scoring.v1.json`), so changing them is a new scoring version. This is a design choice, not an evidence-derived formula ([ADR 0008](docs/adr/0008-equal-domain-weights.md)).
-- **Exact arithmetic, one rounding.** Points are integers; domain scores are exact fractions (`math/big.Rat`); the overall score is computed from the exact domain values, not from rounded ones. Each displayed number is rounded once, half up. The same answers give the same result on any machine ([ADR 0009](docs/adr/0009-exact-arithmetic.md)).
+- **Equal weights, and why.** The overall score is the mean of the four domain scores with equal weights. No published study defines how to weight sleep, training, wellbeing and stress into one score, and the composite scores of commercial wearables do not publish theirs; research instruments such as the Hooper Index use equal weights. The weights are data (`weights` in `scoring.v1.json`), so changing them is a new scoring version. This is a design choice, not an evidence-derived formula ([ADR: equal domain weights](docs/adr/equal-domain-weights.md)).
+- **Exact arithmetic, one rounding.** Points are integers; domain scores are exact fractions (`math/big.Rat`); the overall score is computed from the exact domain values, not from rounded ones. Each displayed number is rounded once, half up. The same answers give the same result on any machine ([ADR: exact arithmetic](docs/adr/exact-arithmetic.md)).
 - **Bands** (on the rounded overall score): 80 and above "Well recovered", 60 to 79 "Mostly recovered", 40 to 59 "Under-recovered", below 40 "Recovery needs attention". The edges are design choices.
 - **Versions stored.** Every session records the questionnaire URL and version and the scoring version it started on, and a finished result stores them again with the per-question breakdown, so it can be re-scored and audited.
 
@@ -278,7 +278,7 @@ The contract is [`api/openapi.yaml`](api/openapi.yaml) (OpenAPI 3.1). The web an
 
 **Idempotency.**
 
-- `POST /v1/sessions` with an `Idempotency-Key` (8 to 64 characters: letters, digits, `-`, `_`) creates the session and the key record in one DynamoDB `TransactWriteItems` call. A repeat returns the first session with `Idempotent-Replayed: true` ([ADR 0005](docs/adr/0005-idempotent-start-transact-write.md)). The key is remembered for 24 hours.
+- `POST /v1/sessions` with an `Idempotency-Key` (8 to 64 characters: letters, digits, `-`, `_`) creates the session and the key record in one DynamoDB `TransactWriteItems` call. A repeat returns the first session with `Idempotent-Replayed: true` ([ADR: idempotent start](docs/adr/idempotent-start-transact-write.md)). The key is remembered for 24 hours.
 - `PUT` of an answer identical to the stored one is a no-op: nothing is written and the version does not change.
 - Every write carries `expectedVersion`; a different answer with a stale version gets `409`. The write is a conditional `PutItem` (`version = expected`), so two racing writes cannot both win.
 - `POST .../complete` on a completed session returns the stored result.
@@ -305,19 +305,19 @@ The brief names three situations. Each maps to a mechanism and to the tests that
 
 **Why DynamoDB.** The data is one small, self-contained record per session (at most 12 answers, a frozen result, timestamps), read and written whole by one client at a time. The needs are: no accepted answer ever lost, safe concurrent writes, automatic expiry, no standing cost, no connection management from short-lived functions. DynamoDB gives all of them directly: conditional writes for concurrency and idempotency, transactions for the start, TTL for expiry, on-demand billing so idle is free, and an HTTP API so a function needs no connection pool or VPC.
 
-**Why not PostgreSQL on RDS for this shape.** A relational database would add a VPC, connection pooling for functions that start and stop (a proxy or similar), and a cost while nobody uses the service, in exchange for joins and ad-hoc queries that an anonymous quiz does not need. That trade changes when the product needs relational queries across patients, which is the point at which an EMR-side store is the right place for them anyway ([ADR 0004](docs/adr/0004-dynamodb-single-item-optimistic-locking.md)).
+**Why not PostgreSQL on RDS for this shape.** A relational database would add a VPC, connection pooling for functions that start and stop (a proxy or similar), and a cost while nobody uses the service, in exchange for joins and ad-hoc queries that an anonymous quiz does not need. That trade changes when the product needs relational queries across patients, which is the point at which an EMR-side store is the right place for them anyway ([ADR: one item, optimistic locking](docs/adr/dynamodb-single-item-optimistic-locking.md)).
 
 **The model.** One table, partition key `pk`. Two kinds of item: `SESSION#<id>` (the session) and `IDEMP#<key>` (an idempotency key pointing at its session, 24-hour life). A session write is a conditional `PutItem` of the whole item with the condition `version = expected`. Reads are strongly consistent.
 
-**Expiry.** A session lives 30 days after its last write; every write extends it. The item carries a `ttl` attribute, so DynamoDB deletes it eventually. DynamoDB TTL is lazy and an expired item can stay readable for days, so the service checks expiry itself and answers `410 session_expired` ([ADR 0013](docs/adr/0013-retention-ttl-and-service-side-expiry.md)).
+**Expiry.** A session lives 30 days after its last write; every write extends it. The item carries a `ttl` attribute, so DynamoDB deletes it eventually. DynamoDB TTL is lazy and an expired item can stay readable for days, so the service checks expiry itself and answers `410 session_expired` ([ADR: 30-day retention](docs/adr/retention-ttl-and-service-side-expiry.md)).
 
 **Recovery.** Point-in-time recovery is on (restore to any second of the last 35 days) and the table has deletion protection and a `Retain` policy. See [section 13](#13-limits-and-unfinished-parts) for how PITR interacts with the 30-day promise.
 
-**Encryption.** The table is encrypted with the customer-managed key ([ADR 0012](docs/adr/0012-customer-managed-kms-key.md)): its policy lets the account use it only through DynamoDB (or S3 for the export bucket), it rotates yearly, and it is retained if the stack is deleted.
+**Encryption.** The table is encrypted with the customer-managed key ([ADR: customer-managed key](docs/adr/customer-managed-kms-key.md)): its policy lets the account use it only through DynamoDB (or S3 for the export bucket), it rotates yearly, and it is retained if the stack is deleted.
 
 ## 8. HIPAA: what changes for real health data
 
-**Framing.** This demo stores **no identifiers and only synthetic answers**: no name, email or IP address is collected, and the answers come from whoever tries the quiz. HIPAA does not apply to it, and no Business Associate Agreement (BAA) is signed on this account. What follows is exactly what a deployment that handles real protected health information (PHI) would need, mapped to AWS features and to the Security Rule (45 CFR Part 164). The AWS and HHS facts come from the research notes of 17-18 Dec 2026 and the sources linked below; check them again before relying on them. **This is not legal advice.**
+**Framing.** This demo stores **no identifiers and only synthetic answers**: no name, email or IP address is collected, and the answers come from whoever tries the quiz. HIPAA does not apply to it, and no Business Associate Agreement (BAA) is signed on this account. What follows is exactly what a deployment that handles real protected health information (PHI) would need, mapped to AWS features and to the Security Rule (45 CFR Part 164). The AWS and HHS facts come from the research notes and the sources linked below; **This is not legal advice.**
 
 ### Safeguards
 
@@ -327,9 +327,9 @@ The brief names three situations. Each maps to a mechanism and to the tests that
 |---|---|---|---|
 | Business associate contract | 45 CFR 164.308(b)(3) | The AWS BAA, accepted and managed in [AWS Artifact](https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html) (free). Per HHS, a cloud provider is a business associate even if it holds only encrypted ePHI. | Would add. Do not accept a BAA on an account that holds no real PHI. |
 | Use only eligible services for PHI | 164.308(b) | Every AWS service in this stack (Lambda, API Gateway, DynamoDB, S3, CloudFront, KMS, CloudWatch and Logs, SQS, SNS, X-Ray, CloudFormation) was on the [AWS HIPAA Eligible Services Reference](https://aws.amazon.com/compliance/hipaa-eligible-services-reference/) when checked on 18 Dec 2026. AWS says there is no "HIPAA certification" of a provider; eligibility is per service. | Implemented as a design property; re-check the list before go-live. Not on the list: Cloudflare (DNS only, no traffic passes through it) and GitHub Actions (builds code, handles no data). |
-| Encryption at rest | 164.312(a)(2)(iv), addressable | KMS. DynamoDB and the export bucket use a customer-managed key with a restrictive policy ([ADR 0012](docs/adr/0012-customer-managed-kms-key.md)). | Implemented |
+| Encryption at rest | 164.312(a)(2)(iv), addressable | KMS. DynamoDB and the export bucket use a customer-managed key with a restrictive policy ([ADR: customer-managed key](docs/adr/customer-managed-kms-key.md)). | Implemented |
 | Encryption in transit | 164.312(e)(1), (e)(2)(ii) | CloudFront redirects HTTP to HTTPS and enforces TLS 1.2 or newer on the custom domain; CloudFront reaches the API over HTTPS only; both S3 buckets refuse plain HTTP. | Implemented (`infra/template.yaml`) |
-| Access control, least-privilege IAM | 164.312(a)(1), (a)(2)(i), 164.308(a)(4) | One execution role per function: the API role may only `GetItem`, `PutItem` and `ConditionCheckItem` on the one table and use the key through DynamoDB; the exporter role may only read the stream, write under `responses/`, use the key through S3 and send to its queue. The deploy path is split in two roles ([ADR 0015](docs/adr/0015-keyless-oidc-role-split.md)). | Implemented. Unique user identity per person (Amazon Cognito) would be added with accounts. |
+| Access control, least-privilege IAM | 164.312(a)(1), (a)(2)(i), 164.308(a)(4) | One execution role per function: the API role may only `GetItem`, `PutItem` and `ConditionCheckItem` on the one table and use the key through DynamoDB; the exporter role may only read the stream, write under `responses/`, use the key through S3 and send to its queue. The deploy path is split in two roles ([ADR: keyless deploys](docs/adr/keyless-oidc-role-split.md)). | Implemented. Unique user identity per person (Amazon Cognito) would be added with accounts. |
 | Audit controls | 164.312(b), 164.308(a)(1)(ii)(D) | AWS CloudTrail. Trails do **not** record data events (item-level DynamoDB and S3 object access) unless you turn them on, and they cost extra. Review the logs regularly. | Would add |
 | Backup and recovery | 164.308(a)(7)(ii)(A) and (B), 164.312(c)(1) | DynamoDB point-in-time recovery (35 days) is on. AWS Backup (also eligible) adds scheduled and cross-account or cross-region copies. A tested restore is part of a disaster-recovery plan. | PITR implemented; AWS Backup and a restore drill would be added |
 | Private network paths | supports 164.312(e)(1) | AWS PrivateLink interface endpoints keep calls to DynamoDB off the public internet (this requires putting the functions in a VPC, which has cost and design implications). | Would add, if the risk analysis calls for it |
@@ -352,7 +352,7 @@ Sources: [AWS HIPAA compliance FAQ](https://aws.amazon.com/compliance/hipaa-comp
 
 ## 9. Scalability and predictions
 
-The predictions below are calculations from stated assumptions. They are not load-test results, and the one number that drives them (the average time a request spends in the function) is an assumption until it is measured.
+The predictions below are calculations from stated assumptions. They are not load-test results. The number that drives them, the average time a request spends in the function, is taken as 50 ms: a deliberately pessimistic figure, about ten times the measured warm average (see [Function size](#function-size)), so the concurrency figures are upper estimates.
 
 ### Load model
 
@@ -371,18 +371,35 @@ Real arrivals are burstier than an average over the window, so treat these as lo
 
 ### Where it breaks first
 
-The architecture does not break first; an account quota does. **The new-account Lambda concurrency cap of 10 was confirmed on this account.** The campaign-spike scenario needs about 12, so it **would throttle**. The mitigation is a **quota increase to 1,000, with no code change**. The cap is deliberately not raised for the demo ([ADR 0017](docs/adr/0017-not-raising-the-lambda-concurrency-cap.md)); the stack alarms on the function's `Throttles` metric.
+The architecture does not break first; an account quota does. **The new-account Lambda concurrency cap of 10 was confirmed on this account.** The campaign-spike scenario needs about 12, so it **would throttle**. The mitigation is a **quota increase to 1,000, with no code change**. The cap is deliberately not raised for the demo ([ADR: concurrency cap](docs/adr/not-raising-the-lambda-concurrency-cap.md)); the stack alarms on the function's `Throttles` metric.
 
 A second limit sits in front of it, and is worth stating plainly: the HTTP API throttles at **50 requests per second with a burst of 100** (`ThrottlingRateLimit` and `ThrottlingBurstLimit` in `infra/template.yaml`), as abuse protection. The route is a single catch-all, so the limit applies to all traffic, and the spike scenario (233 requests per second) would reach it before it reaches the Lambda cap. Raising it is also configuration (two numbers in the template), not Go code. Both limits would have to be raised for a real campaign.
 
 ### The other parts
 
 - **DynamoDB.** On-demand, so there is no capacity to size. Keys are random 128-bit IDs, so load spreads evenly across partitions. A partition serves up to 1,000 write units and 3,000 read units per second ([AWS documentation](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html)); the spike is about 230 write requests a second, roughly 530 write units a second at the sizes assumed below, which would fit even on one partition.
-- **Cold starts.** Each new concurrent instance starts once. The Go binary is static and small, on arm64 `provided.al2023`, the supported route for Go on Lambda. The cold-start time has not been measured yet; X-Ray tracing is on, so it can be read from real traces. No provisioned concurrency is used: it would cost while idle and the concurrency cap would not allow reserving any.
+- **Cold starts.** Each new concurrent instance starts once. The Go binary is static and small, on arm64 `provided.al2023`, the supported route for Go on Lambda. Measured at about 260 ms for the first request on a new instance, with priming (see [Function size](#function-size)). No provisioned concurrency is used: it would cost while idle and the concurrency cap would not allow reserving any.
 - **API throttling as abuse protection.** The same limit that caps a flood caps its cost and the pressure on DynamoDB.
-- **Function size.** Lambda is at 256 MB on arm64 as a starting point. The measurement that decides the final size goes here:
 
-  <!-- POWER-TUNING: results go here -->
+### Function size
+
+The API function runs at **128 MB** on arm64, chosen by measurement with [AWS Lambda Power Tuning](https://github.com/alexcasalboni/aws-lambda-power-tuning): 50 warm invocations of `POST /v1/sessions` at each size.
+
+**Warm requests are I/O-bound.** The average was about **4.7 ms at every size from 128 to 1024 MB**: the time goes to the DynamoDB call, not to CPU. More memory buys no speed, so the smallest size is the cheapest, at about $0.12 of Lambda duration per million sessions (see [Cost](#cost)).
+
+**The cold path told a different story.** The first request on a new instance (one sample per size, so indicative rather than statistical):
+
+| Memory | Init | First request | Cold path |
+|---|---|---|---|
+| 128 MB | ~90 ms | 1,515 ms | ~1,600 ms |
+| 256 MB | ~90 ms | 561 ms | ~650 ms |
+| 512 MB | ~90 ms | 287 ms | ~380 ms |
+| 1024 MB | ~90 ms | 158 ms | ~250 ms |
+| **128 MB, primed** | **215 ms** | **42 ms** | **~257 ms** |
+
+The slow first request is the DynamoDB connection being set up (TLS handshake, credentials, SDK warm-up), which is CPU-bound, and CPU scales with memory. Lambda's init phase is not throttled the same way, so the function now makes one cheap `GetItem` during init (`prime` in `backend/cmd/api/main.go`, bounded to 2 seconds, failure only logged). Priming took 104 ms of the 215 ms init, and the first request dropped to 42 ms.
+
+**Result:** 128 MB with priming has the cold path of 1024 MB without it, at an eighth of the warm cost. The exporter stays at 256 MB: it runs asynchronously, so nobody waits on its cold start.
 
 ### Cost
 
@@ -397,17 +414,17 @@ Unit prices, as shown on the AWS pricing pages on 18 Dec 2026 (the pages showed 
 | DynamoDB on-demand, Standard | $0.625 per million write request units; $0.125 per million read request units; $0.25 per GB-month storage; PITR $0.20 per GB-month; no charge for stream reads by a Lambda trigger | [pricing](https://aws.amazon.com/dynamodb/pricing/on-demand/) |
 | CloudFront, S3, KMS, CloudWatch | not used in the estimate | [CloudFront](https://aws.amazon.com/cloudfront/pricing/), [S3](https://aws.amazon.com/s3/pricing/), [KMS](https://aws.amazon.com/kms/pricing/), [CloudWatch](https://aws.amazon.com/cloudwatch/pricing/) |
 
-**ESTIMATE: about $41 per million sessions** (API Gateway 14.00, Lambda requests 2.80, Lambda duration 2.33, DynamoDB writes 20.00, DynamoDB reads 1.63), on these assumptions: 50 ms and 256 MB per request; about 32 write units per session (the start is a transaction of two items, billed at twice the rate; later writes are standard writes of an item assumed to average 2 KB, with a larger item at completion); about 13 read units per session (one strongly consistent read of an item under 4 KB per write request). The write size is the least certain input, and DynamoDB writes and API Gateway are the two big items. It is a planning figure, not an invoice. The fixed cost of an idle stack is dominated by the KMS key (about $1 a month, `infra/README.md`).
+**ESTIMATE: about $39 per million sessions** (API Gateway 14.00, Lambda requests 2.80, Lambda duration 0.12, DynamoDB writes 20.00, DynamoDB reads 1.63), on these assumptions: 5 ms billed (the measured 4.7 ms, rounded up to Lambda's 1 ms billing) at 128 MB per request; about 32 write units per session (the start is a transaction of two items, billed at twice the rate; later writes are standard writes of an item assumed to average 2 KB, with a larger item at completion); about 13 read units per session (one strongly consistent read of an item under 4 KB per write request). The write size is the least certain input, and DynamoDB writes and API Gateway are the two big items. It is a planning figure, not an invoice. The fixed cost of an idle stack is dominated by the KMS key (about $1 a month, `infra/README.md`).
 
 ## 10. Security and privacy
 
 - **No identifiers.** The quiz collects no name, email or other identifying detail, and does not log client IPs.
 - **The session ID is a credential.** There are no accounts, so the ID (128 random bits from `crypto/rand`, 22 URL-safe characters) is the only thing that grants access. It appears in logs only as the first 8 hex characters of its SHA-256; it never appears in an S3 object key (the exporter uses the full SHA-256 of it); and API Gateway access logs record the route pattern, not the path. A malformed ID gets the same 404 as an unknown one, so the API does not say which formats are valid.
-- **Headers and CSP.** CloudFront adds HSTS (2 years, include subdomains), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, a referrer policy, and a content security policy that allows only the site's own origin (`default-src 'self'` and a short list of `'self'` directives, `frame-ancestors 'none'`). API responses are `Cache-Control: no-store`. See [ADR 0011](docs/adr/0011-cloudfront-single-domain-csp.md).
+- **Headers and CSP.** CloudFront adds HSTS (2 years, include subdomains), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, a referrer policy, and a content security policy that allows only the site's own origin (`default-src 'self'` and a short list of `'self'` directives, `frame-ancestors 'none'`). API responses are `Cache-Control: no-store`. See [ADR: single origin](docs/adr/cloudfront-single-domain-csp.md).
 - **No third-party resources.** No analytics, no external fonts or scripts. The typeface is bundled.
 - **Cloudflare is DNS only.** The `quiz` record points at CloudFront and is not proxied, so nothing in front of the page can inject scripts and the no-tracking statement stays true.
 - **Bodies are bounded and strict.** 8 KiB cap, JSON only, no unknown fields.
-- **Keyless deploys.** GitHub receives a short-lived OIDC token and exchanges it for one role. Two things make the trust narrow, and a third makes it stronger than the usual setup ([ADR 0015](docs/adr/0015-keyless-oidc-role-split.md)):
+- **Keyless deploys.** GitHub receives a short-lived OIDC token and exchanges it for one role. Two things make the trust narrow, and a third makes it stronger than the usual setup ([ADR: keyless deploys](docs/adr/keyless-oidc-role-split.md)):
   1. *Execution-role split.* The deploy role can only ask CloudFormation to deploy one named stack and pass one role to it; the role CloudFormation uses (`CfnExecutionRole`) holds the permissions to create resources, only for names starting with `recovery-quiz-`. GitHub never creates resources itself.
   2. *Environment, not branch.* The trust requires the subject `...:environment:production`, and that environment only accepts deployments from `main`. A pull request, a fork or any other job gets a different subject and is refused.
   3. *Immutable IDs in the subject.* The subject names the repository and its owner by numeric ID as well as by name (`owner@id/repo@id`). If the repository were deleted and re-created under the same name, it would get new IDs and could never inherit the trust, which a name-only match cannot guarantee.
@@ -477,12 +494,12 @@ Only a real deploy could reveal these. Each was diagnosed from evidence, not gue
 - **The score is not validated.** It has not been tested against injury, illness or performance, and neither have the composite scores in the literature. It is a structured way to reflect on habits, not a measurement.
 - **Weights and band edges are design choices.** Equal weights and the 80/60/40 band edges are not derived from evidence. The sleep regularity bands are our own cut-offs.
 - **Answer points are design choices.** The evidence supports the direction of an item, not a numeric value.
-- **Anonymous means no longitudinal comparison.** Sessions are not linked to a person, so there is no "same person next week", and no result can be compared with an earlier one as the same individual ([ADR 0016](docs/adr/0016-anonymous-by-design.md)). Comparisons across people hold, because everyone answers three scored questions per domain.
-- **"Deleted after 30 days" is true in the sense that matters, with a nuance.** A session cannot be read after 30 days (code enforces it). Physical removal by DynamoDB TTL follows, typically within days. Point-in-time recovery is on with a 35-day window, so a restorable copy can exist for up to 35 days. A deployment with a strict deletion promise would shorten or disable PITR for this table ([ADR 0013](docs/adr/0013-retention-ttl-and-service-side-expiry.md)).
+- **Anonymous means no longitudinal comparison.** Sessions are not linked to a person, so there is no "same person next week", and no result can be compared with an earlier one as the same individual ([ADR: anonymous by design](docs/adr/anonymous-by-design.md)). Comparisons across people hold, because everyone answers three scored questions per domain.
+- **"Deleted after 30 days" is true in the sense that matters, with a nuance.** A session cannot be read after 30 days (code enforces it). Physical removal by DynamoDB TTL follows, typically within days. Point-in-time recovery is on with a 35-day window, so a restorable copy can exist for up to 35 days. A deployment with a strict deletion promise would shorten or disable PITR for this table ([ADR: 30-day retention](docs/adr/retention-ttl-and-service-side-expiry.md)).
 - **The exporter is a file drop, not an EMR integration.** It writes a valid FHIR QuestionnaireResponse to an encrypted bucket. Nothing reads that bucket, and the pipeline's role deliberately cannot, so the smoke test does not check exports. A real hand-off needs an adapter ([section 14](#14-evolution-path)). The FHIR files are checked by the HL7 validator in CI; the live bucket is not.
-- **The performance targets are targets.** p95 under 300 ms per answer and the 50 ms average used in the load model are assumptions. They have not been measured yet, and the Lambda memory size (256 MB) has not been tuned yet ([section 9](#9-scalability-and-predictions)).
+- **The performance targets are partly measured.** The function's warm time (about 4.7 ms) and cold path (about 257 ms) are measured; the memory size was chosen from them ([section 9](#function-size)). End-to-end p95 under 300 ms per answer, as a user sees it, has not been load-tested, and the cold-path figures are one sample each.
 - **Throughput is capped by account settings** (Lambda concurrency 10, the API route throttle). The documented mitigation needs no Go code.
-- **Mobile app: planned, not started.** The real product is mobile-first, so a React Native client on the same API contract is planned. There is no `mobile/` folder in this repository yet, and nothing here depends on one.
+- **Mobile app: planned, not started.** A React Native client on the same API contract is planned. There is no `mobile/` folder in this repository yet, and nothing here depends on one.
 - **Automated accessibility checks are not a full audit.** Manual testing with assistive technology has not been done beyond keyboard-only operation, which has an end-to-end test.
 - **Single region** (eu-central-1). No WAF in front of CloudFront.
 - **Nothing is stubbed in the running system.** Everything described above is deployed code, except where this section says otherwise.
@@ -500,4 +517,4 @@ Only a real deploy could reveal these. Each was diagnosed from evidence, not gue
 
 ## 15. How this was built
 
-Slavcho set the direction, made every decision and reviewed the work. The research and the implementation ran through the development pipeline in his home lab: AI agents working under his specifications, with reviews and tests at each step, and his own checks on the Docker stack, the integration tests and the live site. The decisions are recorded in [`docs/adr/`](docs/adr/README.md), and the order in which things happened, including the dead ends and the four problems of the first deploy, is in [`docs/JOURNEY.md`](docs/JOURNEY.md).
+I set the direction, made the decisions and reviewed the work. The research and the implementation ran through the development pipeline in my home lab: AI agents working to my specifications, with reviews and tests at each step, and my own checks on the Docker stack, the integration tests and the live site. The decisions are recorded in [`docs/adr/`](docs/adr/README.md), and the order in which things happened, including the dead ends and the four problems of the first deploy, is in [`docs/JOURNEY.md`](docs/JOURNEY.md).

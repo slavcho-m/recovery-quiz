@@ -33,4 +33,4 @@ npm ci
 echo "Installing the mobile app (mobile/)"
 (cd mobile && npm ci)
 
-echo "Setup done. Next: make dev, then npm run dev -w @rq/web in a second terminal."
+echo "Setup done. Next: make dev (or, without Make: cd backend, then go run ./cmd/api), and npm run dev -w @rq/web in a second terminal."

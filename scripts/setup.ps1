@@ -42,4 +42,4 @@ Install 'Installing the Go modules (backend/)' 'backend' { go mod download }
 Install 'Installing the web app and the API client (npm workspace)' '.' { npm ci }
 Install 'Installing the mobile app (mobile/)' 'mobile' { npm ci }
 
-Write-Host 'Setup done. Next: make dev, then npm run dev -w @rq/web in a second terminal.'
+Write-Host 'Setup done. Next: make dev (or, without Make: cd backend, then go run ./cmd/api), and npm run dev -w @rq/web in a second terminal.'

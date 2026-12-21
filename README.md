@@ -54,6 +54,8 @@ Run this once after cloning. It checks those tools, names any that are missing, 
 make setup
 ```
 
+Without Make (common on Windows), run the same script directly: `sh scripts/setup.sh` on macOS and Linux, `scripts\setup.cmd` on Windows.
+
 ### (a) Fastest: the API in memory, plus the web dev server
 
 1. Start the API. Sessions live in memory and are lost on restart.
@@ -61,6 +63,8 @@ make setup
    ```sh
    make dev
    ```
+
+   Without Make: `cd backend`, then `go run ./cmd/api` (the memory store is the local default).
 
 2. In a second terminal, start the web dev server.
 

@@ -52,6 +52,47 @@
   }
 }
 
+/* Slides out on the tap while the answer saves; the next question's .enter slides in. */
+.leave {
+  animation: leave 180ms ease-in forwards;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+.screen {
+  position: relative;
+}
+
+.spinner {
+  position: absolute;
+  top: var(--s8);
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border: 2px solid var(--soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leave {
+    animation: none;
+  }
+}
+
 .options {
   min-width: 0;
   padding: 0;

@@ -271,9 +271,21 @@
   }
 }
 
+.leave {
+  animation: leave 180ms ease-in forwards;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .preview,
-  .stickyBar {
+  .stickyBar,
+  .leave {
     animation: none;
   }
 

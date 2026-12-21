@@ -60,13 +60,26 @@ export function StartScreen({ pending, onStart }: { pending: boolean; onStart: (
   const actions = useRef<HTMLDivElement>(null);
   const sticky = useStickyStart(actions);
 
+  // Starting is a round trip (the server creates the session and picks the first question): the
+  // screen slides out on the tap and the first question slides in when it is ready. A failed start
+  // brings it back with the error.
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (!pending) setLeaving(false);
+  }, [pending]);
+  const start = () => {
+    if (pending) return;
+    setLeaving(true);
+    onStart();
+  };
+
   return (
-    <section className={styles.start} aria-labelledby="start-title" data-wide data-sticky={sticky || undefined}>
+    <section className={`${styles.start} ${leaving ? styles.leave : ''}`} aria-labelledby="start-title" data-wide data-sticky={sticky || undefined}>
       <div className={styles.intro}>
         <h1 id="start-title" className={styles.title}>How recovered are you this week?</h1>
         <p className={styles.lead}>12 questions on sleep, training, wellbeing and stress, and a score that shows where you stand and what to try next.</p>
         <div ref={actions} className={styles.actions}>
-          <button type="button" className={`${btn.primary} ${styles.startButton}`} disabled={pending} onClick={onStart}>Start</button>
+          <button type="button" className={`${btn.primary} ${styles.startButton}`} onClick={start}>Start</button>
           <p className={styles.reassure}>
             <span>About 2 minutes</span>
             <span>Anonymous</span>
@@ -113,7 +126,7 @@ export function StartScreen({ pending, onStart }: { pending: boolean; onStart: (
 
       {sticky && (
         <div className={styles.stickyBar}>
-          <button type="button" className={`${btn.primary} ${styles.startButton}`} disabled={pending} onClick={onStart}>Start</button>
+          <button type="button" className={`${btn.primary} ${styles.startButton}`} onClick={start}>Start</button>
         </div>
       )}
     </section>

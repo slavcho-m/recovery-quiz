@@ -23,11 +23,34 @@ export function QuestionScreen({ step, number, total, pending, error, onChoose, 
   // The selection is kept here, so a failed save leaves it in place for Retry.
   const [choice, setChoice] = useState<string | null>(step.answer?.code ?? null);
   const [shownId, setShownId] = useState(step.linkId);
+  // The server decides the next question, so a save is a round trip. The current question slides
+  // out the moment an answer is confirmed, while the save runs; the next one slides in when the server
+  // answers. A failed save brings the question back (replay re-runs its entrance).
+  const [leaving, setLeaving] = useState(false);
+  const [replay, setReplay] = useState(0);
   if (shownId !== step.linkId) {
     // A different question is on screen: start from its saved answer.
     setShownId(step.linkId);
     setChoice(step.answer?.code ?? null);
+    setLeaving(false);
   }
+  useEffect(() => {
+    if (!pending && leaving) {
+      setLeaving(false);
+      setReplay((n) => n + 1);
+    }
+  }, [pending]); // eslint-disable-line react-hooks/exhaustive-deps -- only the end of a save matters
+
+  // Only a save still running well after the slide-out shows a small spinner.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!pending) {
+      setSlow(false);
+      return;
+    }
+    const timer = setTimeout(() => setSlow(true), 430);
+    return () => clearTimeout(timer);
+  }, [pending]);
   const legend = useRef<HTMLLegendElement>(null);
 
   // A new question: screen-reader users hear it straight away.
@@ -36,6 +59,7 @@ export function QuestionScreen({ step, number, total, pending, error, onChoose, 
   }, [step.linkId]);
 
   const confirm = (code: string) => {
+    setLeaving(true);
     if (code === step.answer?.code) onForward();
     else onChoose(step.linkId, code);
   };
@@ -50,7 +74,7 @@ export function QuestionScreen({ step, number, total, pending, error, onChoose, 
     <section className={styles.screen}>
       <div className={styles.top}>
         {number > 1 ? (
-          <button type="button" className={btn.text} disabled={pending} onClick={onBack}>Back</button>
+          <button type="button" className={btn.text} onClick={() => !pending && onBack()}>Back</button>
         ) : (
           <span />
         )}
@@ -67,7 +91,8 @@ export function QuestionScreen({ step, number, total, pending, error, onChoose, 
       >
         <i style={{ width: `${(number / total) * 100}%` }} />
       </div>
-      <div key={step.linkId} className={styles.enter}>
+      {pending && slow && <span className={styles.spinner} aria-hidden="true" />}
+      <div key={`${step.linkId}-${replay}`} className={`${styles.enter} ${leaving ? styles.leave : ''}`}>
         <p className={styles.area}>{areaLabel(step)}</p>
         <fieldset className={styles.options} disabled={pending}>
           <legend ref={legend} tabIndex={-1} className={styles.question}>{step.text}</legend>
@@ -87,7 +112,7 @@ export function QuestionScreen({ step, number, total, pending, error, onChoose, 
       </div>
       {error && <ErrorPanel error={error} pending={pending} onRetry={onRetry} />}
       <div className={btn.row}>
-        <button type="button" className={btn.primary} disabled={pending || choice === null} onClick={() => choice && confirm(choice)}>
+        <button type="button" className={btn.primary} disabled={choice === null} onClick={() => !pending && choice && confirm(choice)}>
           Next
         </button>
       </div>

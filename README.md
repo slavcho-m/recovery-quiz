@@ -25,6 +25,18 @@ You need Go 1.26, Node 22 or newer with npm, and Docker. No AWS account is neede
 
 The web app prints its address (usually <http://localhost:5173>). Integration, end-to-end and accessibility tests, the content validator and the mobile app: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
+## The mobile app
+
+A React Native app built with Expo (`mobile/`) has the same design as the web app on a phone and talks to the same API through the same generated client. It was developed and checked in Expo Go, which runs the app straight from a development server without packaging it, so it is shown here as a recording made in Expo Go on an Android phone:
+
+https://github.com/user-attachments/assets/46aa14e8-760a-4ceb-9a87-c82345580bb1
+
+Taking it from here to real devices:
+
+- **Android.** A release build signed with the project's own key, distributed to testers through Firebase App Distribution, which handles versions, release notes and tester invites. A Google Play developer account then covers the Play Store, starting with its closed testing tracks.
+- **iPhone.** Every native iOS install, including test builds, needs the Apple Developer Program. With it, TestFlight covers testers and App Store review covers the release.
+- **Both** can be built from this project as it is with EAS Build (Expo's build service), so neither needs a change to the app's code.
+
 ## The decisions, and why
 
 ### Fully serverless, one Lambda with an internal router
@@ -151,7 +163,7 @@ Sources: [AWS HIPAA compliance FAQ](https://aws.amazon.com/compliance/hipaa-comp
 - **"Deleted after 30 days" holds in the sense that matters.** A session cannot be read after 30 days (the code enforces it), and DynamoDB removes it within days after that. Point-in-time recovery keeps a restorable copy for up to 35 days; a deployment with a strict deletion promise would shorten or disable it ([ADR: 30-day retention](docs/adr/retention-ttl-and-service-side-expiry.md)).
 - **The exporter is a file drop, not a record-system integration.** Nothing reads the bucket, and the pipeline's role deliberately cannot, so the smoke test does not check exports.
 - **Performance is partly measured.** The function's warm time and cold path are measured; end-to-end latency under load is not, and the cold-path figures are one sample per size.
-- **The mobile app has no automated tests.** It shares the contract and the client with the web app, and was checked by type checking and bundling, locally: CI does not build it.
+- **The mobile app has no automated tests and no store build.** It shares the contract and the client with the web app, was checked by type checking and bundling, locally (CI does not build it), and runs in Expo Go; the path to signed builds is in [the mobile app](#the-mobile-app).
 - **Automated accessibility checks are not a full audit.** The screens are checked with axe against WCAG 2.2 A and AA on phone and desktop sizes, and keyboard-only use has an end-to-end test; testing with assistive technology has not been done.
 - **One region, no firewall in front of CloudFront.** Everything else described here is deployed code.
 

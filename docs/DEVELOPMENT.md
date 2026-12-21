@@ -102,6 +102,8 @@ The validator checks the real questionnaire and scoring files: structure, refere
 
 ## (f) The mobile app (Expo)
 
+This runs the app in Expo Go from a development server. Signed builds for testers and the stores are not set up; the route is in the [README](../README.md#the-mobile-app).
+
 The app talks to the live API (`API_BASE_URL` in `mobile/src/config.ts`) and uses the same `packages/api-client` as the web app. You need the latest Expo Go on your phone.
 
 1. Start the Expo dev server, then scan the QR code with Expo Go. `mobile/` is its own npm project, outside the workspace; `make setup` has already installed it.

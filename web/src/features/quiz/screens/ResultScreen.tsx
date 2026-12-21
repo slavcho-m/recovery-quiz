@@ -1,10 +1,40 @@
 import type { ApiClient, Result } from '@rq/api-client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { DISCLAIMER, domainLabel } from '../labels';
 import btn from '../../../shared/ui/buttons.module.css';
 import styles from './ResultScreen.module.css';
 import screen from './screen.module.css';
 import { ScoreRing } from '../components/ScoreRing';
+
+const COUNT_MS = 1100;
+
+function prefersReducedMotion(): boolean {
+  // No matchMedia (tests, very old browsers): show the result at once.
+  return typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** 0 to 1 over the count-up, eased out; 1 at once when motion is reduced. */
+function useCountUp(durationMs: number): number {
+  const reduce = prefersReducedMotion();
+  const [progress, setProgress] = useState(reduce ? 1 : 0);
+  useEffect(() => {
+    if (reduce) return;
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / durationMs);
+      setProgress(1 - (1 - t) ** 3);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [reduce, durationMs]);
+  return progress;
+}
+
+/** Staggers the entrance of each block; the CSS animation itself lives in the module. */
+const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
 interface Props {
   result: Result;
@@ -16,6 +46,8 @@ interface Props {
 export function ResultScreen({ result, sessionId, client, onRestart }: Props) {
   const [downloading, setDownloading] = useState(false);
   const [downloadFailed, setDownloadFailed] = useState(false);
+  const progress = useCountUp(COUNT_MS);
+  const settled = progress === 1;
 
   // The client fetches the JSON; a Blob URL and a temporary link save it as a file.
   async function downloadFhir() {
@@ -41,15 +73,15 @@ export function ResultScreen({ result, sessionId, client, onRestart }: Props) {
 
   return (
     <section className={`${screen.screen} ${styles.result}`} aria-labelledby="result-title">
-      <h1 id="result-title" className={screen.title}>Your recovery score</h1>
+      <h1 id="result-title" className={`${screen.title} ${styles.enter}`}>Your recovery score</h1>
 
       <div className={styles.top}>
-        <div className={styles.summary}>
-          <ScoreRing score={result.overall} band={result.band} />
-          <p className={styles.band}>{result.band}</p>
+        <div className={`${styles.summary} ${styles.enter}`} style={delay(80)}>
+          <ScoreRing score={result.overall} band={result.band} shown={result.overall * progress} settled={settled} />
+          <p className={`${styles.band} ${styles.bandIn}`} style={delay(COUNT_MS + 80)}>{result.band}</p>
         </div>
 
-        <div className={styles.domains}>
+        <div className={`${styles.domains} ${styles.enter}`} style={delay(160)}>
           <h2 className={styles.h2}>By area</h2>
           <ul className={styles.list}>
             {result.domains.map((d) => {
@@ -57,7 +89,7 @@ export function ResultScreen({ result, sessionId, client, onRestart }: Props) {
               return (
                 <li key={d.domain} className={styles.domain}>
                   <span id={labelId} className={styles.domainName}>{domainLabel(d.domain)}</span>
-                  <meter className={styles.meter} min={0} max={100} value={d.score} aria-labelledby={labelId} />
+                  <meter className={styles.meter} min={0} max={100} value={settled ? d.score : d.score * progress} aria-labelledby={labelId} />
                   <span className={styles.domainScore}>{d.score}</span>
                 </li>
               );
@@ -68,13 +100,18 @@ export function ResultScreen({ result, sessionId, client, onRestart }: Props) {
 
       {result.suggestions.length > 0 && (
         <div className={styles.suggestions}>
-          <h2 className={styles.h2}>Suggestions</h2>
+          <h2 className={`${styles.h2} ${styles.enter}`} style={delay(300)}>Suggestions</h2>
           <ul className={styles.list}>
-            {result.suggestions.map((s) => (
-              <li key={s.ruleId} className={styles.suggestion}>
+            {result.suggestions.map((s, i) => (
+              <li key={s.ruleId} className={`${styles.suggestion} ${styles.enter}`} style={delay(380 + i * 90)}>
                 <p className={styles.suggestionText}>{s.text}</p>
                 <details className={styles.details}>
-                  <summary>Because you answered</summary>
+                  <summary>
+                    <span>Because you answered</span>
+                    <svg className={styles.chevron} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </summary>
                   <ul className={styles.triggers}>
                     {s.triggeredBy.map((t) => (
                       <li key={t.linkId}>{t.questionText} {'\u2014'} {t.answerDisplay}</li>
@@ -88,11 +125,11 @@ export function ResultScreen({ result, sessionId, client, onRestart }: Props) {
         </div>
       )}
 
-      <div className={screen.disclaimer}>
+      <div className={`${screen.disclaimer} ${styles.enter}`} style={delay(700)}>
         {DISCLAIMER.map((p) => <p key={p}>{p}</p>)}
       </div>
 
-      <div className={btn.row}>
+      <div className={`${btn.row} ${styles.enter}`} style={delay(760)}>
         <button type="button" className={btn.primary} onClick={onRestart}>Start again</button>
       </div>
 

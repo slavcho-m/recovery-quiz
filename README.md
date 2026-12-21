@@ -38,6 +38,7 @@ Each line below can be checked in the code.
 - **Exact, reproducible scoring.** Integer points, exact fractions (`math/big`), one half-up rounding per displayed number. Every result stores the questionnaire and scoring versions and a per-question breakdown ([ADR: exact arithmetic](docs/adr/exact-arithmetic.md)).
 - **FHIR R4 at the boundary, plus an exporter.** The questionnaire is served as a FHIR Questionnaire, a finished quiz downloads as a QuestionnaireResponse, and an exporter Lambda writes each completed session to an encrypted S3 bucket through DynamoDB Streams, with retries and a dead-letter queue ([ADR: FHIR at the boundaries](docs/adr/fhir-at-the-boundaries-and-exporter.md)). The official HL7 validator checks the golden FHIR files in CI.
 - **Resilient by construction.** Refresh resumes from the server, identical writes are no-ops, stale writes get a 409 with the current state, session start is idempotent through a DynamoDB transaction ([section 6](#6-resilience)).
+- **Two clients, one contract.** The web app and a React Native (Expo) app in `mobile/` both talk to the API through the same typed client, generated from `api/openapi.yaml`.
 - **Keyless CI/CD.** GitHub authenticates to AWS with short-lived OIDC tokens; no AWS keys exist in GitHub. Deploys are limited to the `production` environment, which only accepts `main` ([ADR: keyless deploys](docs/adr/keyless-oidc-role-split.md)).
 - **Accessibility tested.** The start, question, result and expired screens are checked with axe against the WCAG 2.0, 2.1 and 2.2 A and AA rules, on a phone-size and a desktop-size viewport (`web/e2e/helpers.ts`, `web/e2e/quiz.spec.ts`). Automated checks find only part of the possible problems; this is a floor, not a conformance claim.
 - **Private by design.** No name, email, IP address or other identifier is collected. No third-party scripts, fonts or analytics; the content security policy allows only the site's own origin.
@@ -211,6 +212,7 @@ backend/
     validate/                the content validator CLI
     smoke/                   the post-deploy smoke test
 web/                         React 19 + Vite web app; e2e/ holds Playwright tests
+mobile/                      React Native (Expo) app; a standalone npm project, outside the workspace
 packages/api-client/         typed client generated from api/openapi.yaml
 api/openapi.yaml             the API contract
 infra/                       template.yaml (the stack), bootstrap.yaml (CI trust and roles, deployed once)
@@ -257,7 +259,7 @@ Users can go back and change an answer. The server re-plans the path from the ne
 
 ## 5. API
 
-The contract is [`api/openapi.yaml`](api/openapi.yaml) (OpenAPI 3.1). The web and API-client types are generated from it, and CI fails if they drift. A contract test, `backend/internal/httpapi/harness_test.go`, validates every response the server produces in any HTTP test against the spec (`kin-openapi`).
+The contract is [`api/openapi.yaml`](api/openapi.yaml) (OpenAPI 3.1). The typed API client in `packages/api-client` is generated from it and used by both the web and the mobile app; CI fails if the generated types drift. A contract test, `backend/internal/httpapi/harness_test.go`, validates every response the server produces in any HTTP test against the spec (`kin-openapi`).
 
 | Method and path | What it does | Success |
 |---|---|---|
@@ -507,7 +509,7 @@ Only a real deploy could reveal these. Each was diagnosed from evidence, not gue
 - **The exporter is a file drop, not an EMR integration.** It writes a valid FHIR QuestionnaireResponse to an encrypted bucket. Nothing reads that bucket, and the pipeline's role deliberately cannot, so the smoke test does not check exports. A real hand-off needs an adapter ([section 14](#14-evolution-path)). The FHIR files are checked by the HL7 validator in CI; the live bucket is not.
 - **The performance targets are partly measured.** The function's warm time (about 4.7 ms) and cold path (about 257 ms) are measured; the memory size was chosen from them ([section 9](#function-size)). End-to-end p95 under 300 ms per answer, as a user sees it, has not been load-tested, and the cold-path figures are one sample each.
 - **Throughput is capped by account settings** (Lambda concurrency 10, the API route throttle). The documented mitigation needs no Go code.
-- **Mobile app: a client exists, with no automated tests yet.** A React Native (Expo) client lives in `mobile/`. It uses the same API contract and the same client package as the web app. It has no automated tests yet.
+- **The mobile app has no automated tests yet.** The React Native (Expo) client in `mobile/` uses the same API contract and client package as the web app, and was checked by type checking and bundling only, locally: CI does not build it.
 - **Automated accessibility checks are not a full audit.** Manual testing with assistive technology has not been done beyond keyboard-only operation, which has an end-to-end test.
 - **Single region** (eu-central-1). No WAF in front of CloudFront.
 - **Nothing is stubbed in the running system.** Everything described above is deployed code, except where this section says otherwise.

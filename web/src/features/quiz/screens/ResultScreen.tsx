@@ -1,6 +1,6 @@
 import type { ApiClient, Result } from '@rq/api-client';
-import { useEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { DISCLAIMER, domainLabel } from '../labels';
 import btn from '../../../shared/ui/buttons.module.css';
 import styles from './ResultScreen.module.css';
@@ -35,6 +35,60 @@ function useCountUp(durationMs: number): number {
 
 /** Staggers the entrance of each block; the CSS animation itself lives in the module. */
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
+
+/**
+ * A <details> that opens and closes smoothly: the body's height and opacity
+ * are animated with the Web Animations API, and the element stays a real
+ * <details> (keyboard, screen readers, find-in-page). Without element.animate
+ * or with reduced motion it simply toggles.
+ */
+function Disclosure({ summary, children }: { summary: ReactNode; children: ReactNode }) {
+  const details = useRef<HTMLDetailsElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const running = useRef<Animation | null>(null);
+
+  function toggle(e: MouseEvent) {
+    const d = details.current;
+    const b = body.current;
+    if (!d || !b || typeof b.animate !== 'function' || prefersReducedMotion()) {
+      if (d) d.dataset.state = d.open ? 'closed' : 'open';
+      return; // the native toggle does the rest
+    }
+    e.preventDefault();
+    const opening = d.dataset.state !== 'open';
+    const from = d.open ? b.getBoundingClientRect().height : 0;
+    running.current?.cancel();
+    d.dataset.state = opening ? 'open' : 'closed';
+    d.open = true;
+    const to = opening ? b.scrollHeight : 0;
+    const anim = b.animate(
+      [
+        { height: `${from}px`, opacity: opening ? 0 : 1 },
+        { height: `${to}px`, opacity: opening ? 1 : 0 },
+      ],
+      { duration: 260, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
+    );
+    running.current = anim;
+    anim.onfinish = () => {
+      running.current = null;
+      if (!opening) d.open = false;
+    };
+  }
+
+  return (
+    <details ref={details} className={styles.details} data-state="closed">
+      <summary onClick={toggle}>
+        {summary}
+        <svg className={styles.chevron} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </summary>
+      <div ref={body} className={styles.detailsBody}>
+        {children}
+      </div>
+    </details>
+  );
+}
 
 interface Props {
   result: Result;
@@ -105,20 +159,14 @@ export function ResultScreen({ result, sessionId, client, onRestart }: Props) {
             {result.suggestions.map((s, i) => (
               <li key={s.ruleId} className={`${styles.suggestion} ${styles.enter}`} style={delay(380 + i * 90)}>
                 <p className={styles.suggestionText}>{s.text}</p>
-                <details className={styles.details}>
-                  <summary>
-                    <span>Because you answered</span>
-                    <svg className={styles.chevron} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                      <path d="M6 9l6 6 6-6" />
-                    </svg>
-                  </summary>
+                <Disclosure summary={<span>Because you answered</span>}>
                   <ul className={styles.triggers}>
                     {s.triggeredBy.map((t) => (
                       <li key={t.linkId}>{t.questionText} {'\u2014'} {t.answerDisplay}</li>
                     ))}
                   </ul>
                   {s.evidence.length > 0 && <p className={styles.evidence}>Evidence: {s.evidence.join(', ')}</p>}
-                </details>
+                </Disclosure>
               </li>
             ))}
           </ul>

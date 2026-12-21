@@ -129,7 +129,7 @@
   transition: transform var(--motion) ease;
 }
 
-.details[open] .chevron {
+.details[data-state='open'] .chevron {
   transform: rotate(180deg);
 }
 
@@ -137,13 +137,15 @@
   transform: translateY(2px);
 }
 
-.details[open] summary:hover .chevron {
+.details[data-state='open'] summary:hover .chevron {
   transform: rotate(180deg) translateY(2px);
 }
 
-.details[open] > :not(summary) {
-  animation: rise 240ms ease-out both;
+/* Clips the content while its height animates. */
+.detailsBody {
+  overflow: hidden;
 }
+
 
 .triggers {
   margin: var(--s2) 0 0;
@@ -285,8 +287,7 @@
   .enter,
   .bandIn,
   .settled,
-  .settled .ripple,
-  .details[open] > :not(summary) {
+  .settled .ripple {
     animation: none !important;
   }
 

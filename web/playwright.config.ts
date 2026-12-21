@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Own port, so a dev server on :8080 (docker compose) is never hit or reused.
+// Own port, so a dev server on :8642 (docker compose) is never hit or reused.
 const API_PORT = 8090;
 
 // Two servers: the Go API on the memory store (nothing to install, nothing

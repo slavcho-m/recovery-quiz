@@ -143,7 +143,7 @@ func (r response) state(t *testing.T) session.State {
 // the clients generate their types from from drifting away from the code.
 func (h *harness) do(method, path, body string, headers map[string]string) response {
 	h.t.Helper()
-	req := httptest.NewRequest(method, "http://localhost:8080"+path, strings.NewReader(body))
+	req := httptest.NewRequest(method, "http://localhost:8642"+path, strings.NewReader(body))
 	if body != "" {
 		req.Header.Set("Content-Type", "application/json")
 	}
@@ -163,7 +163,7 @@ func (h *harness) do(method, path, body string, headers map[string]string) respo
 
 func (h *harness) checkContract(method, path string, res response) {
 	h.t.Helper()
-	probe := httptest.NewRequest(method, "http://localhost:8080"+path, nil)
+	probe := httptest.NewRequest(method, "http://localhost:8642"+path, nil)
 	route, params, err := h.router.FindRoute(probe)
 	if err != nil {
 		// The spec has no path for this request (an unknown address or a

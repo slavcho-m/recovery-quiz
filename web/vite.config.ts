@@ -4,8 +4,8 @@ import { defineConfig } from 'vitest/config';
 // Dev and preview forward the API to the local Go server. In production the
 // app and the API share one origin (CloudFront routes /v1), so the client
 // uses relative URLs and there is no CORS at all.
-// API_ORIGIN lets the e2e tests use their own API without touching a dev server on :8080.
-const origin = process.env.API_ORIGIN ?? 'http://localhost:8080';
+// API_ORIGIN lets the e2e tests use their own API without touching a dev server on :8642.
+const origin = process.env.API_ORIGIN ?? 'http://localhost:8642';
 const api = { '/v1': origin, '/healthz': origin };
 
 export default defineConfig({

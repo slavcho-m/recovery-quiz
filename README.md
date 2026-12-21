@@ -87,7 +87,7 @@ Setup checks the tools above, names any that are missing, and installs every dep
    npm run dev -w @rq/web
    ```
 
-   The dev server prints its address (Vite's default is <http://localhost:5173>). It forwards `/v1` and `/healthz` to the API on port 8080, which is what CloudFront does in production, so the browser sees one origin.
+   The dev server prints its address (Vite's default is <http://localhost:5173>). It forwards `/v1` and `/healthz` to the API on port 8642, which is what CloudFront does in production, so the browser sees one origin. If port 8642 is taken on your machine, set the environment variable `ADDR` for the API (for example `:9000`) and `API_ORIGIN` for the web dev server (`http://localhost:9000`).
 
 ### (b) Full stack on DynamoDB Local
 
@@ -97,7 +97,7 @@ Setup checks the tools above, names any that are missing, and installs every dep
    make up
    ```
 
-   The API answers on <http://localhost:8080>. The table is in memory and is gone when the containers stop.
+   The API answers on <http://localhost:8642>. The table is in memory and is gone when the containers stop.
 
 2. Start the web dev server as in (a) step 2.
 3. Stop everything.

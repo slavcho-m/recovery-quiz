@@ -1,10 +1,11 @@
 import type { ApiClient, Result } from '@rq/api-client';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
-import { DISCLAIMER, domainLabel } from '../labels';
+import { domainLabel } from '../labels';
 import btn from '../../../shared/ui/buttons.module.css';
 import styles from './ResultScreen.module.css';
 import screen from './screen.module.css';
+import { Disclaimer } from '../components/Disclaimer';
 import { ScoreRing } from '../components/ScoreRing';
 
 const COUNT_MS = 1100;
@@ -173,8 +174,8 @@ export function ResultScreen({ result, sessionId, client, onRestart }: Props) {
         </div>
       )}
 
-      <div className={`${screen.disclaimer} ${styles.enter}`} style={delay(700)}>
-        {DISCLAIMER.map((p) => <p key={p}>{p}</p>)}
+      <div className={styles.enter} style={delay(700)}>
+        <Disclaimer />
       </div>
 
       <div className={`${btn.row} ${styles.enter}`} style={delay(760)}>

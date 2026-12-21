@@ -8,6 +8,13 @@ import { defineConfig } from 'vitest/config';
 const origin = process.env.API_ORIGIN ?? 'http://localhost:8642';
 const api = { '/v1': origin, '/healthz': origin };
 
+// Node 25 and newer have a built-in localStorage that, without a backing file,
+// is undefined and shadows jsdom's, so every storage test fails. Switch the
+// built-in off in the test workers where the flag exists (Node 22.4+).
+const testExecArgv = process.allowedNodeEnvironmentFlags.has('--experimental-webstorage')
+  ? ['--no-experimental-webstorage']
+  : [];
+
 export default defineConfig({
   plugins: [react()],
   server: { proxy: api },
@@ -17,5 +24,6 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'], // e2e/ belongs to Playwright
     css: { modules: { classNameStrategy: 'non-scoped' } },
+    poolOptions: { forks: { execArgv: testExecArgv }, threads: { execArgv: testExecArgv } },
   },
 });

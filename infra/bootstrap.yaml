@@ -277,7 +277,7 @@ Resources:
                 Resource: !Sub arn:${AWS::Partition}:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:${StackName}-*
               # IAM only for roles whose name starts with the stack name, so
               # this role cannot be used to mint arbitrary roles (the
-              # function's own role is the only one the stack creates).
+              # stack's own roles, one per function, are the only ones it creates).
               - Sid: StackRoles
                 Effect: Allow
                 Action:

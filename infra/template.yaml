@@ -464,7 +464,8 @@ Resources:
       BucketEncryption:
         ServerSideEncryptionConfiguration:
           # SSE-S3, not the CMK: these are public static assets, nothing secret
-          # to protect. The CMK is reserved for the data (the sessions table).
+          # to protect. The CMK is reserved for the data (the sessions table and
+          # the FHIR export bucket).
           - ServerSideEncryptionByDefault:
               SSEAlgorithm: AES256
       VersioningConfiguration: # a bad deploy can be rolled back by restoring versions

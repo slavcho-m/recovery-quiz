@@ -1,9 +1,10 @@
 import type { Step } from '@rq/api-client';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { easeOut, Enter, useReducedMotion } from '../../../shared/motion';
 import { Button, buttonRow } from '../../../shared/ui/Button';
 import { useTheme } from '../../../theme/ThemeProvider';
-import { fonts, fontSize, radius, space } from '../../../theme/tokens';
+import { fonts, fontSize, motionMs, radius, space } from '../../../theme/tokens';
 import { ErrorPanel } from '../components/ErrorPanel';
 import { areaLabel } from '../labels';
 import type { QuizError } from '../useQuiz';
@@ -31,6 +32,26 @@ export function QuestionScreen({ step, number, total, pending, error, onChoose, 
     setChoice(step.answer?.code ?? null);
   }
 
+  // The progress bar slides to its new width, as the web's CSS transition does.
+  const reduce = useReducedMotion();
+  const fill = useRef(new Animated.Value(number / total)).current;
+  useEffect(() => {
+    if (reduce) fill.setValue(number / total);
+    else Animated.timing(fill, { toValue: number / total, duration: motionMs, easing: easeOut, useNativeDriver: false }).start();
+  }, [number, total, reduce, fill]);
+
+  // A save is a round trip to the server, which decides the next question. The screen stays as it is
+  // (no dimming) and only a save that takes noticeably long shows a small spinner on the chosen option.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!pending) {
+      setSlow(false);
+      return;
+    }
+    const timer = setTimeout(() => setSlow(true), 250);
+    return () => clearTimeout(timer);
+  }, [pending]);
+
   const confirm = (code: string) => {
     if (code === step.answer?.code) onForward();
     else onChoose(step.linkId, code);
@@ -46,7 +67,7 @@ export function QuestionScreen({ step, number, total, pending, error, onChoose, 
   return (
     <View>
       <View style={styles.top}>
-        {number > 1 ? <Button variant="text" label="Back" disabled={pending} onPress={onBack} /> : <View />}
+        {number > 1 ? <Button variant="text" label="Back" onPress={() => !pending && onBack()} /> : <View />}
         <Text accessibilityLiveRegion="polite" style={[styles.count, { color: colors.muted }]}>Question {number} of {total}</Text>
       </View>
       <View
@@ -56,9 +77,13 @@ export function QuestionScreen({ step, number, total, pending, error, onChoose, 
         accessibilityValue={{ min: 1, max: total, now: number, text: `Question ${number} of ${total}` }}
         style={[styles.bar, { backgroundColor: colors.line }]}
       >
-        <View style={[styles.fill, { width: `${(number / total) * 100}%`, backgroundColor: colors.accent }]} />
+        <Animated.View
+          style={[styles.fill, { width: fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }), backgroundColor: colors.accent }]}
+        />
       </View>
 
+      {/* A new question slides in from the right, as on the web. */}
+      <Enter key={step.linkId} from="right" duration={motionMs}>
       <Text style={[styles.area, { color: colors.muted }]}>{areaLabel(step)}</Text>
       <Text accessibilityRole="header" style={[styles.question, { color: colors.text }]}>{step.text}</Text>
       <View style={styles.options} accessibilityRole="radiogroup">
@@ -69,7 +94,6 @@ export function QuestionScreen({ step, number, total, pending, error, onChoose, 
               key={o.code}
               accessibilityRole="radio"
               accessibilityState={{ selected, disabled: pending, busy: pending && selected }}
-              disabled={pending}
               onPress={() => tap(o.code)}
               style={[
                 styles.option,
@@ -80,14 +104,16 @@ export function QuestionScreen({ step, number, total, pending, error, onChoose, 
                 {selected && <View style={[styles.dot, { backgroundColor: colors.accent }]} />}
               </View>
               <Text style={[styles.optionText, { color: colors.text, fontFamily: selected ? fonts.bold : fonts.regular }]}>{o.display}</Text>
+              {selected && pending && slow && <ActivityIndicator size="small" color={colors.accent} />}
             </Pressable>
           );
         })}
       </View>
+      </Enter>
 
       {error && <ErrorPanel error={error} pending={pending} onRetry={onRetry} />}
       <View style={buttonRow}>
-        <Button label="Next" disabled={pending || choice === null} onPress={() => choice && confirm(choice)} />
+        <Button label="Next" disabled={choice === null} onPress={() => !pending && choice && confirm(choice)} />
       </View>
     </View>
   );

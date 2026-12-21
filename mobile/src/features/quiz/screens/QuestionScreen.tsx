@@ -1,6 +1,6 @@
 import type { Step } from '@rq/api-client';
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { easeOut, Enter, useReducedMotion } from '../../../shared/motion';
 import { Button, buttonRow } from '../../../shared/ui/Button';
 import { useTheme } from '../../../theme/ThemeProvider';
@@ -40,19 +40,42 @@ export function QuestionScreen({ step, number, total, pending, error, onChoose, 
     else Animated.timing(fill, { toValue: number / total, duration: motionMs, easing: easeOut, useNativeDriver: false }).start();
   }, [number, total, reduce, fill]);
 
-  // A save is a round trip to the server, which decides the next question. The screen stays as it is
-  // (no dimming) and only a save that takes noticeably long shows a small spinner on the chosen option.
+  // The server decides the next question, so a save is a round trip. To keep that from reading as a
+  // stall, the current question starts sliding out the moment an answer is confirmed, while the save
+  // runs; the next one slides in when the server answers. A failed save brings the question back.
+  const leave = useRef(new Animated.Value(0)).current;
+  const leftFrom = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    // A new question: fully visible again before paint (its own Enter slides it in).
+    leave.setValue(0);
+    leftFrom.current = null;
+  }, [step.linkId, leave]);
+  useEffect(() => {
+    // The save ended but the question did not change (an error): slide it back in for Retry.
+    if (!pending && leftFrom.current === step.linkId) {
+      leftFrom.current = null;
+      Animated.timing(leave, { toValue: 0, duration: motionMs, easing: easeOut, useNativeDriver: true }).start();
+    }
+  }, [pending, step.linkId, leave]);
+  const slideOut = () => {
+    leftFrom.current = step.linkId;
+    if (reduce) return;
+    Animated.timing(leave, { toValue: 1, duration: 180, easing: Easing.in(Easing.quad), useNativeDriver: true }).start();
+  };
+
+  // Only a save still running well after the slide-out shows a small spinner.
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     if (!pending) {
       setSlow(false);
       return;
     }
-    const timer = setTimeout(() => setSlow(true), 250);
+    const timer = setTimeout(() => setSlow(true), 430);
     return () => clearTimeout(timer);
   }, [pending]);
 
   const confirm = (code: string) => {
+    slideOut();
     if (code === step.answer?.code) onForward();
     else onChoose(step.linkId, code);
   };
@@ -62,6 +85,11 @@ export function QuestionScreen({ step, number, total, pending, error, onChoose, 
     if (pending) return;
     setChoice(code);
     confirm(code);
+  };
+
+  const leaving = {
+    opacity: leave.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+    transform: [{ translateX: leave.interpolate({ inputRange: [0, 1], outputRange: [0, -16] }) }],
   };
 
   return (
@@ -83,6 +111,9 @@ export function QuestionScreen({ step, number, total, pending, error, onChoose, 
       </View>
 
       {/* A new question slides in from the right, as on the web. */}
+      <View>
+      {pending && slow && <ActivityIndicator style={styles.spinner} size="small" color={colors.accent} />}
+      <Animated.View style={leaving}>
       <Enter key={step.linkId} from="right" duration={motionMs}>
       <Text style={[styles.area, { color: colors.muted }]}>{areaLabel(step)}</Text>
       <Text accessibilityRole="header" style={[styles.question, { color: colors.text }]}>{step.text}</Text>
@@ -104,12 +135,13 @@ export function QuestionScreen({ step, number, total, pending, error, onChoose, 
                 {selected && <View style={[styles.dot, { backgroundColor: colors.accent }]} />}
               </View>
               <Text style={[styles.optionText, { color: colors.text, fontFamily: selected ? fonts.bold : fonts.regular }]}>{o.display}</Text>
-              {selected && pending && slow && <ActivityIndicator size="small" color={colors.accent} />}
             </Pressable>
           );
         })}
       </View>
       </Enter>
+      </Animated.View>
+      </View>
 
       {error && <ErrorPanel error={error} pending={pending} onRetry={onRetry} />}
       <View style={buttonRow}>
@@ -140,4 +172,5 @@ const styles = StyleSheet.create({
   radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 12, height: 12, borderRadius: 6 },
   optionText: { flex: 1, fontSize: fontSize.body },
+  spinner: { position: 'absolute', top: space.s7, alignSelf: 'center', zIndex: 1 },
 });

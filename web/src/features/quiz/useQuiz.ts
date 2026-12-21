@@ -47,12 +47,20 @@ export function useQuiz(client: ApiClient = defaultClient) {
   // Settle on a State: show the right question, or finish when every question is answered.
   const settle = useCallback(
     async (s: State): Promise<void> => {
+      if (s.status !== 'completed' && s.current === null) {
+        // Every question is answered. Keep the last question on screen while the quiz is
+        // completed: adopting this state first (current = null) would resolve the view to the
+        // first question for the length of the round trip, which showed as a flash.
+        stateRef.current = s;
+        const r = await client.complete(s.sessionId, s.version);
+        adopt(s);
+        setResult(r);
+        setPhase('result');
+        return;
+      }
       adopt(s);
       if (s.status === 'completed') {
         setResult(await client.getResult(s.sessionId));
-        setPhase('result');
-      } else if (s.current === null) {
-        setResult(await client.complete(s.sessionId, s.version));
         setPhase('result');
       } else {
         setPhase('quiz');

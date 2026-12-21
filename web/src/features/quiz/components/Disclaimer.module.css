@@ -1,0 +1,44 @@
+/* The disclaimer: a labelled box that cannot be missed, one sentence, the full text one click away. */
+.note {
+  padding: var(--s4) var(--s5);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--r1);
+  background: var(--soft);
+  font-size: 15px;
+}
+
+.title {
+  margin: 0 0 var(--s1);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.line {
+  margin: 0;
+  color: var(--text);
+}
+
+.full p {
+  margin: var(--s3) 0 0;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: calc(-1 * var(--s3));
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 15px var(--font-ui);
+  color: var(--acctext);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}

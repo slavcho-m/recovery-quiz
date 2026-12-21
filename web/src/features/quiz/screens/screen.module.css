@@ -16,16 +16,6 @@
   margin-bottom: var(--s3);
 }
 
-.meta {
-  font-weight: 700;
-  margin-bottom: var(--s6);
-}
-
-.disclaimer p {
-  color: var(--muted);
-  margin-bottom: var(--s3);
-}
-
 .how {
   margin-top: var(--s5);
   font-size: 14px;

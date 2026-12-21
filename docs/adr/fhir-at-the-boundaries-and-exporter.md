@@ -14,6 +14,6 @@ The app's own API is a simple step-by-step contract; FHIR appears at three edges
 
 ## Consequences
 
-- The export is at-least-once but idempotent (same key). It is a file drop standing in for the real hand-off; a real EMR needs an adapter ([README, evolution path](../../README.md#15-evolution-path)).
+- The export is at-least-once but idempotent (same key). It is a file drop standing in for the real hand-off; a real EMR needs an adapter ([README, evolution path](../../README.md#evolution-path)).
 - The pipeline's deploy role cannot read the export bucket on purpose, so the smoke test does not check exports.
 - The HL7 validator checks golden files produced by the same mapping code the exporter calls; it does not read the live bucket.

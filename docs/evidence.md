@@ -1,4 +1,14 @@
-# Evidence reference key
+# Question design and evidence
+
+## Question design
+
+**How the questions were derived.** Each domain is built on constructs from validated instruments and sport-science consensus (the Insomnia Severity Index, the Perceived Stress Scale, the Hooper Index, the Short Recovery and Stress Scale, session-RPE and others) but **every question and every suggestion is written in our own words**. That is deliberate: most of these instruments are copyrighted. The ISI is proprietary (Mapi Research Trust), the PSS requires permission, the recovery-stress scales are published in a copyrighted manual, and only WHO-5 is openly licensed (CC BY-NC-SA 3.0 IGO); no item from any of them is reproduced.
+
+**What is scored, and why.** Every question is scored 0-4, because a fixed-length design needs every domain to carry exactly three scored questions. The evidence supports the *direction* of most items, not thresholds. Only two thresholds rest on a consensus statement: 7 or more hours of sleep (AASM and SRS, `E S12`) and the importance of regular sleep times (NSF, `B S12`, which gives no numeric threshold; our band edges are our own). Caffeine, alcohol and screens rest on meta-analyses of associations, which support softer claims, so their tips say what the research shows without hour figures and dose advice. The points assigned to each answer, and the band edges, are design choices and are presented as such. ACWR was dropped on purpose: it needs daily data and is heavily criticised (`E S16`); the training opener asks "compared with your usual, how hard was your training this week?" instead.
+
+**Guardrails.** No diagnosis, no clinical or mental-health cut-offs, no medication, supplement or dose advice. Low mood gets a habit-level tip with a gentle pointer to talk to someone, never clinical language.
+
+## Evidence reference key
 
 Every suggestion in `backend/content/scoring.v1.json` carries an `evidence` list of short references. This file is the key: reference, full citation, link and strength of the evidence. A suggestion's references are returned in the API result (`suggestions[].evidence`), so a clinician can trace any tip to its source.
 

@@ -1,6 +1,6 @@
 # Local development: the API on DynamoDB Local.
 #
-#   make up     start everything, API on http://localhost:8080
+#   make up     start everything, API on http://localhost:8642
 #   make down   stop and remove it
 #
 # DynamoDB Local runs in memory: data is gone when the container stops.
@@ -56,7 +56,7 @@ services:
       dynamodb-init:
         condition: service_completed_successfully
     environment:
-      ADDR: ":8080"
+      ADDR: ":8642"
       STORE: dynamodb
       TABLE_NAME: recovery-quiz-local
       DYNAMODB_ENDPOINT: http://dynamodb:8000
@@ -65,4 +65,4 @@ services:
       AWS_SECRET_ACCESS_KEY: local
       AWS_REGION: eu-central-1
     ports:
-      - "8080:8080"
+      - "8642:8642"

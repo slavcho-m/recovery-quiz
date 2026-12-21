@@ -87,7 +87,7 @@ const PHASES: Phase[] = [
   },
   {
     title: 'Finishing',
-    lead: 'The FHIR exporter (Streams to Lambda to encrypted S3, with a dead-letter queue and an alarm), the documentation, and this page.',
+    lead: 'The FHIR exporter (Streams to Lambda to encrypted S3, with a dead-letter queue and an alarm), the documentation, this page, and a React Native (Expo) app on the same typed API client.',
     points: ['Everything on this page is taken from the README, the decision records and the code.'],
   },
 ];

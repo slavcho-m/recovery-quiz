@@ -13,7 +13,7 @@ const ROWS: Row[] = [
   {
     name: 'Refresh',
     need: 'Brief: refreshing must not lose anything.',
-    how: 'The server is the source of truth. The browser keeps only the session ID. On load, GET returns the state and the next question, and the app offers "Pick up where you left off?".',
+    how: 'The server is the source of truth. The browser, or the phone app, keeps only the session ID. On load, GET returns the state and the next question, and the app offers "Pick up where you left off?".',
     tests: ['e2e: a refresh mid-quiz offers to resume on the same question', 'TestStartAndResume', 'TestGetAndNotFound'],
   },
   {
@@ -31,7 +31,7 @@ const ROWS: Row[] = [
   {
     name: 'Two writers (two tabs)',
     need: 'Conflicts.',
-    how: 'Every write carries expectedVersion and is a conditional write (version = expected). The loser gets 409 with the current state, and the web app adopts it silently.',
+    how: 'Every write carries expectedVersion and is a conditional write (version = expected). The loser gets 409 with the current state, and the app adopts it silently.',
     tests: ['TestVersionConflictReturnsTheCurrentState', 'TestIntegrationConditionalUpdateConflict (real DynamoDB engine)', 'App.test: a 409 silently adopts the returned state'],
   },
   {
@@ -61,7 +61,7 @@ const ROWS: Row[] = [
   {
     name: 'Network failure',
     need: 'Real networks.',
-    how: 'The API client retries only network errors, timeouts and 502/503/504, at most twice. The web app keeps the selection and offers Retry. Retries are safe because writes are idempotent.',
+    how: 'The API client retries only network errors, timeouts and 502/503/504, at most twice. The app keeps the selection and offers Retry. Retries are safe because writes are idempotent.',
     tests: ['packages/api-client client.test.ts', 'App.test: offline keeps the selection and Retry recovers'],
   },
   {

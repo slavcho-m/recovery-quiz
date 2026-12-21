@@ -1,12 +1,12 @@
 // Command api runs the Recovery Quiz HTTP API:
 //
-//	ADDR=:8080 go run ./cmd/api
+//	ADDR=:8642 go run ./cmd/api
 //
 // The same binary runs locally as an HTTP server and, when the AWS Lambda
 // runtime starts it (AWS_LAMBDA_RUNTIME_API is set), as a Lambda function
 // behind an API Gateway HTTP API.
 //
-//	ADDR               listen address when local (default ":8080")
+//	ADDR               listen address when local (default ":8642")
 //	STORE              memory (local default) or dynamodb (Lambda default)
 //	TABLE_NAME         DynamoDB table, required with STORE=dynamodb
 //	DYNAMODB_ENDPOINT  optional, to use DynamoDB Local
@@ -81,7 +81,7 @@ func run(ctx context.Context, getenv func(string) string, stdout, stderr io.Writ
 
 	addr := getenv("ADDR")
 	if addr == "" {
-		addr = ":8080"
+		addr = ":8642"
 	}
 	server := &http.Server{
 		Addr:    addr,

@@ -14,4 +14,4 @@ The quiz collects no name, email, IP address (not logged) or any identifier. A s
 ## Consequences
 
 - Fair comparison across people is preserved: everyone answers exactly 3 scored questions per domain.
-- The path to accounts is documented: Cognito and the HTTP API JWT authorizer to claim an anonymous session ([README, evolution path](../../README.md#15-evolution-path)).
+- The path to accounts is documented: Cognito and the HTTP API JWT authorizer to claim an anonymous session ([README, evolution path](../../README.md#evolution-path)).

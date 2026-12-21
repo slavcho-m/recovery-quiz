@@ -1,0 +1,296 @@
+/* Start screen. Phone: headline, sub-copy, Start with one reassurance line,
+   the example result, the disclaimer, the rundown link; a slim sticky Start
+   once the main one scrolls away. Wide: the intro and the example side by
+   side, the disclaimer and the link as full-width rows below. */
+.start {
+  display: grid;
+  gap: var(--s7);
+  padding-top: var(--s5);
+}
+
+@media (min-width: 860px) {
+  .start {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    column-gap: var(--s8);
+    row-gap: var(--s7);
+    padding-top: var(--s7);
+  }
+
+  .disclaimer,
+  .footer {
+    grid-column: 1 / -1;
+  }
+}
+
+.title {
+  font-size: 34px;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--s4);
+  text-wrap: balance;
+}
+
+@media (min-width: 860px) {
+  .title {
+    font-size: 48px;
+  }
+}
+
+.lead {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 32em;
+  margin: 0 0 var(--s6);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+
+.startButton {
+  min-width: 200px;
+  transition: transform var(--motion) ease, box-shadow var(--motion) ease;
+}
+
+.startButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.startButton:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/* One quiet line under the button answers "what am I committing to?". */
+.reassure {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.reassure span + span::before {
+  content: '\00b7';
+  margin: 0 var(--s2);
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: var(--acctext);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.footer {
+  margin: 0;
+  text-align: center;
+}
+
+.how {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--acctext);
+  text-underline-offset: 4px;
+}
+
+.how::after {
+  content: '\2192';
+  margin-left: var(--s2);
+  transition: transform var(--motion) ease;
+}
+
+.how:hover::after {
+  transform: translateX(3px);
+}
+
+/* The example result: the real score ring and meters, labelled as an example. */
+.preview {
+  margin: 0;
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r3);
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--line), 0 16px 40px -28px rgba(40, 48, 42, 0.45);
+  animation: rise 480ms ease-out both;
+}
+
+@media (min-width: 860px) {
+  .preview {
+    padding: var(--s6);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.previewLabel {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: var(--s4);
+}
+
+.previewTop {
+  display: flex;
+  align-items: center;
+  gap: var(--s5);
+}
+
+.previewTop svg {
+  width: 112px;
+  height: 112px;
+  flex: none;
+}
+
+.band {
+  margin: 0 0 var(--s1);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.bandHint {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.meters {
+  list-style: none;
+  padding: 0;
+  margin: var(--s5) 0;
+  display: grid;
+  gap: var(--s3);
+}
+
+.meters li {
+  display: grid;
+  grid-template-columns: 84px 1fr 28px;
+  align-items: center;
+  gap: var(--s3);
+  font-size: 15px;
+}
+
+.meterName {
+  font-weight: 600;
+}
+
+.meterTrack {
+  height: 8px;
+  border-radius: var(--rpill);
+  background: var(--soft);
+  overflow: hidden;
+}
+
+.meterFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.meterValue {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.youGet {
+  list-style: none;
+  padding: var(--s4) 0 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: var(--s2);
+  font-size: 15px;
+}
+
+.youGet li {
+  display: flex;
+  gap: var(--s2);
+  line-height: 1.45;
+}
+
+/* Sticky Start: phones only (the hook never shows it elsewhere), one button,
+   clear of the home indicator, and the page keeps room for it at the end. */
+.stickyBar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  padding: var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 24px -18px rgba(40, 48, 42, 0.5);
+  animation: slideUp 220ms ease-out both;
+}
+
+.stickyBar .startButton {
+  width: 100%;
+}
+
+.start[data-sticky] {
+  padding-bottom: 88px;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Phone: the Start button spans the width; the reassurance line sits centred under it. */
+@media (max-width: 599px) {
+  .actions {
+    align-items: stretch;
+  }
+
+  .startButton {
+    width: 100%;
+  }
+
+  .reassure {
+    justify-content: center;
+  }
+}
+
+.leave {
+  animation: leave 180ms ease-in forwards;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview,
+  .stickyBar,
+  .leave {
+    animation: none;
+  }
+
+  .startButton,
+  .how::after {
+    transition: none;
+  }
+}

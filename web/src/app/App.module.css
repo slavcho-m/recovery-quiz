@@ -1,6 +1,6 @@
 .app {
   width: 100%;
-  max-width: 640px;
+  max-width: 1040px;
   min-height: 100vh;
   margin: 0 auto;
   padding: var(--s4) var(--s4) var(--s7);
@@ -19,6 +19,16 @@
 
 .main {
   padding-top: var(--s2);
+}
+
+/* Quiz screens keep a reading width; the start screen (data-wide) uses the full app width. */
+.main > * {
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.main > [data-wide] {
+  max-width: none;
 }
 
 @media (min-width: 640px) {

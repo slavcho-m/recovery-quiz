@@ -13,7 +13,7 @@ info:
     saw; if the session has moved on, the server answers 409 with the
     current state attached.
 servers:
-  - url: http://localhost:8080
+  - url: http://localhost:8642
     description: Local development
 tags:
   - name: sessions

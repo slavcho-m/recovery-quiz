@@ -53,10 +53,5 @@ down:
 
 # test-integration runs the DynamoDB adapter tests against DynamoDB Local.
 # Each test creates and deletes its own table.
-test-integration: export DYNAMODB_ENDPOINT := http://localhost:8000
-test-integration: export AWS_ACCESS_KEY_ID := local
-test-integration: export AWS_SECRET_ACCESS_KEY := local
 test-integration:
-	docker compose up -d dynamodb
-	docker compose run --rm dynamodb-init
-	cd $(BACKEND) && go test -count=1 -tags integration ./internal/store/dynamo/...
+	node scripts/test-integration.mjs

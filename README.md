@@ -92,6 +92,8 @@ The same, but the API keeps sessions in memory (lost on restart) instead of in D
    make up
    ```
 
+   Without Make: `docker compose up --build`.
+
    The API answers on <http://localhost:8642>. The table is in memory and is gone when the containers stop.
 
 2. Optionally, start the web dev server against it in a second terminal.
@@ -106,45 +108,41 @@ The same, but the API keeps sessions in memory (lost on restart) instead of in D
    make down
    ```
 
+   Without Make: `docker compose down`.
+
 ### (d) Tests
 
-1. Go unit tests (domain, service, HTTP contract, DynamoDB adapter against a fake, exporter).
+Every command runs from the repository root. `go -C backend` runs Go in the `backend/` module without changing directory, so the same line works in every shell.
 
-   ```sh
-   make test
-   ```
+| Test | With Make | Without Make |
+|---|---|---|
+| Go unit tests: domain, service, HTTP contract, DynamoDB adapter against a fake, exporter | `make test` | `go -C backend test ./...` |
+| Integration tests against the real DynamoDB engine (the transaction and the conditional write). Needs Docker; starts and stops DynamoDB Local itself, and each test creates and deletes its own table | `make test-integration` | `npm run test:integration` |
+| Web unit tests (Vitest, for the web app and the API client) | `npm test` | `npm test` |
+| Browser end-to-end and accessibility tests (Playwright with axe). They start their own API on port 8090 and their own web server on 4173 | `npm run e2e -w @rq/web` | `npm run e2e -w @rq/web` |
 
-2. Integration tests against the real DynamoDB engine (the transaction and the conditional write). They start DynamoDB Local with Docker, and each test creates and deletes its own table.
+The end-to-end tests need the browser once:
 
-   ```sh
-   make test-integration
-   make down
-   ```
+```sh
+npx playwright install chromium
+```
 
-3. Web unit tests (Vitest, for the web app and the API client).
+Optional checks:
 
-   ```sh
-   npm test
-   ```
-
-4. Browser end-to-end and accessibility tests (Playwright with axe). The tests start their own API on port 8090 and their own web server on 4173; the first line installs the browser once.
-
-   ```sh
-   npx playwright install chromium
-   npm run e2e -w @rq/web
-   ```
-
-5. Optional: formatting and vet (`make lint`), a short fuzz run of the answer validator (`make fuzz`), TypeScript types and lint (`npm run typecheck`, `npm run lint`).
+| Check | With Make | Without Make |
+|---|---|---|
+| Go formatting and vet | `make lint` | `gofmt -l backend` (must print nothing), then `go -C backend vet ./...` |
+| A 20-second fuzz run of the answer validator | `make fuzz` | `go -C backend test -run "^$" -fuzz FuzzApply -fuzztime 20s ./internal/questionnaire/` |
+| TypeScript types and lint | `npm run typecheck`, `npm run lint` | `npm run typecheck`, `npm run lint` |
 
 ### (e) The content validator
 
 The validator checks the real questionnaire and scoring files: structure, references, scoring consistency, and the path-length proof ([section 4](#4-how-the-quiz-works)). The service refuses to start on content that fails it.
 
-```sh
-make validate
-```
-
-`make validate-fixtures` runs it on the small synthetic fixtures the tests use.
+| Files | With Make | Without Make |
+|---|---|---|
+| The real questionnaire and scoring | `make validate` | `go -C backend run ./cmd/validate -questionnaire content/questionnaire.v1.json -scoring content/scoring.v1.json` |
+| The small synthetic fixtures the tests use | `make validate-fixtures` | `go -C backend run ./cmd/validate -questionnaire internal/questionnaire/testdata/fixture.questionnaire.json -scoring internal/scoring/testdata/fixture.scoring.json` |
 
 ### (f) The mobile app (Expo)
 

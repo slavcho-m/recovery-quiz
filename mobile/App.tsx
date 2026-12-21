@@ -2,8 +2,9 @@ import { Figtree_400Regular, Figtree_600SemiBold, Figtree_700Bold, useFonts } fr
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Easing, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { ViewProps } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorPanel } from './src/features/quiz/components/ErrorPanel';
 import { Skeleton } from './src/features/quiz/components/Skeleton';
@@ -13,11 +14,11 @@ import { ResultScreen } from './src/features/quiz/screens/ResultScreen';
 import { ResumeScreen } from './src/features/quiz/screens/ResumeScreen';
 import { StartScreen } from './src/features/quiz/screens/StartScreen';
 import { defaultClient, useQuiz } from './src/features/quiz/useQuiz';
-import { Enter } from './src/shared/motion';
+import { easeOut, Enter, useReducedMotion } from './src/shared/motion';
 import { Button } from './src/shared/ui/Button';
 import { ThemeToggle } from './src/shared/ui/ThemeToggle';
 import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
-import { fontSize, fonts, space } from './src/theme/tokens';
+import { fontSize, fonts, motionMs, space } from './src/theme/tokens';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -25,16 +26,29 @@ const queryClient = new QueryClient();
 
 type Quiz = ReturnType<typeof useQuiz>;
 
-function QuizScreens({ q, onStartEdge }: { q: Quiz; onStartEdge: (y: number) => void }) {
+interface ScreensProps {
+  q: Quiz;
+  onStartEdge: (y: number) => void;
+  /** Start with the slide-out (both Start buttons use it). */
+  onStart: () => void;
+  /** Style that slides the start screen out while the session is created. */
+  leaving: Animated.AnimatedProps<ViewProps>["style"];
+  slow: boolean;
+}
+
+function QuizScreens({ q, onStartEdge, onStart, leaving, slow }: ScreensProps) {
   switch (q.phase) {
     case 'loading':
       return q.error ? <ErrorPanel error={q.error} pending={q.pending} onRetry={q.retry} /> : <Skeleton />;
     case 'start':
       return (
-        <>
-          <StartScreen pending={q.pending} onStart={q.start} onStartEdge={onStartEdge} />
+        <View>
+          {q.pending && slow && <ActivityIndicator style={styles.spinner} size="small" />}
+          <Animated.View style={leaving}>
+            <StartScreen pending={q.pending} onStart={onStart} onStartEdge={onStartEdge} />
+          </Animated.View>
           {q.error && <ErrorPanel error={q.error} pending={q.pending} onRetry={q.retry} />}
-        </>
+        </View>
       );
     case 'resume':
       return <ResumeScreen pending={q.pending} onContinue={q.continueSession} onStartOver={q.restart} />;
@@ -79,6 +93,42 @@ function Screens() {
   const [startEdge, setStartEdge] = useState<number | null>(null);
   const sticky = q.phase === 'start' && startEdge !== null && scrollY > mainY + space.s2 + startEdge;
 
+  // Start, like an answer, is a round trip (the server creates the session and picks the first
+  // question). The start screen slides out on the tap; the first question slides in when it is ready.
+  // A failed start slides it back in with the error.
+  const reduce = useReducedMotion();
+  const leave = useRef(new Animated.Value(0)).current;
+  const left = useRef(false);
+  useLayoutEffect(() => {
+    leave.setValue(0);
+    left.current = false;
+  }, [q.phase, leave]);
+  useEffect(() => {
+    if (!q.pending && left.current && q.phase === 'start') {
+      left.current = false;
+      Animated.timing(leave, { toValue: 0, duration: motionMs, easing: easeOut, useNativeDriver: true }).start();
+    }
+  }, [q.pending, q.phase, leave]);
+  const start = () => {
+    if (q.pending) return;
+    left.current = true;
+    if (!reduce) Animated.timing(leave, { toValue: 1, duration: 180, easing: Easing.in(Easing.quad), useNativeDriver: true }).start();
+    q.start();
+  };
+  const leaving = {
+    opacity: leave.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+    transform: [{ translateX: leave.interpolate({ inputRange: [0, 1], outputRange: [0, -16] }) }],
+  };
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!q.pending) {
+      setSlow(false);
+      return;
+    }
+    const timer = setTimeout(() => setSlow(true), 430);
+    return () => clearTimeout(timer);
+  }, [q.pending]);
+
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.bg }]} edges={['top', 'left', 'right']}>
       <ScrollView
@@ -91,7 +141,7 @@ function Screens() {
           <ThemeToggle />
         </View>
         <View style={styles.main} onLayout={(e) => setMainY(e.nativeEvent.layout.y)}>
-          <QuizScreens q={q} onStartEdge={setStartEdge} />
+          <QuizScreens q={q} onStartEdge={setStartEdge} onStart={start} leaving={leaving} slow={slow} />
         </View>
       </ScrollView>
 
@@ -102,7 +152,7 @@ function Screens() {
           style={[styles.stickyBar, { backgroundColor: colors.surface, borderTopColor: colors.line, paddingBottom: space.s3 + insets.bottom }]}
         >
           <View style={styles.stickyRow}>
-            <Button label="Start" disabled={q.pending} onPress={q.start} />
+            <Button label="Start" onPress={start} />
           </View>
         </Enter>
       )}
@@ -161,4 +211,5 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   stickyRow: { flexDirection: 'row' },
+  spinner: { position: 'absolute', top: space.s8, alignSelf: 'center', zIndex: 1 },
 });

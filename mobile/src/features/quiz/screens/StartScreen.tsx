@@ -44,7 +44,7 @@ export function StartScreen({ pending, onStart, onStartEdge }: Props) {
 
       <View onLayout={onActionsLayout} style={styles.actions}>
         <View style={styles.row}>
-          <Button label="Start" disabled={pending} onPress={onStart} />
+          <Button label="Start" onPress={() => !pending && onStart()} />
         </View>
         <Text style={[styles.reassure, { color: colors.muted }]}>About 2 minutes {'\u00b7'} Anonymous {'\u00b7'} Not medical advice</Text>
       </View>

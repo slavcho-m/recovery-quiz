@@ -1,10 +1,11 @@
-// The deployed system, as data. Every fact here comes from README.md, the ADRs
+// The deployed system, as data. Every fact here comes from README.md, docs/, the ADRs
 // and infra/template.yaml; the diagram, the stacked list and the text version
 // are all drawn from this one list, so they cannot disagree.
 
 export const REPO = 'https://github.com/slavcho-m/recovery-quiz';
 export const adr = (file: string) => `${REPO}/blob/main/docs/adr/${file}`;
 export const readme = (anchor = '') => `${REPO}/blob/main/README.md${anchor}`;
+export const doc = (file: string, anchor = '') => `${REPO}/blob/main/docs/${file}${anchor}`;
 
 export type Kind = 'request' | 'data' | 'ops' | 'deploy';
 
@@ -185,21 +186,21 @@ export const NODES: DNode[] = [
     what: 'CloudWatch alarms on the API (5xx), on function errors and throttles, and on the dead-letter queue not being empty. The API function\'s alarms are in the template too; the diagram draws only the export path to keep the arrows readable.',
     why: 'Nobody watches a quiet system, so the system tells the operator when something is wrong, including when the Lambda cap throttles.',
     settings: ['5xx, errors, throttles, DLQ not empty', 'Logs go to CloudWatch with 14-day retention'],
-    links: [{ label: 'README: architecture', href: readme('#3-architecture') }],
+    links: [{ label: 'Architecture', href: doc('ARCHITECTURE.md') }],
   },
   {
     id: 'sns', label: 'SNS topic', group: 'ops', kind: 'ops', col: 1, row: 5,
     what: 'The topic every alarm publishes to.',
     why: 'One place to subscribe an email now and a pager later. It holds no personal data, so it does not need a KMS key.',
     settings: ['Not KMS-encrypted: CloudWatch alarms cannot publish to a topic using the AWS-managed key, and the messages hold no personal data'],
-    links: [{ label: 'README: architecture', href: readme('#3-architecture') }],
+    links: [{ label: 'Architecture', href: doc('ARCHITECTURE.md') }],
   },
   {
     id: 'email', label: 'Email', group: 'ops', kind: 'ops', col: 0, row: 5,
     what: 'The inbox the alarm topic is subscribed to.',
     why: 'The simplest notification that costs nothing.',
     settings: ['One subscription on the SNS topic'],
-    links: [{ label: 'README: architecture', href: readme('#3-architecture') }],
+    links: [{ label: 'Architecture', href: doc('ARCHITECTURE.md') }],
   },
   {
     id: 'gh', label: 'GitHub Actions', group: 'deploy', kind: 'deploy', col: 0, row: 2,
@@ -245,7 +246,7 @@ export const NODES: DNode[] = [
     what: 'A web application firewall attached to the CloudFront distribution.',
     why: 'This is what the single-domain design is for: one attachment point.',
     settings: ['Not built. The README states there is no WAF today.'],
-    links: [{ label: 'README: evolution path', href: readme('#14-evolution-path') }],
+    links: [{ label: 'README: evolution path', href: readme('#evolution-path') }],
   },
   {
     id: 'cognito', label: 'Cognito + JWT', title: 'Amazon Cognito and the JWT authorizer', group: 'designed', kind: 'request', col: 3, row: 0, designed: true,
@@ -254,7 +255,7 @@ export const NODES: DNode[] = [
     settings: ['Not built. The quiz is anonymous by design today.'],
     links: [
       { label: 'ADR: anonymous by design', href: adr('anonymous-by-design.md') },
-      { label: 'README: evolution path', href: readme('#14-evolution-path') },
+      { label: 'README: evolution path', href: readme('#evolution-path') },
     ],
   },
   {
@@ -262,14 +263,14 @@ export const NODES: DNode[] = [
     what: 'Comparing a person\'s result from week to week.',
     why: 'It needs accounts first, and then a comparable measure: anchor items, common-item comparison, path stability or IRT calibration.',
     settings: ['Not built. Considered and deliberately left out while sessions are anonymous.'],
-    links: [{ label: 'README: evolution path', href: readme('#14-evolution-path') }],
+    links: [{ label: 'README: evolution path', href: readme('#evolution-path') }],
   },
   {
     id: 'lab', label: 'Lab ingestion', group: 'designed', kind: 'request', col: 4, row: 1, designed: true,
     what: 'An adapter that turns lab results (typically HL7 v2 or FHIR Observations) into inputs the engine can use.',
     why: 'The same ports-and-adapters pattern as the exporter, in the other direction.',
     settings: ['Not built.'],
-    links: [{ label: 'README: evolution path', href: readme('#14-evolution-path') }],
+    links: [{ label: 'README: evolution path', href: readme('#evolution-path') }],
   },
   {
     id: 'emr', label: 'EMR adapter', title: 'EMR adapter (FHIR, HL7 v2 or vendor API)', group: 'designed', kind: 'data', col: 3, row: 5, designed: true,
@@ -278,7 +279,7 @@ export const NODES: DNode[] = [
     settings: ['Not built. Today the exporter is a file drop to S3.'],
     links: [
       { label: 'ADR: FHIR at the boundaries, plus an exporter', href: adr('fhir-at-the-boundaries-and-exporter.md') },
-      { label: 'README: evolution path', href: readme('#14-evolution-path') },
+      { label: 'README: evolution path', href: readme('#evolution-path') },
     ],
   },
 ];

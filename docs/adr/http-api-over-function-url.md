@@ -8,7 +8,7 @@ An API Gateway HTTP API with a catch-all route, default route throttling (50 req
 
 ## Alternatives considered
 
-- Lambda Function URL. Rejected: it supports only IAM or no authentication, has no throttling settings of its own, and offers no JWT authorizer, which is the planned route to accounts ([README, evolution path](../../README.md#15-evolution-path)).
+- Lambda Function URL. Rejected: it supports only IAM or no authentication, has no throttling settings of its own, and offers no JWT authorizer, which is the planned route to accounts ([README, evolution path](../../README.md#evolution-path)).
 - REST API. Rejected: more features than needed at a higher request price (the API Gateway pricing page lists REST at $3.50 per million requests against $1.00 for HTTP APIs, first tier, US East list prices).
 
 ## Consequences

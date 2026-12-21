@@ -4,7 +4,7 @@
 
 The brief fixes Go on AWS Lambda. The API has eight routes. We need low cold-start cost, simple infrastructure, and code that runs the same locally and deployed.
 
-One API Lambda (`backend/cmd/api`, runtime `provided.al2023`, arm64, 128 MB after measurement, see README section 9) behind an API Gateway HTTP API with a catch-all route `ANY /{proxy+}`. Routing is Go's standard-library `http.ServeMux` with method patterns (`httpapi.New`). The AWS Lambda adapter (`httpadapter.NewV2`) turns API Gateway events into `http.Handler` calls, so the same handler also runs as a plain HTTP server locally (`make dev`). No web framework.
+One API Lambda (`backend/cmd/api`, runtime `provided.al2023`, arm64, 128 MB after measurement, see [scalability and cost](../SCALABILITY.md#function-size)) behind an API Gateway HTTP API with a catch-all route `ANY /{proxy+}`. Routing is Go's standard-library `http.ServeMux` with method patterns (`httpapi.New`). The AWS Lambda adapter (`httpadapter.NewV2`) turns API Gateway events into `http.Handler` calls, so the same handler also runs as a plain HTTP server locally (`make dev`). No web framework.
 
 ## Alternatives considered
 

@@ -1,4 +1,4 @@
-.PHONY: setup test lint fuzz validate validate-fixtures dev up down test-integration
+.PHONY: setup test lint fuzz validate validate-fixtures dev dev-memory up down test-integration
 
 # All targets run from backend/, where the Go module lives.
 BACKEND := backend
@@ -36,10 +36,13 @@ validate-fixtures:
 		-questionnaire internal/questionnaire/testdata/fixture.questionnaire.json \
 		-scoring internal/scoring/testdata/fixture.scoring.json
 
-# dev runs the API locally with sessions in memory (lost on restart).
-dev: export STORE := memory
+# dev starts DynamoDB Local, the API on it and the web dev server; Ctrl+C stops
+# all of it. dev-memory does the same without Docker, sessions in memory.
 dev:
-	cd $(BACKEND) && go run ./cmd/api
+	node scripts/dev.mjs
+
+dev-memory:
+	node scripts/dev.mjs --memory
 
 # up starts the API on DynamoDB Local with Docker; down stops it.
 up:

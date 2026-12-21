@@ -23,7 +23,7 @@ if ($missing.Count -gt 0) {
   exit 1
 }
 if (-not (Has 'docker')) {
-  Write-Host 'docker is missing: it is only needed for make up and the integration tests'
+  Write-Host 'docker is missing: make dev needs it for DynamoDB Local (make dev-memory runs without it), as do make up and the integration tests'
 }
 
 # Runs one install command in a folder and stops on the first failure.
@@ -42,4 +42,4 @@ Install 'Installing the Go modules (backend/)' 'backend' { go mod download }
 Install 'Installing the web app and the API client (npm workspace)' '.' { npm ci }
 Install 'Installing the mobile app (mobile/)' 'mobile' { npm ci }
 
-Write-Host 'Setup done. Next: make dev (or, without Make: cd backend, then go run ./cmd/api), and npm run dev -w @rq/web in a second terminal.'
+Write-Host 'Setup done. Next: make dev (or npm run dev) starts everything.'

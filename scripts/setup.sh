@@ -24,7 +24,7 @@ if [ -n "$missing" ]; then
   printf '%s' "$missing"
   exit 1
 fi
-has docker || echo "docker is missing: it is only needed for make up and the integration tests"
+has docker || echo "docker is missing: make dev needs it for DynamoDB Local (make dev-memory runs without it), as do make up and the integration tests"
 
 echo "Installing the Go modules (backend/)"
 (cd backend && go mod download)
@@ -33,4 +33,4 @@ npm ci
 echo "Installing the mobile app (mobile/)"
 (cd mobile && npm ci)
 
-echo "Setup done. Next: make dev (or, without Make: cd backend, then go run ./cmd/api), and npm run dev -w @rq/web in a second terminal."
+echo "Setup done. Next: make dev (or npm run dev) starts everything."

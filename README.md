@@ -52,7 +52,7 @@ Each line below can be checked in the code.
 |---|---|---|
 | Go | 1.26 (`backend/go.mod`) | the API, the Go tests, the content validator |
 | Node.js with npm | 22 or newer | the web app, the API client, the mobile app |
-| Docker | any recent | only the full stack (b) and the integration tests |
+| Docker | any recent | `make dev`, `make up` and the integration tests (`make dev-memory` runs without it) |
 | GNU Make | any | optional: every step below also has a command without Make |
 
 No AWS account is needed.
@@ -66,30 +66,25 @@ Setup checks the tools above, names any that are missing, and installs every dep
 | macOS, Linux | `make setup` | `sh scripts/setup.sh` |
 | Windows | `make setup` | `scripts\setup.cmd` |
 
-### (a) Fastest: the API in memory, plus the web dev server
+### (a) Everything with one command
 
-1. Start the API. Sessions live in memory and are lost on restart.
+DynamoDB Local (in Docker, with the table and its TTL), the API on it, and the web dev server, in one terminal. Ctrl+C stops all of it.
 
-   ```sh
-   make dev
-   ```
+| With Make | Without Make |
+|---|---|
+| `make dev` | `npm run dev` |
 
-   Without Make (the memory store is the local default):
+The web dev server prints its address (Vite's default is <http://localhost:5173>). It forwards `/v1` and `/healthz` to the API on port 8642, which is what CloudFront does in production, so the browser sees one origin. If port 8642 is taken on your machine, set the environment variable `ADDR` (for example `:9000`) before starting.
 
-   ```sh
-   cd backend
-   go run ./cmd/api
-   ```
+### (b) Without Docker
 
-2. In a second terminal, start the web dev server.
+The same, but the API keeps sessions in memory (lost on restart) instead of in DynamoDB Local.
 
-   ```sh
-   npm run dev -w @rq/web
-   ```
+| With Make | Without Make |
+|---|---|
+| `make dev-memory` | `npm run dev:memory` |
 
-   The dev server prints its address (Vite's default is <http://localhost:5173>). It forwards `/v1` and `/healthz` to the API on port 8642, which is what CloudFront does in production, so the browser sees one origin. If port 8642 is taken on your machine, set the environment variable `ADDR` for the API (for example `:9000`) and `API_ORIGIN` for the web dev server (`http://localhost:9000`).
-
-### (b) Full stack on DynamoDB Local
+### (c) The API from its Docker image
 
 1. Start DynamoDB Local, create the table (with TTL) and run the API from the Docker image.
 
@@ -99,14 +94,19 @@ Setup checks the tools above, names any that are missing, and installs every dep
 
    The API answers on <http://localhost:8642>. The table is in memory and is gone when the containers stop.
 
-2. Start the web dev server as in (a) step 2.
+2. Optionally, start the web dev server against it in a second terminal.
+
+   ```sh
+   npm run dev -w @rq/web
+   ```
+
 3. Stop everything.
 
    ```sh
    make down
    ```
 
-### (c) Tests
+### (d) Tests
 
 1. Go unit tests (domain, service, HTTP contract, DynamoDB adapter against a fake, exporter).
 
@@ -136,7 +136,7 @@ Setup checks the tools above, names any that are missing, and installs every dep
 
 5. Optional: formatting and vet (`make lint`), a short fuzz run of the answer validator (`make fuzz`), TypeScript types and lint (`npm run typecheck`, `npm run lint`).
 
-### (d) The content validator
+### (e) The content validator
 
 The validator checks the real questionnaire and scoring files: structure, references, scoring consistency, and the path-length proof ([section 4](#4-how-the-quiz-works)). The service refuses to start on content that fails it.
 
@@ -146,7 +146,7 @@ make validate
 
 `make validate-fixtures` runs it on the small synthetic fixtures the tests use.
 
-### (e) The mobile app (Expo)
+### (f) The mobile app (Expo)
 
 The app talks to the live API (`API_BASE_URL` in `mobile/src/config.ts`) and uses the same `packages/api-client` as the web app. You need the latest Expo Go on your phone.
 

@@ -122,13 +122,27 @@ make validate
 
 `make validate-fixtures` runs it on the small synthetic fixtures the tests use.
 
-### Mobile app (Expo)
+### (e) The mobile app (Expo)
 
-1. `cd mobile`
-2. `npm install`
-3. `npx expo start`, then scan the QR code with Expo Go on your phone.
+The app talks to the live API (`API_BASE_URL` in `mobile/src/config.ts`) and uses the same `packages/api-client` as the web app. You need the latest Expo Go on your phone.
 
-It talks to the live API and shares `packages/api-client` with the web app.
+1. Install the dependencies. `mobile/` is its own npm project, outside the workspace.
+
+   ```sh
+   cd mobile && npm install
+   ```
+
+2. Start the Expo dev server, then scan the QR code with Expo Go.
+
+   ```sh
+   npx expo start
+   ```
+
+   If the phone is not on the same network as the computer, use a tunnel instead (it asks once to install `@expo/ngrok`):
+
+   ```sh
+   npx expo start --tunnel ngrok
+   ```
 
 ## 3. Architecture
 
@@ -137,6 +151,7 @@ It talks to the live API and shares `packages/api-client` with the web app.
 ```mermaid
 flowchart LR
     B[Browser] -->|HTTPS| CF[CloudFront<br/>quiz.mickovski.com<br/>security headers + CSP]
+    P[Phone: Expo app] -->|HTTPS, /v1/* only| CF
     CF -->|default: the site| S3W[(S3 web bucket<br/>private, via OAC)]
     CF -->|/v1/* and /healthz| API[API Gateway<br/>HTTP API<br/>throttling]
     API --> L[Lambda: API<br/>Go, arm64]
@@ -152,7 +167,7 @@ flowchart LR
     DLQ -.-> ALM
 ```
 
-The browser talks to one origin. CloudFront serves the static site from a private bucket and forwards `/v1/*` and `/healthz` to the HTTP API, so there is no CORS ([ADR: single origin](docs/adr/cloudfront-single-domain-csp.md)). Logs go to CloudWatch with 14-day retention. Both functions have X-Ray tracing on.
+The browser talks to one origin, and the mobile app calls the same address for `/v1/*`. CloudFront serves the static site from a private bucket and forwards `/v1/*` and `/healthz` to the HTTP API, so there is no CORS ([ADR: single origin](docs/adr/cloudfront-single-domain-csp.md)). Logs go to CloudWatch with 14-day retention. Both functions have X-Ray tracing on.
 
 ### Answering one question
 
@@ -301,7 +316,7 @@ The brief names three situations. Each maps to a mechanism and to the tests that
 
 | Requirement | Mechanism | Tests |
 |---|---|---|
-| **Refresh** | The server is the source of truth. The browser keeps only the session ID (`localStorage`, key `rq.sessionId`). On load, `GET /v1/sessions/{id}` returns the state and the next question, and the app offers "Pick up where you left off?". An expired session (410) clears the stored ID and shows a calm message. | `web/e2e/quiz.spec.ts` ("a refresh mid-quiz offers to resume on the same question"); `web/src/App.test.tsx` ("a stored session shows Resume...", "a 410 shows the expiry screen and clears storage"); `backend/internal/session/service_test.go` `TestStartAndResume`; `backend/internal/httpapi/api_test.go` `TestGetAndNotFound`, `TestExpired` |
+| **Refresh** | The server is the source of truth. The browser keeps only the session ID (`localStorage`, key `rq.sessionId`; the mobile app keeps it in AsyncStorage under the same key, so it resumes the same way after the app is closed). On load, `GET /v1/sessions/{id}` returns the state and the next question, and the app offers "Pick up where you left off?". An expired session (410) clears the stored ID and shows a calm message. | `web/e2e/quiz.spec.ts` ("a refresh mid-quiz offers to resume on the same question"); `web/src/App.test.tsx` ("a stored session shows Resume...", "a 410 shows the expiry screen and clears storage"); `backend/internal/session/service_test.go` `TestStartAndResume`; `backend/internal/httpapi/api_test.go` `TestGetAndNotFound`, `TestExpired` |
 | **Double submit: double click** | The option locks while its request is in flight, so a second tap sends nothing. | `web/e2e/quiz.spec.ts` ("a double click on an option saves once"); `web/src/App.test.tsx` ("a double tap sends one request") |
 | **Double submit: retry after a lost response** | An identical answer is a no-op that returns the current state, checked before the version, so the retry is not a conflict. | `service_test.go` `TestIdenticalAnswerIsANoOp`, `TestRetryOfALostAnswerResponseIsNotAConflict`; `api_test.go` `TestAnswerSameValueTwiceKeepsTheVersion`; `flow_test.go` `TestRetryOfALostAnswerResponseThroughTheAPI` |
 | **Double submit: two writers (two tabs)** | Every write carries `expectedVersion`; the store writes with the condition `version = expected`. The loser gets `409` with the current state and the web app adopts it silently. | `service_test.go` `TestVersionConflictReturnsTheCurrentState`; `api_test.go` `TestVersionConflictCarriesTheState`; `store/dynamo/integration_test.go` `TestIntegrationConditionalUpdateConflict` (real DynamoDB engine); `web/src/App.test.tsx` ("a 409 silently adopts the returned state") |

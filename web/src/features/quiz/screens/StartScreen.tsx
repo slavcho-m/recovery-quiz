@@ -1,46 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 import btn from '../../../shared/ui/buttons.module.css';
 import { Disclaimer } from '../components/Disclaimer';
 import { ScoreRing } from '../components/ScoreRing';
 import styles from './StartScreen.module.css';
-
-/** Small line icons, inline so the CSP (img-src 'self') and the no-third-party rule hold. */
-const Icon = {
-  list: <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
-  clock: (
-    <>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M12 7.5V12l3 2" />
-    </>
-  ),
-  user: (
-    <>
-      <circle cx="12" cy="8" r="3.5" />
-      <path d="M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5" />
-    </>
-  ),
-  lock: (
-    <>
-      <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
-      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
-    </>
-  ),
-  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
-};
-
-function Glyph({ name }: { name: keyof typeof Icon }) {
-  return (
-    <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      {Icon[name]}
-    </svg>
-  );
-}
-
-const FACTS: { icon: keyof typeof Icon; text: string }[] = [
-  { icon: 'list', text: '12 questions' },
-  { icon: 'clock', text: 'About 2 minutes' },
-  { icon: 'user', text: 'No sign-up' },
-  { icon: 'lock', text: 'Anonymous' },
-];
 
 /** The example on the right is illustrative, and says so: real results come only from answers. */
 const EXAMPLE = [
@@ -56,27 +19,60 @@ const YOU_GET = [
   'A record of your answers you can download',
 ];
 
-export function StartScreen({ pending, onStart }: { pending: boolean; onStart: () => void }) {
+const PHONE = '(max-width: 599px)';
+
+/**
+ * True on a phone once the main Start button has scrolled out of view, so a
+ * slim sticky Start can take over. Without IntersectionObserver or matchMedia
+ * (tests, old browsers) it stays false and the page simply has one button.
+ */
+function useStickyStart(target: RefObject<HTMLElement | null>): boolean {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const el = target.current;
+    if (!el || typeof IntersectionObserver !== 'function' || typeof window.matchMedia !== 'function') return;
+    const phone = window.matchMedia(PHONE);
+    let visible = true;
+    const update = () => setShow(phone.matches && !visible);
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? true;
+      update();
+    });
+    io.observe(el);
+    phone.addEventListener('change', update);
+    return () => {
+      io.disconnect();
+      phone.removeEventListener('change', update);
+    };
+  }, [target]);
+  return show;
+}
+
+function Check() {
   return (
-    <section className={styles.start} aria-labelledby="start-title" data-wide>
+    <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+export function StartScreen({ pending, onStart }: { pending: boolean; onStart: () => void }) {
+  const actions = useRef<HTMLDivElement>(null);
+  const sticky = useStickyStart(actions);
+
+  return (
+    <section className={styles.start} aria-labelledby="start-title" data-wide data-sticky={sticky || undefined}>
       <div className={styles.intro}>
-        <h1 id="start-title" className={styles.title}>Recovery Quiz</h1>
-        <p className={styles.lead}>
-          A short check of your sleep, training, wellbeing and stress, with a score that shows where you stand and what to try next.
-        </p>
-        <ul className={styles.facts}>
-          {FACTS.map((f) => (
-            <li key={f.text}>
-              <Glyph name={f.icon} />
-              {f.text}
-            </li>
-          ))}
-        </ul>
-        <div className={styles.actions}>
+        <h1 id="start-title" className={styles.title}>How recovered are you this week?</h1>
+        <p className={styles.lead}>12 questions on sleep, training, wellbeing and stress, and a score that shows where you stand and what to try next.</p>
+        <div ref={actions} className={styles.actions}>
           <button type="button" className={`${btn.primary} ${styles.startButton}`} disabled={pending} onClick={onStart}>Start</button>
-          <a className={styles.how} href="/rundown">How this was built</a>
+          <p className={styles.reassure}>
+            <span>About 2 minutes</span>
+            <span>Anonymous</span>
+            <span>Not medical advice</span>
+          </p>
         </div>
-        <Disclaimer className={styles.disclaimer} />
       </div>
 
       <figure className={styles.preview} aria-labelledby="preview-caption">
@@ -102,12 +98,24 @@ export function StartScreen({ pending, onStart }: { pending: boolean; onStart: (
         <ul className={styles.youGet}>
           {YOU_GET.map((t) => (
             <li key={t}>
-              <Glyph name="check" />
+              <Check />
               {t}
             </li>
           ))}
         </ul>
       </figure>
+
+      <Disclaimer className={styles.disclaimer} />
+
+      <p className={styles.footer}>
+        <a className={styles.how} href="/rundown">How this was built</a>
+      </p>
+
+      {sticky && (
+        <div className={styles.stickyBar}>
+          <button type="button" className={`${btn.primary} ${styles.startButton}`} disabled={pending} onClick={onStart}>Start</button>
+        </div>
+      )}
     </section>
   );
 }

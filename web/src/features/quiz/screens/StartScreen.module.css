@@ -1,6 +1,7 @@
-/* Start screen: the pitch and the facts on the left, an example result on the
-   right (stacked on a phone, the example below the Start button). Tokens and
-   the spacing scale come from tokens.css. */
+/* Start screen. Phone: headline, sub-copy, Start with one reassurance line,
+   the example result, the disclaimer, the rundown link; a slim sticky Start
+   once the main one scrolls away. Wide: the intro and the example side by
+   side, the disclaimer and the link as full-width rows below. */
 .start {
   display: grid;
   gap: var(--s7);
@@ -11,21 +12,29 @@
   .start {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     align-items: center;
-    gap: var(--s8);
+    column-gap: var(--s8);
+    row-gap: var(--s7);
     padding-top: var(--s7);
+  }
+
+  .disclaimer,
+  .footer {
+    grid-column: 1 / -1;
   }
 }
 
 .title {
-  font-size: var(--fs-h1);
-  line-height: 1.1;
+  font-size: 34px;
+  line-height: 1.12;
   font-weight: 700;
+  letter-spacing: -0.01em;
   margin: 0 0 var(--s4);
+  text-wrap: balance;
 }
 
 @media (min-width: 860px) {
   .title {
-    font-size: 52px;
+    font-size: 48px;
   }
 }
 
@@ -33,35 +42,43 @@
   font-size: 18px;
   line-height: 1.55;
   color: var(--muted);
-  max-width: 34em;
-  margin: 0 0 var(--s5);
-}
-
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
-  list-style: none;
-  padding: 0;
+  max-width: 32em;
   margin: 0 0 var(--s6);
 }
 
-.facts li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--rpill);
-  background: var(--surface);
-  font-size: 13px;
-  font-weight: 600;
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
 }
 
-.facts .icon {
-  width: 14px;
-  height: 14px;
+.startButton {
+  min-width: 200px;
+  transition: transform var(--motion) ease, box-shadow var(--motion) ease;
+}
+
+.startButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.startButton:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/* One quiet line under the button answers "what am I committing to?". */
+.reassure {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.reassure span + span::before {
+  content: '\00b7';
+  margin: 0 var(--s2);
 }
 
 .icon {
@@ -75,25 +92,9 @@
   stroke-linejoin: round;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s3) var(--s5);
-}
-
-.startButton {
-  min-width: 160px;
-  transition: transform var(--motion) ease, box-shadow var(--motion) ease;
-}
-
-.startButton:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-.startButton:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: none;
+.footer {
+  margin: 0;
+  text-align: center;
 }
 
 .how {
@@ -113,10 +114,6 @@
 
 .how:hover::after {
   transform: translateX(3px);
-}
-
-.disclaimer {
-  margin-top: var(--s6);
 }
 
 /* The example result: the real score ring and meters, labelled as an example. */
@@ -143,17 +140,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .preview {
-    animation: none;
-  }
-
-  .startButton,
-  .how::after {
-    transition: none;
-  }
-}
-
 .previewLabel {
   font-size: 13px;
   font-weight: 700;
@@ -170,8 +156,8 @@
 }
 
 .previewTop svg {
-  width: 120px;
-  height: 120px;
+  width: 112px;
+  height: 112px;
   flex: none;
 }
 
@@ -197,7 +183,7 @@
 
 .meters li {
   display: grid;
-  grid-template-columns: 88px 1fr 28px;
+  grid-template-columns: 84px 1fr 28px;
   align-items: center;
   gap: var(--s3);
   font-size: 15px;
@@ -243,35 +229,56 @@
   line-height: 1.45;
 }
 
-/* Phone: smaller chips, a full-width Start with the rundown link under it. Last, so it wins. */
+/* Sticky Start: phones only (the hook never shows it elsewhere), one button,
+   clear of the home indicator, and the page keeps room for it at the end. */
+.stickyBar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  padding: var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 24px -18px rgba(40, 48, 42, 0.5);
+  animation: slideUp 220ms ease-out both;
+}
+
+.stickyBar .startButton {
+  width: 100%;
+}
+
+.start[data-sticky] {
+  padding-bottom: 88px;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Phone: the Start button spans the width; the reassurance line sits centred under it. */
 @media (max-width: 599px) {
-  .facts {
-    gap: 6px;
-  }
-
-  .facts li {
-    gap: 4px;
-    min-height: 24px;
-    padding: 0 8px;
-    font-size: 12px;
-  }
-
-  .facts .icon {
-    width: 12px;
-    height: 12px;
-  }
-
   .actions {
-    flex-direction: column;
     align-items: stretch;
-    gap: var(--s2);
   }
 
   .startButton {
     width: 100%;
   }
 
-  .how {
+  .reassure {
     justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview,
+  .stickyBar {
+    animation: none;
+  }
+
+  .startButton,
+  .how::after {
+    transition: none;
   }
 }

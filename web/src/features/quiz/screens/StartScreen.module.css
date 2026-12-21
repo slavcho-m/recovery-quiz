@@ -242,3 +242,36 @@
   gap: var(--s2);
   line-height: 1.45;
 }
+
+/* Phone: smaller chips, a full-width Start with the rundown link under it. Last, so it wins. */
+@media (max-width: 599px) {
+  .facts {
+    gap: 6px;
+  }
+
+  .facts li {
+    gap: 4px;
+    min-height: 24px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .facts .icon {
+    width: 12px;
+    height: 12px;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s2);
+  }
+
+  .startButton {
+    width: 100%;
+  }
+
+  .how {
+    justify-content: center;
+  }
+}

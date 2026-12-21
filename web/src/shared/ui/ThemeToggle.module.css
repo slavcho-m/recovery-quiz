@@ -1,10 +1,37 @@
 .toggle {
-  min-height: 44px;
-  padding: 0 var(--s4);
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: var(--rpill);
   background: var(--surface);
-  color: var(--muted);
-  font: 600 16px var(--font-ui);
+  color: var(--text);
   cursor: pointer;
+  transition: transform var(--motion) ease, border-color var(--motion) ease;
+}
+
+.toggle:hover {
+  border-color: var(--ctl);
+}
+
+.toggle:active {
+  transform: scale(0.94);
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle {
+    transition: none;
+  }
 }

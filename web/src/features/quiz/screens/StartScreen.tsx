@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { DISCLAIMER } from '../labels';
 import btn from '../../../shared/ui/buttons.module.css';
 import { ScoreRing } from '../components/ScoreRing';
@@ -57,6 +58,7 @@ const YOU_GET = [
 ];
 
 export function StartScreen({ pending, onStart }: { pending: boolean; onStart: () => void }) {
+  const [noteOpen, setNoteOpen] = useState(false);
   return (
     <section className={styles.start} aria-labelledby="start-title" data-wide>
       <div className={styles.intro}>
@@ -76,17 +78,22 @@ export function StartScreen({ pending, onStart }: { pending: boolean; onStart: (
           <button type="button" className={`${btn.primary} ${styles.startButton}`} disabled={pending} onClick={onStart}>Start</button>
           <a className={styles.how} href="/rundown">How this was built</a>
         </div>
-        <div className={styles.note}>
-          <p className={styles.noteLine}>For self-reflection, not medical advice.</p>
-          <details className={styles.more}>
-            <summary>Read the full note</summary>
-            <p>{DISCLAIMER[0]}</p>
-          </details>
-          <p className={styles.privacy}>
-            <Glyph name="lock" />
-            <span>{DISCLAIMER[1]}</span>
-          </p>
-        </div>
+        <aside className={styles.note} aria-labelledby="disclaimer-title">
+          <h2 id="disclaimer-title" className={styles.noteTitle}>Disclaimer</h2>
+          <p className={styles.noteLine}>This quiz is for self-reflection only and is not medical advice.</p>
+          <div id="disclaimer-full" className={styles.noteFull} hidden={!noteOpen}>
+            {DISCLAIMER.map((p) => <p key={p}>{p}</p>)}
+          </div>
+          <button
+            type="button"
+            className={styles.noteToggle}
+            aria-expanded={noteOpen}
+            aria-controls="disclaimer-full"
+            onClick={() => setNoteOpen((o) => !o)}
+          >
+            {noteOpen ? 'Show less' : 'Read the full disclaimer'}
+          </button>
+        </aside>
       </div>
 
       <figure className={styles.preview} aria-labelledby="preview-caption">

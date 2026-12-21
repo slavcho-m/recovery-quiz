@@ -49,14 +49,19 @@
 .facts li {
   display: inline-flex;
   align-items: center;
-  gap: var(--s2);
-  min-height: 36px;
-  padding: 0 var(--s3);
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
   border: 1px solid var(--line);
   border-radius: var(--rpill);
   background: var(--surface);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
+}
+
+.facts .icon {
+  width: 14px;
+  height: 14px;
 }
 
 .icon {
@@ -110,48 +115,50 @@
   transform: translateX(3px);
 }
 
-/* The disclaimer: one calm line, the full text one click away, nothing hidden for good. */
+/* The disclaimer: a labelled box that cannot be missed, one sentence, the full text one click away. */
 .note {
   margin-top: var(--s6);
-  padding-top: var(--s5);
-  border-top: 1px solid var(--line);
+  padding: var(--s4) var(--s5);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--r1);
+  background: var(--soft);
   font-size: 15px;
-  color: var(--muted);
+}
+
+.noteTitle {
+  margin: 0 0 var(--s1);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
 }
 
 .noteLine {
   margin: 0;
-  font-weight: 600;
   color: var(--text);
 }
 
-.more {
-  margin: var(--s2) 0 var(--s4);
+.noteFull p {
+  margin: var(--s3) 0 0;
+  line-height: 1.55;
+  color: var(--muted);
 }
 
-.more summary {
+.noteToggle {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  cursor: pointer;
+  margin-bottom: calc(-1 * var(--s3));
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 15px var(--font-ui);
   color: var(--acctext);
-  font-weight: 600;
-}
-
-.more p {
-  margin: var(--s2) 0 0;
-  line-height: 1.55;
-}
-
-.privacy {
-  display: flex;
-  gap: var(--s2);
-  margin: 0;
-  line-height: 1.5;
-}
-
-.privacy .icon {
-  margin-top: 1px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
 }
 
 /* The example result: the real score ring and meters, labelled as an example. */

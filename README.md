@@ -46,7 +46,13 @@ Each line below can be checked in the code.
 
 ## 2. Run it locally
 
-Prerequisites: Go 1.26 (`backend/go.mod`), Node 22 or newer with npm, and Docker (only for the full stack and the integration tests). No AWS account is needed.
+Prerequisites: GNU Make, Go 1.26 (`backend/go.mod`), Node 22 or newer with npm, and Docker (only for the full stack and the integration tests). No AWS account is needed.
+
+Run this once after cloning. It checks those tools, names any that are missing, and installs every dependency: the Go modules, the npm workspace (web app and API client) and the mobile app. It works on macOS, Linux and Windows.
+
+```sh
+make setup
+```
 
 ### (a) Fastest: the API in memory, plus the web dev server
 
@@ -56,10 +62,9 @@ Prerequisites: Go 1.26 (`backend/go.mod`), Node 22 or newer with npm, and Docker
    make dev
    ```
 
-2. In a second terminal, install the web dependencies and start the web dev server.
+2. In a second terminal, start the web dev server.
 
    ```sh
-   npm ci
    npm run dev -w @rq/web
    ```
 
@@ -126,16 +131,10 @@ make validate
 
 The app talks to the live API (`API_BASE_URL` in `mobile/src/config.ts`) and uses the same `packages/api-client` as the web app. You need the latest Expo Go on your phone.
 
-1. Install the dependencies. `mobile/` is its own npm project, outside the workspace.
+1. Start the Expo dev server, then scan the QR code with Expo Go. `mobile/` is its own npm project, outside the workspace; `make setup` has already installed it.
 
    ```sh
-   cd mobile && npm install
-   ```
-
-2. Start the Expo dev server, then scan the QR code with Expo Go.
-
-   ```sh
-   npx expo start
+   cd mobile && npx expo start
    ```
 
    If the phone is not on the same network as the computer, use a tunnel instead (it asks once to install `@expo/ngrok`):

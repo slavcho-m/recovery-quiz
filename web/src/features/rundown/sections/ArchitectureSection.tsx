@@ -67,7 +67,7 @@ export function ArchitectureSection() {
   };
 
   return (
-    <Section id="architecture" number={2} title="The architecture, as deployed" summary="Everything the browser touches, and everything that happens behind it. Click a box to see why it is there.">
+    <Section id="architecture" number={2} title="The architecture, as deployed" summary="Everything the browser and the phone app touch, and everything that happens behind it. Click a box to see why it is there.">
       <div className={common.toolbar}>
         <div role="group" aria-label="Which parts to show" className={common.segmented}>
           <button type="button" aria-pressed={!designed} onClick={() => setMode(false)}>Built now</button>
@@ -89,7 +89,7 @@ export function ArchitectureSection() {
         {!asText && <NodePanel node={node} wide={wide} onClose={() => setSelected(null)} />}
       </div>
       <Caption>
-        The browser talks to one address. CloudFront serves the site from a private bucket and forwards /v1/* to the API, so there is no CORS. Completed sessions flow on through a stream to an exporter that writes FHIR files to an encrypted bucket, and a failed export lands in a dead-letter queue that raises an alarm. A separate, keyless path lets GitHub deploy all of it.
+        The browser and the phone app talk to one address. CloudFront serves the site from a private bucket and forwards /v1/* to the API, so there is no CORS. Completed sessions flow on through a stream to an exporter that writes FHIR files to an encrypted bucket, and a failed export lands in a dead-letter queue that raises an alarm. A separate, keyless path lets GitHub deploy all of it.
       </Caption>
       <Legend
         items={[

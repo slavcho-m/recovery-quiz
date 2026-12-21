@@ -21,6 +21,7 @@ You need Go 1.26, Node 22 or newer with npm, and Docker. No AWS account is neede
 | The same without Docker, sessions in memory | `make dev-memory` | `npm run dev:memory` |
 | Go tests | `make test` | `go -C backend test ./...` |
 | Web unit tests | `npm test` | `npm test` |
+| The mobile app, in Expo Go on your phone | `cd mobile`, then `npx expo start` | the same |
 
 The web app prints its address (usually <http://localhost:5173>). Integration, end-to-end and accessibility tests, the content validator and the mobile app: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 

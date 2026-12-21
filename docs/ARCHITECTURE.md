@@ -31,7 +31,7 @@ This is the `PUT /v1/sessions/{id}/answers/{linkId}` path, including the conditi
 
 ```mermaid
 sequenceDiagram
-    participant B as Browser
+    participant B as Client (web or phone)
     participant L as Lambda (API)
     participant D as DynamoDB
     B->>L: PUT answer, expectedVersion n

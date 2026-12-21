@@ -74,6 +74,18 @@ export const NODES: DNode[] = [
     links: [{ label: 'ADR: one origin, no CORS', href: adr('cloudfront-single-domain-csp.md') }],
   },
   {
+    id: 'mobile', label: 'Phone app', title: 'Mobile app (React Native, Expo)', group: 'request', kind: 'request', col: 0, row: 0,
+    what: 'The same quiz as a React Native app built with Expo (mobile/). It keeps only the session ID on the device (AsyncStorage, key rq.sessionId) and resumes after the app is closed.',
+    why: 'A second client on the same contract: it uses the same generated API client as the web app, so the two cannot disagree about the API.',
+    settings: [
+      'Calls the same address as the browser, for /v1/* only',
+      'The same resilience rules: idempotent start, expected versions, retry that keeps the selection',
+      'The FHIR record opens the phone\'s share sheet instead of a download',
+      'Checked by type checking and bundling; not built in CI',
+    ],
+    links: [{ label: 'Architecture', href: doc('ARCHITECTURE.md') }],
+  },
+  {
     id: 'cloudfront', label: 'CloudFront', group: 'request', kind: 'request', col: 1, row: 1,
     what: 'The single public entry point at quiz.mickovski.com. It serves the static site and forwards /v1/* and /healthz to the HTTP API.',
     why: 'One origin means no CORS, TLS ends at the edge, and a WAF could later be attached in one place.',
@@ -286,6 +298,7 @@ export const NODES: DNode[] = [
 
 export const EDGES: DEdge[] = [
   { id: 'browser-cloudfront', from: 'browser', to: 'cloudfront', label: 'HTTPS', note: 'Every request goes over HTTPS to one origin.' },
+  { id: 'mobile-cloudfront', from: 'mobile', to: 'cloudfront', label: '/v1/*', note: 'The phone app calls the same address, for the API only.' },
   { id: 'cloudfront-s3web', from: 'cloudfront', to: 's3web', label: 'site', note: 'By default CloudFront serves the site from the private bucket.' },
   { id: 'cloudfront-apigw', from: 'cloudfront', to: 'apigw', label: '/v1/*', note: '/v1/* and /healthz are forwarded to the HTTP API and never cached.' },
   { id: 'apigw-lambda', from: 'apigw', to: 'lambda', note: 'The API forwards to the one Lambda, after throttling.' },
